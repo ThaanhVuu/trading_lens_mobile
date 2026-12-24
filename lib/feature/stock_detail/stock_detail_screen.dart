@@ -146,20 +146,7 @@ class StockDetailScreen extends StatelessWidget {
                             style: AppTextStyles.displayPrice,
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            children: [
-                              ChangeChip(changePct: changePct, direction: dir),
-                              if (state.liveVolume != null) ...[
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  'KL ${MarketFormat.compactVolume(state.liveVolume)}',
-                                  style: AppTextStyles.labelNumber.copyWith(
-                                    color: palette.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                          ChangeChip(changePct: changePct, direction: dir),
                         ],
                       ),
                     ),
@@ -172,7 +159,7 @@ class StockDetailScreen extends StatelessWidget {
                           context.market.ceiling,
                         ),
                         _MiniRef(
-                          'TC',
+                          'Tham chiếu',
                           session?.reference,
                           context.market.reference,
                         ),
@@ -182,6 +169,27 @@ class StockDetailScreen extends StatelessWidget {
                           context.market.floor,
                         ),
                       ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Total(
+                        'Tổng KL',
+                        MarketFormat.compactVolume(
+                          state.liveVolume ?? session?.volume,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _Total(
+                        'Tổng giá trị',
+                        MarketFormat.compactVnd(
+                          state.liveValue ?? session?.value,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -499,6 +507,31 @@ class _MiniRef extends StatelessWidget {
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
+    );
+  }
+}
+
+class _Total extends StatelessWidget {
+  const _Total(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+        ),
+        Text(
+          value,
+          style: AppTextStyles.labelNumber.copyWith(color: palette.textPrimary),
+        ),
+      ],
     );
   }
 }

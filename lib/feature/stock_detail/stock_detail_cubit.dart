@@ -16,6 +16,7 @@ class StockDetailState extends Equatable {
     this.livePrice,
     this.liveChangePct,
     this.liveVolume,
+    this.liveValue,
     this.timeframe = '1D',
     this.bars = const [],
     this.activeIndicators = const {},
@@ -38,6 +39,7 @@ class StockDetailState extends Equatable {
   final double? livePrice;
   final double? liveChangePct;
   final int? liveVolume;
+  final double? liveValue;
   final String timeframe;
   final List<ChartBar> bars;
   final Set<String> activeIndicators;
@@ -60,6 +62,7 @@ class StockDetailState extends Equatable {
     double? livePrice,
     double? liveChangePct,
     int? liveVolume,
+    double? liveValue,
     String? timeframe,
     List<ChartBar>? bars,
     Set<String>? activeIndicators,
@@ -82,6 +85,7 @@ class StockDetailState extends Equatable {
     livePrice: livePrice ?? this.livePrice,
     liveChangePct: liveChangePct ?? this.liveChangePct,
     liveVolume: liveVolume ?? this.liveVolume,
+    liveValue: liveValue ?? this.liveValue,
     timeframe: timeframe ?? this.timeframe,
     bars: bars ?? this.bars,
     activeIndicators: activeIndicators ?? this.activeIndicators,
@@ -106,6 +110,7 @@ class StockDetailState extends Equatable {
     livePrice,
     liveChangePct,
     liveVolume,
+    liveValue,
     timeframe,
     bars,
     activeIndicators,
@@ -135,6 +140,7 @@ class StockDetailCubit extends Cubit<StockDetailState> {
             livePrice: tick.close,
             liveChangePct: tick.changePct,
             liveVolume: tick.volume,
+            liveValue: tick.tradedValue,
           ),
         );
       }

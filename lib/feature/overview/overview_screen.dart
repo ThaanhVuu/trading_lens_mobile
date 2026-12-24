@@ -360,7 +360,7 @@ class _BreadthCard extends StatelessWidget {
                 style: AppTextStyles.labelNumber.copyWith(color: market.up),
               ),
               Text(
-                '${b.unchanged} TC',
+                '${b.unchanged} Tham chiếu',
                 style: AppTextStyles.labelNumber.copyWith(
                   color: market.reference,
                 ),
