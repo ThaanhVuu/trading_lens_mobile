@@ -150,6 +150,7 @@ Future<void> showCreateAlertSheet(
 
   // Không dispose: sheet còn vẽ ô này trong lúc chạy hiệu ứng đóng.
   final symbol = TextEditingController(text: initialSymbol);
+  String code = initialSymbol ?? '';
   String metric = 'PRICE';
   String operator = 'GTE';
   String threshold = '';
@@ -169,6 +170,7 @@ Future<void> showCreateAlertSheet(
               search: getIt<MarketRepository>().searchSymbols,
               placeholder: 'Mã cổ phiếu (vd: FPT)',
               icon: CupertinoIcons.tag,
+              onCodeChanged: (v) => code = v,
             ),
             const SizedBox(height: AppSpacing.sm),
             SingleChildScrollView(
@@ -199,7 +201,7 @@ Future<void> showCreateAlertSheet(
                     child: Padding(
                       padding: const EdgeInsets.only(right: AppSpacing.xs),
                       child: NeuChip(
-                        label: op,
+                        label: alertOperatorSymbol(op),
                         selected: operator == op,
                         onTap: () => setState(() => operator = op),
                       ),
@@ -226,13 +228,13 @@ Future<void> showCreateAlertSheet(
               radius: AppRadius.pill,
               onPressed: () async {
                 final th = double.tryParse(threshold.trim());
-                if (symbol.text.trim().isEmpty || th == null) return;
+                if (code.trim().isEmpty || th == null) return;
                 final submit =
                     onSubmit ?? getIt<WatchlistAlertRepository>().createAlert;
                 await _submit(
                   ctx,
                   () => submit(
-                    symbol: symbol.text.trim().toUpperCase(),
+                    symbol: code.trim().toUpperCase(),
                     metric: metric,
                     operator: operator,
                     threshold: th,

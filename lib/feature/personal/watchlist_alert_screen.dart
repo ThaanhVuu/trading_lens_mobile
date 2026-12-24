@@ -440,7 +440,7 @@ class _AlertsTab extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${ev.symbol} · ${ev.metric} ${ev.operator} ${ev.threshold} (thực tế: ${ev.observedValue})',
+                            '${ev.symbol} · ${ev.metric} ${alertOperatorSymbol(ev.operator)} ${ev.threshold} (thực tế: ${ev.observedValue})',
                             style: AppTextStyles.labelNumber.copyWith(
                               color: palette.textPrimary,
                             ),
@@ -516,7 +516,7 @@ class _AlertRow extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  '${alert.metric} ${alert.operator} ${alert.threshold}'
+                  '${alert.metric} ${alertOperatorSymbol(alert.operator)} ${alert.threshold}'
                   '${alert.note != null && alert.note!.isNotEmpty ? ' · ${alert.note}' : ''}',
                   style: AppTextStyles.caption.copyWith(
                     color: palette.textSecondary,
