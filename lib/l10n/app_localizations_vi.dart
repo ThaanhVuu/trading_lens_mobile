@@ -311,10 +311,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get overviewTopGainers => 'Tăng mạnh nhất';
 
   @override
+  String get overviewTopGainersShort => 'Tăng';
+
+  @override
   String get overviewTopLosers => 'Giảm mạnh nhất';
 
   @override
+  String get overviewTopLosersShort => 'Giảm';
+
+  @override
   String get overviewMostActive => 'Tâm điểm thanh khoản';
+
+  @override
+  String get overviewMostActiveShort => 'Tâm điểm';
 
   @override
   String get marketTitle => 'Thị trường';

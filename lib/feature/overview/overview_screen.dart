@@ -452,6 +452,11 @@ class _TopMoversCard extends StatelessWidget {
               selected: selectedTab,
               onChanged: onTabChanged,
               labelBuilder: (i) => switch (i) {
+                1 => l10n.overviewTopLosersShort,
+                2 => l10n.overviewMostActiveShort,
+                _ => l10n.overviewTopGainersShort,
+              },
+              activeLabelBuilder: (i) => switch (i) {
                 1 => l10n.overviewTopLosers,
                 2 => l10n.overviewMostActive,
                 _ => l10n.overviewTopGainers,

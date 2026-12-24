@@ -666,17 +666,35 @@ abstract class AppLocalizations {
   /// **'Top gainers'**
   String get overviewTopGainers;
 
+  /// No description provided for @overviewTopGainersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gainers'**
+  String get overviewTopGainersShort;
+
   /// No description provided for @overviewTopLosers.
   ///
   /// In en, this message translates to:
   /// **'Top losers'**
   String get overviewTopLosers;
 
+  /// No description provided for @overviewTopLosersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Losers'**
+  String get overviewTopLosersShort;
+
   /// No description provided for @overviewMostActive.
   ///
   /// In en, this message translates to:
   /// **'Most active'**
   String get overviewMostActive;
+
+  /// No description provided for @overviewMostActiveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get overviewMostActiveShort;
 
   /// No description provided for @marketTitle.
   ///

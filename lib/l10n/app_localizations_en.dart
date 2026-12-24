@@ -310,10 +310,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewTopGainers => 'Top gainers';
 
   @override
+  String get overviewTopGainersShort => 'Gainers';
+
+  @override
   String get overviewTopLosers => 'Top losers';
 
   @override
+  String get overviewTopLosersShort => 'Losers';
+
+  @override
   String get overviewMostActive => 'Most active';
+
+  @override
+  String get overviewMostActiveShort => 'Active';
 
   @override
   String get marketTitle => 'Market';
