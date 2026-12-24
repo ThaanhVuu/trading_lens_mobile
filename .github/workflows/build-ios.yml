@@ -5,7 +5,7 @@ on:
     inputs:
       api_base_url:
         description: Địa chỉ backend mà iPhone gọi tới
-        default: http://192.168.1.21:8000
+        default: https://tradinglens.nhungissima.com
         required: true
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart run build_runner build
-      - run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL="$API_BASE_URL"
+      - run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL="${API_BASE_URL%/}"
         env:
           API_BASE_URL: ${{ inputs.api_base_url }}
       - name: Đóng gói IPA

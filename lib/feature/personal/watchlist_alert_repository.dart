@@ -288,6 +288,18 @@ class WatchlistAlertRepository {
     }
   }
 
+  /// Link mở bot Telegram kèm mã liên kết dùng một lần.
+  Future<String> createTelegramLink() async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.telegramLink,
+      );
+      return res.data?['url']?.toString() ?? '';
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<int> evaluateAlerts() async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(

@@ -768,6 +768,12 @@ abstract class AppLocalizations {
   /// **'Evaluate now'**
   String get alertEvaluate;
 
+  /// No description provided for @alertTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Get via Telegram'**
+  String get alertTelegram;
+
   /// No description provided for @alertHistory.
   ///
   /// In en, this message translates to:

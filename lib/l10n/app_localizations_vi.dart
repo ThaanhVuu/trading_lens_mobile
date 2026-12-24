@@ -357,6 +357,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get alertEvaluate => 'Kiểm tra ngay';
 
   @override
+  String get alertTelegram => 'Nhận qua Telegram';
+
+  @override
   String get alertHistory => 'Lịch sử chạm ngưỡng';
 
   @override

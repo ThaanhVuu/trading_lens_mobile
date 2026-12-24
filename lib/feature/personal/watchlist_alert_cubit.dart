@@ -6,6 +6,7 @@ import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class WatchlistAlertState extends Equatable {
   const WatchlistAlertState({
@@ -254,6 +255,15 @@ class WatchlistAlertCubit extends Cubit<WatchlistAlertState> {
           message: 'Đã kiểm tra: $triggered cảnh báo kích hoạt',
         ),
       );
+    } on ApiException catch (e) {
+      if (!isClosed) emit(state.copyWith(errorKey: e.l10nKey));
+    }
+  }
+
+  Future<void> linkTelegram() async {
+    try {
+      final url = await _repo.createTelegramLink();
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } on ApiException catch (e) {
       if (!isClosed) emit(state.copyWith(errorKey: e.l10nKey));
     }

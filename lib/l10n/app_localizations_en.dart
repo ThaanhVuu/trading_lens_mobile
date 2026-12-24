@@ -356,6 +356,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertEvaluate => 'Evaluate now';
 
   @override
+  String get alertTelegram => 'Get via Telegram';
+
+  @override
   String get alertHistory => 'Triggered history';
 
   @override

@@ -389,6 +389,19 @@ class _AlertsTab extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppSpacing.sm),
+        NeuPressable(
+          height: AppSizes.buttonHeight,
+          radius: AppRadius.pill,
+          onPressed: cubit.linkTelegram,
+          child: Text(
+            l10n.alertTelegram,
+            style: AppTextStyles.label.copyWith(
+              color: palette.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
         if (state.alerts.isEmpty)
           const NeuEmptyView(

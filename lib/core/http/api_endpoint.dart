@@ -70,6 +70,8 @@ abstract final class ApiEndpoints {
   static String watchlistSymbol(String id, String code) =>
       '/market/watchlists/$id/symbols/$code';
 
+  static const telegramLink = '/notification/telegram/link';
+
   static const alerts = '/market/alerts';
   static String alertStatus(String id) => '/market/alerts/$id/status';
   static String alertById(String id) => '/market/alerts/$id';

@@ -113,6 +113,7 @@
   "watchlistAlerts": "Price alerts",
   "alertCreate": "New alert",
   "alertEvaluate": "Evaluate now",
+  "alertTelegram": "Get via Telegram",
   "alertHistory": "Triggered history",
   "adminSyncTitle": "Market Sync",
   "adminSyncRunEod": "Run EOD batch",

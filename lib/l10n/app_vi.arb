@@ -112,6 +112,7 @@
   "watchlistAlerts": "Cảnh báo giá",
   "alertCreate": "Tạo cảnh báo",
   "alertEvaluate": "Kiểm tra ngay",
+  "alertTelegram": "Nhận qua Telegram",
   "alertHistory": "Lịch sử chạm ngưỡng",
   "adminSyncTitle": "Đồng bộ Market",
   "adminSyncRunEod": "Chạy cụm EOD",
