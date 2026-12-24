@@ -23,6 +23,8 @@ import 'package:byte_trading_mobile/feature/stock_detail/backtest_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_screen.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class AppRouter {
@@ -37,6 +39,7 @@ abstract final class AppRouter {
   static const market = '/market';
   static const watchlist = '/watchlist';
   static const profile = '/profile';
+  static const ranking = '/ranking';
 
   static const adminDashboard = '/admin/dashboard';
   static const adminSync = '/admin/sync';
@@ -169,6 +172,14 @@ GoRouter createRouter() {
       ),
 
       // Detail Push Routes
+      GoRoute(
+        path: AppRouter.ranking,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<RankingCubit>()
+            ..load(signedIn: authSession.state.isAuthenticated),
+          child: const RankingScreen(),
+        ),
+      ),
       GoRoute(
         path: '/stocks/:code',
         builder: (context, state) {

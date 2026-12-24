@@ -75,6 +75,8 @@ class OverviewScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.md),
                           _BreadthCard(overview: state.overview!),
                           const SizedBox(height: AppSpacing.md),
+                          const _RankingEntryCard(),
+                          const SizedBox(height: AppSpacing.md),
                           _TopMoversCard(
                             overview: state.overview!,
                             selectedTab: state.topTab,
@@ -745,6 +747,48 @@ class _CalendarCard extends StatelessWidget {
           ),
           for (final ev in shown) CalendarTile(event: ev),
         ],
+      ),
+    );
+  }
+}
+
+/// Lối vào màn hình xếp hạng cổ phiếu bằng mô hình.
+class _RankingEntryCard extends StatelessWidget {
+  const _RankingEntryCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = AppLocalizations.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(AppRouter.ranking),
+      child: NeuSectionCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.rankingTitle,
+                    style: AppTextStyles.headline.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.rankingEntrySubtitle,
+                    style: AppTextStyles.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(CupertinoIcons.chevron_right, color: palette.textSecondary),
+          ],
+        ),
       ),
     );
   }

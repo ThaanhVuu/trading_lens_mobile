@@ -8,11 +8,15 @@ class EquityCurveChart extends StatelessWidget {
     required this.points,
     required this.color,
     this.baseline,
+    this.compare,
   });
 
   final List<double> points;
   final Color color;
   final double? baseline;
+
+  /// Đường tham chiếu vẽ mờ, cùng thang đo với [points].
+  final List<double>? compare;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +30,7 @@ class EquityCurveChart extends StatelessWidget {
           color: color,
           outline: palette.outline,
           baseline: baseline,
+          compare: compare,
         ),
       ),
     );
@@ -38,12 +43,14 @@ class _EquityPainter extends CustomPainter {
     required this.color,
     required this.outline,
     this.baseline,
+    this.compare,
   });
 
   final List<double> points;
   final Color color;
   final Color outline;
   final double? baseline;
+  final List<double>? compare;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -51,7 +58,7 @@ class _EquityPainter extends CustomPainter {
 
     var minVal = points.first;
     var maxVal = points.first;
-    for (final p in points) {
+    for (final p in [...points, ...?compare]) {
       if (p < minVal) minVal = p;
       if (p > maxVal) maxVal = p;
     }
@@ -81,6 +88,21 @@ class _EquityPainter extends CustomPainter {
       for (double x = 0; x < size.width; x += 8) {
         canvas.drawLine(Offset(x, baseY), Offset(x + 4, baseY), basePaint);
       }
+    }
+
+    final other = compare;
+    if (other != null && other.length > 1) {
+      final path = Path()..moveTo(0, toY(other.first));
+      for (var i = 1; i < other.length; i++) {
+        path.lineTo(size.width * (i / (other.length - 1)), toY(other[i]));
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFF8A93A3)
+          ..strokeWidth = 1.4
+          ..style = PaintingStyle.stroke,
+      );
     }
 
     final linePath = Path();
@@ -118,6 +140,7 @@ class _EquityPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _EquityPainter oldDelegate) =>
       oldDelegate.points != points ||
+      oldDelegate.compare != compare ||
       oldDelegate.color != color ||
       oldDelegate.outline != outline;
 }

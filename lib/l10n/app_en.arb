@@ -144,5 +144,60 @@
         "type": "String"
       }
     }
+  },
+  "rankingTitle": "Stock ranking",
+  "rankingEntrySubtitle": "Stocks the models rank highest",
+  "rankingPicksTab": "Top picks",
+  "rankingJournalTab": "Journal",
+  "rankingWatchlistTab": "Watchlist",
+  "rankingPrimary": "Primary model",
+  "rankingBacktest": "Backtest 2021-2025",
+  "rankingTest2026": "2026 holdout",
+  "rankingReturn": "Return/yr",
+  "rankingSharpe": "Sharpe",
+  "rankingDrawdown": "Max drawdown",
+  "rankingChartLegend": "Colored: model. Grey: VNINDEX. Simulated 2026.",
+  "rankingBearish": "VNINDEX is below its 50-day average. Top-ranked stocks can still lose money.",
+  "rankingDisclaimer": "Experimental model, not investment advice. The primary model made no profit in 2026.",
+  "rankingSession": "Session {date}",
+  "rankingSubscribe": "Send to Telegram",
+  "rankingSubscribed": "Sending to Telegram. Tap to stop.",
+  "rankingJournalSummary": "{count} settled predictions: average {average}%, VNINDEX {index}%",
+  "rankingJournalPending": "Results appear after 5 sessions.",
+  "rankingPending": "Pending",
+  "rankingEmpty": "No ranking data yet.",
+  "rankingSignIn": "Sign in to see scores for your watchlist.",
+  "rankingWatchlistEmpty": "Your watchlist is empty.",
+  "rankingNotScored": "Too illiquid to score",
+  "rankingPosition": "Rank {rank}/{total}",
+  "@rankingSession": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@rankingJournalSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@rankingPosition": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

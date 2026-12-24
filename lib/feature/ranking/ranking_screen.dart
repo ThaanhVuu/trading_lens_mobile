@@ -1,0 +1,369 @@
+import 'package:byte_trading_mobile/core/state/request_status.dart';
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/chart/equity_curve_chart.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
+import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_repository.dart';
+import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+class RankingScreen extends StatelessWidget {
+  const RankingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = AppLocalizations.of(context);
+    return CupertinoPageScaffold(
+      backgroundColor: palette.background,
+      navigationBar: CupertinoNavigationBar(middle: Text(l10n.rankingTitle)),
+      child: SafeArea(
+        child: BlocBuilder<RankingCubit, RankingState>(
+          builder: (context, state) {
+            final cubit = context.read<RankingCubit>();
+            final model = state.selected;
+            return ListView(
+              padding: const EdgeInsets.all(AppSpacing.screenH),
+              children: [
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final m in state.models)
+                      IntrinsicWidth(
+                        child: NeuChip(
+                          label: m.name,
+                          selected: m.id == state.selectedId,
+                          onTap: () => cubit.select(m.id),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _Note(text: l10n.rankingDisclaimer, color: palette.statusInfo),
+                if (state.picks?.bearish ?? false) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _Note(
+                    text: l10n.rankingBearish,
+                    color: palette.statusWarning,
+                  ),
+                ],
+                if (model != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _ModelCard(model: model, curve: state.curve),
+                  if (state.signedIn) ...[
+                    CupertinoButton(
+                      onPressed: cubit.toggleSubscription,
+                      child: Text(
+                        state.subscriptions.contains(model.id)
+                            ? l10n.rankingSubscribed
+                            : l10n.rankingSubscribe,
+                      ),
+                    ),
+                  ] else
+                    const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      for (final (tab, label) in [
+                        (RankingTab.picks, l10n.rankingPicksTab),
+                        (RankingTab.journal, l10n.rankingJournalTab),
+                        (RankingTab.watchlist, l10n.rankingWatchlistTab),
+                      ])
+                        IntrinsicWidth(
+                          child: NeuChip(
+                            label: label,
+                            selected: state.tab == tab,
+                            onTap: () => cubit.setTab(tab),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                if (state.status == RequestStatus.loading)
+                  const NeuSkeleton(height: 180)
+                else if (state.status == RequestStatus.failure)
+                  NeuErrorView(
+                    message: l10n.apiError(state.errorKey ?? 'unknown'),
+                    onRetry: () => cubit.load(signedIn: state.signedIn),
+                  )
+                else if (model == null)
+                  NeuEmptyView(
+                    icon: CupertinoIcons.chart_bar,
+                    message: l10n.rankingEmpty,
+                  )
+                else
+                  ..._tabContent(context, state),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _tabContent(BuildContext context, RankingState state) {
+    final l10n = AppLocalizations.of(context);
+    switch (state.tab) {
+      case RankingTab.picks:
+        final picks = state.picks;
+        if (picks == null) return const [];
+        return [
+          _Caption(text: l10n.rankingSession(picks.tradingDate)),
+          for (final pick in picks.picks) _PickCard(pick: pick),
+        ];
+      case RankingTab.journal:
+        final journal = state.journal;
+        if (journal == null) return const [];
+        return [
+          _Caption(
+            text: journal.settled == 0
+                ? l10n.rankingJournalPending
+                : l10n.rankingJournalSummary(
+                    '${journal.settled}',
+                    journal.avgReturnPct?.toStringAsFixed(2) ?? '-',
+                    journal.avgIndexPct?.toStringAsFixed(2) ?? '-',
+                  ),
+          ),
+          for (final entry in journal.entries) _JournalRow(entry: entry),
+        ];
+      case RankingTab.watchlist:
+        if (!state.signedIn) return [_Caption(text: l10n.rankingSignIn)];
+        if (state.watchlist.isEmpty) {
+          return [_Caption(text: l10n.rankingWatchlistEmpty)];
+        }
+        return [for (final pick in state.watchlist) _PickCard(pick: pick)];
+    }
+  }
+}
+
+class _Caption extends StatelessWidget {
+  const _Caption({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: Text(
+      text,
+      style: AppTextStyles.caption.copyWith(
+        color: context.palette.textSecondary,
+      ),
+    ),
+  );
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(AppSpacing.md),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: AppRadius.smAll,
+    ),
+    child: Text(
+      text,
+      style: AppTextStyles.caption.copyWith(
+        color: context.palette.textPrimary,
+      ),
+    ),
+  );
+}
+
+class _ModelCard extends StatelessWidget {
+  const _ModelCard({required this.model, required this.curve});
+
+  final RankingModel model;
+  final List<CurvePoint> curve;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = AppLocalizations.of(context);
+    String pct(double v) => '${(v * 100).toStringAsFixed(0)}%';
+    Widget row(String title, ModelMetrics? m) => m == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.label.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                ),
+                Text(
+                  '${l10n.rankingReturn} ${pct(m.cagr)}  ·  '
+                  '${l10n.rankingSharpe} ${m.sharpe.toStringAsFixed(2)}  ·  '
+                  '${l10n.rankingDrawdown} ${pct(m.maxDrawdown)}',
+                  style: AppTextStyles.labelNumber.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          );
+    return NeuSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            model.primary
+                ? '${model.name} · ${l10n.rankingPrimary}'
+                : model.name,
+            style: AppTextStyles.headline.copyWith(color: palette.textPrimary),
+          ),
+          Text(
+            model.description,
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+          ),
+          row(l10n.rankingTest2026, model.test2026),
+          row(l10n.rankingBacktest, model.backtest),
+          if (curve.length > 1) ...[
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              height: 120,
+              child: EquityCurveChart(
+                points: [for (final p in curve) p.equity],
+                compare: [for (final p in curve) p.index],
+                color: palette.accent,
+                baseline: 1,
+              ),
+            ),
+            _Caption(text: l10n.rankingChartLegend),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PickCard extends StatelessWidget {
+  const _PickCard({required this.pick});
+
+  final RankingPick pick;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final market = context.market;
+    final l10n = AppLocalizations.of(context);
+    final rank = pick.rank;
+    final position = rank == null
+        ? l10n.rankingNotScored
+        : pick.total == null
+        ? '#$rank'
+        : l10n.rankingPosition('$rank', '${pick.total}');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push('/stocks/${pick.code}'),
+        child: NeuSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    pick.code,
+                    style: AppTextStyles.headline.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      pick.name ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    position,
+                    style: AppTextStyles.labelNumber.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              if (pick.reasons.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final reason in pick.reasons)
+                      Text(
+                        '${reason.up ? '▲' : '▼'} ${reason.factor}',
+                        style: AppTextStyles.caption.copyWith(
+                          color: reason.up ? market.up : market.down,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JournalRow extends StatelessWidget {
+  const _JournalRow({required this.entry});
+
+  final JournalEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final market = context.market;
+    final result = entry.returnPct;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${entry.signalDate}  ${entry.code}',
+              style: AppTextStyles.bodyNumber.copyWith(
+                color: palette.textPrimary,
+              ),
+            ),
+          ),
+          Text(
+            result == null
+                ? AppLocalizations.of(context).rankingPending
+                : '${result >= 0 ? '+' : ''}${result.toStringAsFixed(2)}%',
+            style: AppTextStyles.bodyNumber.copyWith(
+              color: result == null
+                  ? palette.textSecondary
+                  : result >= 0
+                  ? market.up
+                  : market.down,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

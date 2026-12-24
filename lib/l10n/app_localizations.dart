@@ -899,6 +899,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} other{Something went wrong. Please try again.}}'**
   String apiError(String code);
+
+  /// No description provided for @rankingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock ranking'**
+  String get rankingTitle;
+
+  /// No description provided for @rankingEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks the models rank highest'**
+  String get rankingEntrySubtitle;
+
+  /// No description provided for @rankingPicksTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Top picks'**
+  String get rankingPicksTab;
+
+  /// No description provided for @rankingJournalTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get rankingJournalTab;
+
+  /// No description provided for @rankingWatchlistTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get rankingWatchlistTab;
+
+  /// No description provided for @rankingPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary model'**
+  String get rankingPrimary;
+
+  /// No description provided for @rankingBacktest.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtest 2021-2025'**
+  String get rankingBacktest;
+
+  /// No description provided for @rankingTest2026.
+  ///
+  /// In en, this message translates to:
+  /// **'2026 holdout'**
+  String get rankingTest2026;
+
+  /// No description provided for @rankingReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return/yr'**
+  String get rankingReturn;
+
+  /// No description provided for @rankingSharpe.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpe'**
+  String get rankingSharpe;
+
+  /// No description provided for @rankingDrawdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Max drawdown'**
+  String get rankingDrawdown;
+
+  /// No description provided for @rankingChartLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Colored: model. Grey: VNINDEX. Simulated 2026.'**
+  String get rankingChartLegend;
+
+  /// No description provided for @rankingBearish.
+  ///
+  /// In en, this message translates to:
+  /// **'VNINDEX is below its 50-day average. Top-ranked stocks can still lose money.'**
+  String get rankingBearish;
+
+  /// No description provided for @rankingDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental model, not investment advice. The primary model made no profit in 2026.'**
+  String get rankingDisclaimer;
+
+  /// No description provided for @rankingSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {date}'**
+  String rankingSession(String date);
+
+  /// No description provided for @rankingSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Telegram'**
+  String get rankingSubscribe;
+
+  /// No description provided for @rankingSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to Telegram. Tap to stop.'**
+  String get rankingSubscribed;
+
+  /// No description provided for @rankingJournalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} settled predictions: average {average}%, VNINDEX {index}%'**
+  String rankingJournalSummary(String count, String average, String index);
+
+  /// No description provided for @rankingJournalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Results appear after 5 sessions.'**
+  String get rankingJournalPending;
+
+  /// No description provided for @rankingPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get rankingPending;
+
+  /// No description provided for @rankingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No ranking data yet.'**
+  String get rankingEmpty;
+
+  /// No description provided for @rankingSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see scores for your watchlist.'**
+  String get rankingSignIn;
+
+  /// No description provided for @rankingWatchlistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watchlist is empty.'**
+  String get rankingWatchlistEmpty;
+
+  /// No description provided for @rankingNotScored.
+  ///
+  /// In en, this message translates to:
+  /// **'Too illiquid to score'**
+  String get rankingNotScored;
+
+  /// No description provided for @rankingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}/{total}'**
+  String rankingPosition(String rank, String total);
 }
 
 class _AppLocalizationsDelegate

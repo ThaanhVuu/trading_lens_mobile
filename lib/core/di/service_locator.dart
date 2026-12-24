@@ -21,6 +21,8 @@ import 'package:byte_trading_mobile/feature/overview/overview_cubit.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_repository.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:dio/dio.dart';
@@ -74,6 +76,7 @@ Future<void> setupServiceLocator() async {
     WatchlistAlertRepository(dio),
   );
   getIt.registerSingleton<SyncRepository>(SyncRepository(dio));
+  getIt.registerSingleton<RankingRepository>(RankingRepository(dio));
   getIt.registerSingleton<IamRepository>(IamRepository(dio));
 
   // Route-scoped Cubit factories
@@ -85,6 +88,9 @@ Future<void> setupServiceLocator() async {
   getIt.registerFactory<MarketCubit>(() => MarketCubit(getIt(), getIt()));
   getIt.registerFactory<WatchlistAlertCubit>(
     () => WatchlistAlertCubit(getIt(), getIt()),
+  );
+  getIt.registerFactory<RankingCubit>(
+    () => RankingCubit(getIt(), getIt()),
   );
   getIt.registerFactory<AdminDashboardCubit>(
     () => AdminDashboardCubit(

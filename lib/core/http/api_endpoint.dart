@@ -36,6 +36,17 @@ abstract final class ApiEndpoints {
 
   // ── Market: Board, Search, Indexes, Groups, Screener ──────────────────────
   static const board = '/market/board';
+  static const rankingModels = '/market/ranking/models';
+  static String rankingPicks(String id) => '/market/ranking/models/$id/picks';
+  static String rankingPerformance(String id) =>
+      '/market/ranking/models/$id/performance';
+  static String rankingJournal(String id) =>
+      '/market/ranking/models/$id/journal';
+  static String rankingWatchlist(String id) =>
+      '/market/ranking/watchlists/$id';
+  static const rankingSubscriptions = '/market/ranking/subscriptions';
+  static String rankingSubscription(String id) =>
+      '/market/ranking/subscriptions/$id';
   static const symbols = '/market/symbols';
   static const screener = '/market/screener';
   static const indexes = '/market/indexes';

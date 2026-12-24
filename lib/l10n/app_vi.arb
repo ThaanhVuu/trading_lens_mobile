@@ -133,5 +133,60 @@
   "adminIamUsersTab": "User nhánh dưới",
   "adminIamYourGroup": "Nhóm của bạn",
   "adminIamAddChild": "+ Nhóm con",
-  "apiError": "{code, select, auth_invalid_credentials{Tên đăng nhập, email hoặc mật khẩu không đúng.} auth_dpop_proof_required{Không thể xác minh thiết bị. Vui lòng thử lại.} common_required{Thiếu thông tin bắt buộc. Vui lòng kiểm tra lại.} common_not_found{Không tìm thấy dữ liệu yêu cầu.} common_forbidden{Bạn không có quyền thực hiện thao tác này.} common_unauthorized{Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.} common_conflict{Xung đột dữ liệu. Vui lòng tải lại và thử lại.} network{Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.} permission_code_invalid{Mã quyền phải có dạng MODULE_RESOURCE_ACTION.} permission_code_too_long{Mã quyền quá dài.} permission_group_family_tree_invalid{Nhóm cha phải đứng cuối danh sách nhóm tổ tiên.} permission_group_not_a_subset{Chỉ có thể cấp các quyền thuộc nhóm cha.} permission_group_expired{Nhóm quyền đã hết hạn.} permission_group_parent_null{Vui lòng chọn nhóm cha.} permission_group_parent_locked{Nhóm cha đã bị khóa.} user_email_empty{Vui lòng nhập email.} user_email_invalid{Vui lòng nhập địa chỉ email hợp lệ.} user_email_immutable{Không thể đổi email khi hệ thống yêu cầu email duy nhất.} user_email_existed{Email này đã được đăng ký.} user_username_empty{Vui lòng nhập tên đăng nhập.} user_username_invalid{Tên đăng nhập cần 3–50 chữ cái không dấu, chữ số, dấu chấm, gạch dưới hoặc gạch ngang.} user_username_existed{Tên đăng nhập này đã được sử dụng.} user_password_invalid{Mật khẩu cần 8–72 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.} auth_otp_format{Vui lòng nhập đủ 6 chữ số của mã OTP.} auth_otp_invalid{Mã OTP không đúng. Vui lòng thử lại.} auth_otp_expired{Mã OTP đã hết hạn hoặc không còn hiệu lực. Vui lòng yêu cầu mã mới.} auth_otp_attempts_exceeded{Bạn đã nhập sai quá số lần cho phép. Vui lòng yêu cầu mã OTP mới.} auth_selection_invalid{Lựa chọn tài khoản không còn hiệu lực. Vui lòng đăng nhập lại.} auth_session_invalid{Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.} common_too_many_requests{Bạn gửi yêu cầu quá nhanh. Vui lòng đợi rồi thử lại.} common_validation_failed{Vui lòng kiểm tra lại thông tin đã nhập.} common_conflict_detail{Thông tin này đã được sử dụng.} common_bad_request{Vui lòng kiểm tra lại thông tin đã nhập.} common_internal_error{Máy chủ gặp lỗi. Vui lòng thử lại sau.} common_service_unavailable{Dịch vụ tạm thời không khả dụng.} common_stale_data{Dữ liệu đã thay đổi. Vui lòng tải lại và thử lại.} other{Có lỗi xảy ra. Vui lòng thử lại.}}"
+  "apiError": "{code, select, auth_invalid_credentials{Tên đăng nhập, email hoặc mật khẩu không đúng.} auth_dpop_proof_required{Không thể xác minh thiết bị. Vui lòng thử lại.} common_required{Thiếu thông tin bắt buộc. Vui lòng kiểm tra lại.} common_not_found{Không tìm thấy dữ liệu yêu cầu.} common_forbidden{Bạn không có quyền thực hiện thao tác này.} common_unauthorized{Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.} common_conflict{Xung đột dữ liệu. Vui lòng tải lại và thử lại.} network{Không thể kết nối máy chủ. Kiểm tra mạng và thử lại.} permission_code_invalid{Mã quyền phải có dạng MODULE_RESOURCE_ACTION.} permission_code_too_long{Mã quyền quá dài.} permission_group_family_tree_invalid{Nhóm cha phải đứng cuối danh sách nhóm tổ tiên.} permission_group_not_a_subset{Chỉ có thể cấp các quyền thuộc nhóm cha.} permission_group_expired{Nhóm quyền đã hết hạn.} permission_group_parent_null{Vui lòng chọn nhóm cha.} permission_group_parent_locked{Nhóm cha đã bị khóa.} user_email_empty{Vui lòng nhập email.} user_email_invalid{Vui lòng nhập địa chỉ email hợp lệ.} user_email_immutable{Không thể đổi email khi hệ thống yêu cầu email duy nhất.} user_email_existed{Email này đã được đăng ký.} user_username_empty{Vui lòng nhập tên đăng nhập.} user_username_invalid{Tên đăng nhập cần 3–50 chữ cái không dấu, chữ số, dấu chấm, gạch dưới hoặc gạch ngang.} user_username_existed{Tên đăng nhập này đã được sử dụng.} user_password_invalid{Mật khẩu cần 8–72 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.} auth_otp_format{Vui lòng nhập đủ 6 chữ số của mã OTP.} auth_otp_invalid{Mã OTP không đúng. Vui lòng thử lại.} auth_otp_expired{Mã OTP đã hết hạn hoặc không còn hiệu lực. Vui lòng yêu cầu mã mới.} auth_otp_attempts_exceeded{Bạn đã nhập sai quá số lần cho phép. Vui lòng yêu cầu mã OTP mới.} auth_selection_invalid{Lựa chọn tài khoản không còn hiệu lực. Vui lòng đăng nhập lại.} auth_session_invalid{Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.} common_too_many_requests{Bạn gửi yêu cầu quá nhanh. Vui lòng đợi rồi thử lại.} common_validation_failed{Vui lòng kiểm tra lại thông tin đã nhập.} common_conflict_detail{Thông tin này đã được sử dụng.} common_bad_request{Vui lòng kiểm tra lại thông tin đã nhập.} common_internal_error{Máy chủ gặp lỗi. Vui lòng thử lại sau.} common_service_unavailable{Dịch vụ tạm thời không khả dụng.} common_stale_data{Dữ liệu đã thay đổi. Vui lòng tải lại và thử lại.} other{Có lỗi xảy ra. Vui lòng thử lại.}}",
+  "rankingTitle": "Xếp hạng cổ phiếu",
+  "rankingEntrySubtitle": "Mã được mô hình đánh giá cao nhất",
+  "rankingPicksTab": "Đứng đầu",
+  "rankingJournalTab": "Nhật ký",
+  "rankingWatchlistTab": "Đang theo dõi",
+  "rankingPrimary": "Model chính",
+  "rankingBacktest": "Giả lập 2021-2025",
+  "rankingTest2026": "Bài thi 2026",
+  "rankingReturn": "Lãi/năm",
+  "rankingSharpe": "Sharpe",
+  "rankingDrawdown": "Sụt sâu nhất",
+  "rankingChartLegend": "Đường màu: mô hình. Đường xám: VNINDEX. Giả lập năm 2026.",
+  "rankingBearish": "VNINDEX đang dưới trung bình 50 phiên. Mã xếp hạng cao vẫn có thể lỗ.",
+  "rankingDisclaimer": "Mô hình thử nghiệm, không phải khuyến nghị đầu tư. Năm 2026 model chính không có lãi.",
+  "rankingSession": "Phiên {date}",
+  "rankingSubscribe": "Nhận qua Telegram",
+  "rankingSubscribed": "Đang nhận qua Telegram. Chạm để tắt.",
+  "rankingJournalSummary": "{count} dự đoán đã có kết quả: trung bình {average}%, VNINDEX {index}%",
+  "rankingJournalPending": "Chưa đủ 5 phiên để có kết quả.",
+  "rankingPending": "Đang chờ",
+  "rankingEmpty": "Chưa có dữ liệu xếp hạng.",
+  "rankingSignIn": "Đăng nhập để xem điểm các mã đang theo dõi.",
+  "rankingWatchlistEmpty": "Danh sách theo dõi đang trống.",
+  "rankingNotScored": "Không đủ thanh khoản để chấm",
+  "rankingPosition": "Hạng {rank}/{total}",
+  "@rankingSession": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@rankingJournalSummary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "@rankingPosition": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

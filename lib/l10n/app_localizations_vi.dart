@@ -479,4 +479,88 @@ class AppLocalizationsVi extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get rankingTitle => 'Xếp hạng cổ phiếu';
+
+  @override
+  String get rankingEntrySubtitle => 'Mã được mô hình đánh giá cao nhất';
+
+  @override
+  String get rankingPicksTab => 'Đứng đầu';
+
+  @override
+  String get rankingJournalTab => 'Nhật ký';
+
+  @override
+  String get rankingWatchlistTab => 'Đang theo dõi';
+
+  @override
+  String get rankingPrimary => 'Model chính';
+
+  @override
+  String get rankingBacktest => 'Giả lập 2021-2025';
+
+  @override
+  String get rankingTest2026 => 'Bài thi 2026';
+
+  @override
+  String get rankingReturn => 'Lãi/năm';
+
+  @override
+  String get rankingSharpe => 'Sharpe';
+
+  @override
+  String get rankingDrawdown => 'Sụt sâu nhất';
+
+  @override
+  String get rankingChartLegend =>
+      'Đường màu: mô hình. Đường xám: VNINDEX. Giả lập năm 2026.';
+
+  @override
+  String get rankingBearish =>
+      'VNINDEX đang dưới trung bình 50 phiên. Mã xếp hạng cao vẫn có thể lỗ.';
+
+  @override
+  String get rankingDisclaimer =>
+      'Mô hình thử nghiệm, không phải khuyến nghị đầu tư. Năm 2026 model chính không có lãi.';
+
+  @override
+  String rankingSession(String date) {
+    return 'Phiên $date';
+  }
+
+  @override
+  String get rankingSubscribe => 'Nhận qua Telegram';
+
+  @override
+  String get rankingSubscribed => 'Đang nhận qua Telegram. Chạm để tắt.';
+
+  @override
+  String rankingJournalSummary(String count, String average, String index) {
+    return '$count dự đoán đã có kết quả: trung bình $average%, VNINDEX $index%';
+  }
+
+  @override
+  String get rankingJournalPending => 'Chưa đủ 5 phiên để có kết quả.';
+
+  @override
+  String get rankingPending => 'Đang chờ';
+
+  @override
+  String get rankingEmpty => 'Chưa có dữ liệu xếp hạng.';
+
+  @override
+  String get rankingSignIn => 'Đăng nhập để xem điểm các mã đang theo dõi.';
+
+  @override
+  String get rankingWatchlistEmpty => 'Danh sách theo dõi đang trống.';
+
+  @override
+  String get rankingNotScored => 'Không đủ thanh khoản để chấm';
+
+  @override
+  String rankingPosition(String rank, String total) {
+    return 'Hạng $rank/$total';
+  }
 }

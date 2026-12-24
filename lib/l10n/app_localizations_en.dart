@@ -479,4 +479,88 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get rankingTitle => 'Stock ranking';
+
+  @override
+  String get rankingEntrySubtitle => 'Stocks the models rank highest';
+
+  @override
+  String get rankingPicksTab => 'Top picks';
+
+  @override
+  String get rankingJournalTab => 'Journal';
+
+  @override
+  String get rankingWatchlistTab => 'Watchlist';
+
+  @override
+  String get rankingPrimary => 'Primary model';
+
+  @override
+  String get rankingBacktest => 'Backtest 2021-2025';
+
+  @override
+  String get rankingTest2026 => '2026 holdout';
+
+  @override
+  String get rankingReturn => 'Return/yr';
+
+  @override
+  String get rankingSharpe => 'Sharpe';
+
+  @override
+  String get rankingDrawdown => 'Max drawdown';
+
+  @override
+  String get rankingChartLegend =>
+      'Colored: model. Grey: VNINDEX. Simulated 2026.';
+
+  @override
+  String get rankingBearish =>
+      'VNINDEX is below its 50-day average. Top-ranked stocks can still lose money.';
+
+  @override
+  String get rankingDisclaimer =>
+      'Experimental model, not investment advice. The primary model made no profit in 2026.';
+
+  @override
+  String rankingSession(String date) {
+    return 'Session $date';
+  }
+
+  @override
+  String get rankingSubscribe => 'Send to Telegram';
+
+  @override
+  String get rankingSubscribed => 'Sending to Telegram. Tap to stop.';
+
+  @override
+  String rankingJournalSummary(String count, String average, String index) {
+    return '$count settled predictions: average $average%, VNINDEX $index%';
+  }
+
+  @override
+  String get rankingJournalPending => 'Results appear after 5 sessions.';
+
+  @override
+  String get rankingPending => 'Pending';
+
+  @override
+  String get rankingEmpty => 'No ranking data yet.';
+
+  @override
+  String get rankingSignIn => 'Sign in to see scores for your watchlist.';
+
+  @override
+  String get rankingWatchlistEmpty => 'Your watchlist is empty.';
+
+  @override
+  String get rankingNotScored => 'Too illiquid to score';
+
+  @override
+  String rankingPosition(String rank, String total) {
+    return 'Rank $rank/$total';
+  }
 }
