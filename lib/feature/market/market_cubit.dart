@@ -16,7 +16,6 @@ class MarketState extends Equatable {
     this.status = RequestStatus.idle,
     this.errorKey,
     this.searchQuery = '',
-    this.searchResults = const [],
     this.exchange,
     this.sort = 'value',
     this.order = 'desc',
@@ -37,7 +36,6 @@ class MarketState extends Equatable {
   final RequestStatus status;
   final String? errorKey;
   final String searchQuery;
-  final List<SymbolView> searchResults;
   final String? exchange;
   final String sort;
   final String order;
@@ -58,7 +56,6 @@ class MarketState extends Equatable {
     RequestStatus? status,
     String? errorKey,
     String? searchQuery,
-    List<SymbolView>? searchResults,
     String? exchange,
     bool clearExchange = false,
     String? sort,
@@ -80,7 +77,6 @@ class MarketState extends Equatable {
     status: status ?? this.status,
     errorKey: clearError ? null : (errorKey ?? this.errorKey),
     searchQuery: searchQuery ?? this.searchQuery,
-    searchResults: searchResults ?? this.searchResults,
     exchange: clearExchange ? null : (exchange ?? this.exchange),
     sort: sort ?? this.sort,
     order: order ?? this.order,
@@ -103,7 +99,6 @@ class MarketState extends Equatable {
     status,
     errorKey,
     searchQuery,
-    searchResults,
     exchange,
     sort,
     order,
@@ -135,6 +130,9 @@ class MarketCubit extends Cubit<MarketState> {
   StreamSubscription<PriceTick>? _tickSub;
   StreamSubscription<bool>? _connSub;
   Timer? _searchDebounce;
+
+  /// Bumped on every reset so a late response cannot overwrite a newer filter.
+  int _boardGeneration = 0;
   final Set<String> _subscribedSymbols = {};
 
   Future<void> loadInitial() async {
@@ -151,21 +149,20 @@ class MarketCubit extends Cubit<MarketState> {
     }
   }
 
+  /// The search box filters the board itself, on top of exchange and sort.
   void onSearchChanged(String query) {
-    _searchDebounce?.cancel();
     final trimmed = query.trim();
-    emit(state.copyWith(searchQuery: trimmed));
+    if (trimmed == state.searchQuery) return;
+    _searchDebounce?.cancel();
+    emit(state.copyWith(searchQuery: trimmed, tab: MarketTab.board));
     if (trimmed.isEmpty) {
-      emit(state.copyWith(searchResults: const []));
+      loadBoard(reset: true);
       return;
     }
-    _searchDebounce = Timer(SymbolSearchField.debounce, () async {
-      try {
-        final results = await _repo.searchSymbols(trimmed);
-        if (!isClosed && state.searchQuery == trimmed) {
-          emit(state.copyWith(searchResults: results));
-        }
-      } catch (_) {}
+    // Drop anything still loading for the previous keyword.
+    _boardGeneration++;
+    _searchDebounce = Timer(SymbolSearchField.debounce, () {
+      loadBoard(reset: true);
     });
   }
 
@@ -184,9 +181,11 @@ class MarketCubit extends Cubit<MarketState> {
 
   Future<void> loadBoard({bool reset = false}) async {
     if (reset) {
+      _boardGeneration++;
       emit(
         state.copyWith(
           status: RequestStatus.loading,
+          loadingMore: false,
           boardPage: 0,
           clearError: true,
         ),
@@ -196,16 +195,18 @@ class MarketCubit extends Cubit<MarketState> {
       emit(state.copyWith(loadingMore: true));
     }
 
+    final generation = _boardGeneration;
     final pageToLoad = reset ? 0 : state.boardPage + 1;
     try {
       final res = await _repo.fetchBoard(
         exchange: state.exchange,
         sort: state.sort,
         order: state.order,
+        q: state.searchQuery,
         page: pageToLoad,
         size: 50,
       );
-      if (isClosed) return;
+      if (isClosed || generation != _boardGeneration) return;
       final merged = reset
           ? res.page.items
           : [...state.boardRows, ...res.page.items];
@@ -220,7 +221,7 @@ class MarketCubit extends Cubit<MarketState> {
         ),
       );
     } on ApiException catch (e) {
-      if (isClosed) return;
+      if (isClosed || generation != _boardGeneration) return;
       emit(
         state.copyWith(
           status: RequestStatus.failure,
@@ -229,7 +230,7 @@ class MarketCubit extends Cubit<MarketState> {
         ),
       );
     } catch (_) {
-      if (isClosed) return;
+      if (isClosed || generation != _boardGeneration) return;
       emit(
         state.copyWith(
           status: RequestStatus.failure,

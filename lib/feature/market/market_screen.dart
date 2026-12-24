@@ -84,42 +84,6 @@ class MarketScreen extends StatelessWidget {
                   icon: CupertinoIcons.search,
                   onChanged: cubit.onSearchChanged,
                 ),
-                if (state.searchQuery.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  NeuSectionCard(
-                    padding: EdgeInsets.zero,
-                    child: state.searchResults.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            child: Text(
-                              'Không tìm thấy mã "${state.searchQuery}"',
-                              style: AppTextStyles.label.copyWith(
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                          )
-                        : Column(
-                            children: [
-                              for (
-                                var i = 0;
-                                i < state.searchResults.length;
-                                i++
-                              )
-                                SymbolTile(
-                                  code: state.searchResults[i].code,
-                                  subtitle: state.searchResults[i].name,
-                                  exchange: state.searchResults[i].exchange,
-                                  price: state.searchResults[i].close,
-                                  changePct: state.searchResults[i].changePct,
-                                  showDivider: i > 0,
-                                  onTap: () => context.push(
-                                    '/stocks/${state.searchResults[i].code}',
-                                  ),
-                                ),
-                            ],
-                          ),
-                  ),
-                ],
                 const SizedBox(height: AppSpacing.md),
                 NeuSegmentedGroove<MarketTab>(
                   items: MarketTab.values,
@@ -201,6 +165,13 @@ class _BoardSection extends StatelessWidget {
           NeuErrorView(
             message: l10n.apiError(state.errorKey ?? 'unknown'),
             onRetry: () => cubit.loadBoard(reset: true),
+          )
+        else if (state.boardRows.isEmpty &&
+            state.searchQuery.isNotEmpty &&
+            state.status == RequestStatus.success)
+          NeuEmptyView(
+            icon: CupertinoIcons.search,
+            message: 'Không tìm thấy mã "${state.searchQuery}"',
           )
         else ...[
           NeuSectionCard(
