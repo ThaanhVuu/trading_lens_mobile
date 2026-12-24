@@ -225,38 +225,12 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
             onAction: () => _openCreateListSheet(context, cubit),
           )
         else ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: SymbolSearchField(
-                  controller: _symbol,
-                  search: getIt<MarketRepository>().searchSymbols,
-                  placeholder: 'Thêm mã (vd: FPT)',
-                  icon: CupertinoIcons.add,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              NeuPressable(
-                height: AppSizes.inputHeight,
-                radius: AppRadius.pill,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                onPressed: () {
-                  final code = _symbol.text.trim().toUpperCase();
-                  if (code.isNotEmpty) {
-                    cubit.addSymbol(code);
-                    _symbol.clear();
-                  }
-                },
-                child: Text(
-                  'Thêm',
-                  style: AppTextStyles.label.copyWith(
-                    color: palette.accent,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
+          SymbolSearchField(
+            controller: _symbol,
+            search: getIt<MarketRepository>().searchSymbols,
+            placeholder: 'Thêm mã (vd: FPT)',
+            icon: CupertinoIcons.add,
+            onSelected: cubit.addSymbol,
           ),
           const SizedBox(height: AppSpacing.md),
           if (active.items.isEmpty)

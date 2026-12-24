@@ -16,6 +16,7 @@ class SymbolSearchField extends StatefulWidget {
     required this.search,
     required this.placeholder,
     required this.icon,
+    this.onSelected,
   });
 
   static const debounce = Duration(milliseconds: 800);
@@ -25,6 +26,9 @@ class SymbolSearchField extends StatefulWidget {
   final Future<List<SymbolView>> Function(String query) search;
   final String placeholder;
   final IconData icon;
+
+  /// Nếu có, bấm gợi ý là dùng mã ngay và ô được xoá trống cho lần nhập sau.
+  final ValueChanged<String>? onSelected;
 
   @override
   State<SymbolSearchField> createState() => _SymbolSearchFieldState();
@@ -94,9 +98,11 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
   }
 
   void _select(SymbolView symbol) {
-    widget.controller.text = symbol.code;
+    final onSelected = widget.onSelected;
+    widget.controller.text = onSelected == null ? symbol.code : '';
     _reset();
     FocusScope.of(context).unfocus();
+    onSelected?.call(symbol.code);
   }
 
   @override

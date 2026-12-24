@@ -49,4 +49,41 @@ void main() {
     expect(controller.text, 'FPT');
     expect(find.text('CTCP FPT'), findsNothing);
   });
+
+  testWidgets('có onSelected thì bấm gợi ý là chọn luôn và xoá ô', (
+    tester,
+  ) async {
+    final selected = <String>[];
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      CupertinoApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CupertinoPageScaffold(
+          child: SymbolSearchField(
+            controller: controller,
+            search: (q) async => const [
+              SymbolView(code: 'FPT', name: 'CTCP FPT', exchange: 'HOSE'),
+            ],
+            placeholder: 'Mã',
+            icon: CupertinoIcons.add,
+            onSelected: selected.add,
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(CupertinoTextField), 'FP');
+    await tester.pump(SymbolSearchField.debounce);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CTCP FPT'));
+    await tester.pumpAndSettle();
+
+    expect(selected, ['FPT']);
+    expect(controller.text, isEmpty);
+    expect(find.text('CTCP FPT'), findsNothing);
+  });
 }
