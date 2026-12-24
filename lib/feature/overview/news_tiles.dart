@@ -9,9 +9,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// Một bài báo; bấm để đọc ngay trong app.
 class NewsTile extends StatelessWidget {
-  const NewsTile({super.key, required this.item});
+  const NewsTile({super.key, required this.item, this.showDivider = true});
 
   final NewsItem item;
+  final bool showDivider;
 
   void _open(BuildContext context) {
     // Navigator gốc để trang đọc phủ cả thanh tab.
@@ -28,6 +29,7 @@ class NewsTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _open(context),
       child: _Row(
+        showDivider: showDivider,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -52,9 +54,10 @@ class NewsTile extends StatelessWidget {
 }
 
 class CalendarTile extends StatelessWidget {
-  const CalendarTile({super.key, required this.event});
+  const CalendarTile({super.key, required this.event, this.showDivider = true});
 
   final CalendarEvent event;
+  final bool showDivider;
 
   void _open(BuildContext context) {
     Navigator.of(context, rootNavigator: true).push(
@@ -71,6 +74,7 @@ class CalendarTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _open(context),
       child: _Row(
+        showDivider: showDivider,
         child: Row(
           children: [
             SizedBox(
@@ -98,9 +102,10 @@ class CalendarTile extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.child});
+  const _Row({required this.child, required this.showDivider});
 
   final Widget child;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -110,7 +115,9 @@ class _Row extends StatelessWidget {
       vertical: AppSpacing.sm,
     ),
     decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: context.palette.outline)),
+      border: showDivider
+          ? Border(top: BorderSide(color: context.palette.outline))
+          : null,
     ),
     child: child,
   );

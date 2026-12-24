@@ -175,6 +175,7 @@ Future<void> showCreateAlertSheet(
             const SizedBox(height: AppSpacing.sm),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
               child: Row(
                 children: [
                   for (final m in const [

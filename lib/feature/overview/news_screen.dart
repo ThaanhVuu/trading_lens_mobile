@@ -118,8 +118,12 @@ class _NewsScreenState extends State<NewsScreen> {
     final l10n = AppLocalizations.of(context);
     final palette = context.palette;
     final List<Widget>? tiles = _tab == NewsTab.news
-        ? _news?.map((e) => NewsTile(item: e)).toList()
-        : _calendar?.map((e) => CalendarTile(event: e)).toList();
+        ? _news?.indexed
+              .map((e) => NewsTile(item: e.$2, showDivider: e.$1 > 0))
+              .toList()
+        : _calendar?.indexed
+              .map((e) => CalendarTile(event: e.$2, showDivider: e.$1 > 0))
+              .toList();
 
     return CupertinoPageScaffold(
       backgroundColor: palette.background,
@@ -134,7 +138,7 @@ class _NewsScreenState extends State<NewsScreen> {
                 AppSpacing.screenH,
                 AppSpacing.sm,
                 AppSpacing.screenH,
-                AppSpacing.md,
+                0,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +175,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.screenH,
-                        0,
+                        AppSpacing.md,
                         AppSpacing.screenH,
                         110,
                       ),

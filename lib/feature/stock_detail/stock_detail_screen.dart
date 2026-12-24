@@ -194,6 +194,7 @@ class StockDetailScreen extends StatelessWidget {
                     children: [
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
                         child: Row(
                           children: [
                             for (final tf in _timeframes) ...[
@@ -262,6 +263,7 @@ class StockDetailScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
                         child: Row(
                           children: [
                             for (final name in [

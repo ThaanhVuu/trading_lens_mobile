@@ -87,6 +87,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                 children: [
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
                     child: Row(
                       children: [
                         // Khoá là tên chiến lược máy chủ nhận.

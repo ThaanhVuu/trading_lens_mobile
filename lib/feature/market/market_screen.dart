@@ -134,6 +134,7 @@ class _BoardSection extends StatelessWidget {
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           child: Row(
             children: [
               for (final ex in exchanges) ...[
@@ -379,6 +380,7 @@ class _ScreenerSection extends StatelessWidget {
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           child: Row(
             children: [
               for (final p in presets) ...[

@@ -198,6 +198,7 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           child: Row(
             children: [
               for (final w in widget.state.watchlists) ...[
