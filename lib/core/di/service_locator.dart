@@ -20,6 +20,7 @@ import 'package:byte_trading_mobile/feature/onboarding/onboarding_item.dart';
 import 'package:byte_trading_mobile/feature/onboarding/onboarding_repository.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_cubit.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
+import 'package:byte_trading_mobile/feature/personal/device_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
@@ -77,6 +78,7 @@ Future<void> setupServiceLocator() async {
   getIt.registerSingleton<SyncRepository>(SyncRepository(dio));
   getIt.registerSingleton<SystemRepository>(SystemRepository(dio));
   getIt.registerSingleton<IamRepository>(IamRepository(dio));
+  getIt.registerSingleton<DeviceRepository>(DeviceRepository(dio));
 
   // Route-scoped Cubit factories
   getIt.registerFactory<OnboardingCubit>(

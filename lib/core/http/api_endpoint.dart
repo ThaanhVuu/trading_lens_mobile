@@ -8,6 +8,7 @@ abstract final class ApiEndpoints {
   static const refreshToken = '/identity/auth/refresh';
   static const logout = '/identity/auth/logout';
   static const logoutAll = '/identity/auth/logout-all';
+  static const devices = '/identity/devices';
   static const jwks = '/identity/.well-known/jwks.json';
 
   // ── Identity: Users & IAM ─────────────────────────────────────────────────

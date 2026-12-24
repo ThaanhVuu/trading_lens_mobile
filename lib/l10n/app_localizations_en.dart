@@ -215,6 +215,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the OTP sent to your email to trust this device';
 
   @override
+  String get devicesTitle => 'Signed-in devices';
+
+  @override
+  String get devicesCurrent => 'This device';
+
+  @override
+  String get devicesUnknown => 'Unknown device';
+
+  @override
+  String devicesLastSeen(String time) {
+    return 'Last active $time';
+  }
+
+  @override
+  String get devicesRevokeTitle => 'Sign out this device?';
+
+  @override
+  String get devicesRevokeMessage =>
+      'The next sign-in on it will ask for an OTP.';
+
+  @override
+  String get devicesCancel => 'Cancel';
+
+  @override
+  String get devicesRetry => 'Retry';
+
+  @override
+  String get devicesLoadFailed => 'Could not load your devices.';
+
+  @override
+  String get devicesRevokeFailed => 'Could not sign out the device.';
+
+  @override
   String get authLogout => 'Sign out';
 
   @override

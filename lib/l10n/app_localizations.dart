@@ -474,6 +474,66 @@ abstract class AppLocalizations {
   /// **'Enter the OTP sent to your email to trust this device'**
   String get authDeviceOtpHint;
 
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in devices'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get devicesCurrent;
+
+  /// No description provided for @devicesUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get devicesUnknown;
+
+  /// No description provided for @devicesLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active {time}'**
+  String devicesLastSeen(String time);
+
+  /// No description provided for @devicesRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out this device?'**
+  String get devicesRevokeTitle;
+
+  /// No description provided for @devicesRevokeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The next sign-in on it will ask for an OTP.'**
+  String get devicesRevokeMessage;
+
+  /// No description provided for @devicesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get devicesCancel;
+
+  /// No description provided for @devicesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get devicesRetry;
+
+  /// No description provided for @devicesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your devices.'**
+  String get devicesLoadFailed;
+
+  /// No description provided for @devicesRevokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out the device.'**
+  String get devicesRevokeFailed;
+
   /// No description provided for @authLogout.
   ///
   /// In en, this message translates to:
