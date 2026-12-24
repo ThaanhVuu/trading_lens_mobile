@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/market/market_cubit.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
@@ -64,6 +65,8 @@ void main() {
     unawaited(cubit.loadBoard(reset: true));
     cubit.setTab(MarketTab.board);
     cubit.onSearchChanged('abc');
+    // Vòng xoay hiện ngay, không đợi hết thời gian chờ gõ.
+    expect(cubit.state.status, RequestStatus.loading);
 
     // The unfiltered list answers after the user started typing.
     repo.pending[0].complete(_page(['SSI', 'VIX']));

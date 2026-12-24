@@ -154,7 +154,15 @@ class MarketCubit extends Cubit<MarketState> {
     final trimmed = query.trim();
     if (trimmed == state.searchQuery) return;
     _searchDebounce?.cancel();
-    emit(state.copyWith(searchQuery: trimmed, tab: MarketTab.board));
+    // Hiện đang tải ngay từ lúc gõ, không đợi hết thời gian chờ.
+    emit(
+      state.copyWith(
+        searchQuery: trimmed,
+        tab: MarketTab.board,
+        status: RequestStatus.loading,
+        loadingMore: false,
+      ),
+    );
     if (trimmed.isEmpty) {
       loadBoard(reset: true);
       return;

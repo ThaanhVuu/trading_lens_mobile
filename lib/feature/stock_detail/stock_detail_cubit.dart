@@ -18,6 +18,8 @@ class StockDetailState extends Equatable {
     this.liveVolume,
     this.liveValue,
     this.failedIndicator,
+    this.chartLoading = false,
+    this.tabLoading = false,
     this.timeframe = '1D',
     this.bars = const [],
     this.activeIndicators = const {},
@@ -44,6 +46,8 @@ class StockDetailState extends Equatable {
 
   /// Chỉ báo vừa bật nhưng không tải được.
   final String? failedIndicator;
+  final bool chartLoading;
+  final bool tabLoading;
   final String timeframe;
   final List<ChartBar> bars;
   final Set<String> activeIndicators;
@@ -69,6 +73,8 @@ class StockDetailState extends Equatable {
     double? liveValue,
     String? failedIndicator,
     bool clearFailedIndicator = false,
+    bool? chartLoading,
+    bool? tabLoading,
     String? timeframe,
     List<ChartBar>? bars,
     Set<String>? activeIndicators,
@@ -95,6 +101,8 @@ class StockDetailState extends Equatable {
     failedIndicator: clearFailedIndicator
         ? null
         : (failedIndicator ?? this.failedIndicator),
+    chartLoading: chartLoading ?? this.chartLoading,
+    tabLoading: tabLoading ?? this.tabLoading,
     timeframe: timeframe ?? this.timeframe,
     bars: bars ?? this.bars,
     activeIndicators: activeIndicators ?? this.activeIndicators,
@@ -121,6 +129,8 @@ class StockDetailState extends Equatable {
     liveVolume,
     liveValue,
     failedIndicator,
+    chartLoading,
+    tabLoading,
     timeframe,
     bars,
     activeIndicators,
@@ -201,11 +211,18 @@ class StockDetailCubit extends Cubit<StockDetailState> {
     if (state.timeframe == tf) return;
     _stopReplayTimer();
     emit(
-      state.copyWith(timeframe: tf, replayActive: false, replayPlaying: false),
+      state.copyWith(
+        timeframe: tf,
+        replayActive: false,
+        replayPlaying: false,
+        chartLoading: true,
+      ),
     );
+    // Bấm khung khác trong lúc tải thì bỏ kết quả cũ.
+    bool current() => !isClosed && state.timeframe == tf;
     try {
       final bars = await _repo.fetchChart(code, timeframe: tf);
-      if (isClosed) return;
+      if (!current()) return;
       final refreshed = <String, IndicatorSeries>{};
       for (final name in state.activeIndicators) {
         try {
@@ -216,10 +233,19 @@ class StockDetailCubit extends Cubit<StockDetailState> {
           );
         } catch (_) {}
       }
-      if (!isClosed) {
-        emit(state.copyWith(bars: bars, indicatorData: refreshed));
+      if (current()) {
+        emit(
+          state.copyWith(
+            bars: bars,
+            indicatorData: refreshed,
+            activeIndicators: refreshed.keys.toSet(),
+            chartLoading: false,
+          ),
+        );
       }
-    } catch (_) {}
+    } catch (_) {
+      if (current()) emit(state.copyWith(chartLoading: false));
+    }
   }
 
   /// Các chỉ báo vẽ ở khung phụ; khung này mỗi lúc chỉ hiện một cái.
@@ -276,7 +302,7 @@ class StockDetailCubit extends Cubit<StockDetailState> {
   }
 
   Future<void> setSubTab(int tab) async {
-    emit(state.copyWith(subTab: tab));
+    emit(state.copyWith(subTab: tab, tabLoading: true));
     try {
       if (tab == 1 && state.statements.isEmpty) {
         final rows = await _repo.fetchStatements(
@@ -302,15 +328,21 @@ class StockDetailCubit extends Cubit<StockDetailState> {
         if (!isClosed) emit(state.copyWith(sessions: rows));
       }
     } catch (_) {}
+    if (!isClosed && state.subTab == tab) {
+      emit(state.copyWith(tabLoading: false));
+    }
   }
 
   Future<void> setStatementPeriod(String period) async {
     if (state.statementPeriod == period) return;
-    emit(state.copyWith(statementPeriod: period));
+    emit(state.copyWith(statementPeriod: period, tabLoading: true));
     try {
       final rows = await _repo.fetchStatements(code, period: period);
       if (!isClosed) emit(state.copyWith(statements: rows));
     } catch (_) {}
+    if (!isClosed && state.statementPeriod == period) {
+      emit(state.copyWith(tabLoading: false));
+    }
   }
 
   Future<void> toggleReplay() async {

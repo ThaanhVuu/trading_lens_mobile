@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
@@ -87,6 +88,7 @@ class OverviewScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.md),
                           _HeatmapCard(
                             heatmap: state.heatmap!,
+                            loading: state.heatmapLoading,
                             onKindChanged: (k) =>
                                 context.read<OverviewCubit>().setHeatmapKind(k),
                             onMetricChanged: (m) => context
@@ -485,11 +487,13 @@ class _TopMoversCard extends StatelessWidget {
 class _HeatmapCard extends StatelessWidget {
   const _HeatmapCard({
     required this.heatmap,
+    required this.loading,
     required this.onKindChanged,
     required this.onMetricChanged,
   });
 
   final HeatmapData heatmap;
+  final bool loading;
   final ValueChanged<String> onKindChanged;
   final ValueChanged<String> onMetricChanged;
 
@@ -518,70 +522,75 @@ class _HeatmapCard extends StatelessWidget {
             labelBuilder: (k) => k == 'INDUSTRY' ? 'Ngành' : 'Chủ đề',
           ),
           const SizedBox(height: AppSpacing.sm),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: AppSpacing.sm,
-              crossAxisSpacing: AppSpacing.sm,
-              childAspectRatio: 2.05,
-            ),
-            itemCount: groups.length,
-            itemBuilder: (context, i) {
-              final g = groups[i];
-              final dir = MarketFormat.resolveDirection(changePct: g.changePct);
-              final col = MarketFormat.colorFor(context.market, dir);
-              return GestureDetector(
-                onTap: () => _openGroupSheet(context, g),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: col.withValues(alpha: 0.16),
-                    borderRadius: AppRadius.smAll,
-                    border: Border.all(
-                      color: col.withValues(alpha: 0.42),
-                      width: 1,
+          LoadingOverlay(
+            loading: loading,
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: AppSpacing.sm,
+                crossAxisSpacing: AppSpacing.sm,
+                childAspectRatio: 2.05,
+              ),
+              itemCount: groups.length,
+              itemBuilder: (context, i) {
+                final g = groups[i];
+                final dir = MarketFormat.resolveDirection(
+                  changePct: g.changePct,
+                );
+                final col = MarketFormat.colorFor(context.market, dir);
+                return GestureDetector(
+                  onTap: () => _openGroupSheet(context, g),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: col.withValues(alpha: 0.16),
+                      borderRadius: AppRadius.smAll,
+                      border: Border.all(
+                        color: col.withValues(alpha: 0.42),
+                        width: 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          g.label,
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              MarketFormat.signedPct(
+                                g.changePct,
+                                withArrow: true,
+                              ),
+                              style: AppTextStyles.labelNumber.copyWith(
+                                color: col,
+                              ),
+                            ),
+                            Text(
+                              '${g.advancing}/${g.declining}',
+                              style: AppTextStyles.caption.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        g.label,
-                        style: AppTextStyles.label.copyWith(
-                          color: palette.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            MarketFormat.signedPct(
-                              g.changePct,
-                              withArrow: true,
-                            ),
-                            style: AppTextStyles.labelNumber.copyWith(
-                              color: col,
-                            ),
-                          ),
-                          Text(
-                            '${g.advancing}/${g.declining}',
-                            style: AppTextStyles.caption.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -175,27 +176,30 @@ class _BoardSection extends StatelessWidget {
             message: 'Không tìm thấy mã "${state.searchQuery}"',
           )
         else ...[
-          NeuSectionCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var i = 0; i < state.boardRows.length; i++)
-                  SymbolTile(
-                    code: state.boardRows[i].code,
-                    subtitle: state.boardRows[i].name,
-                    exchange: state.boardRows[i].exchange,
-                    price: state.boardRows[i].close,
-                    reference: state.boardRows[i].reference,
-                    changePct: state.boardRows[i].changePct,
-                    volume: state.boardRows[i].volume,
-                    showDivider: i > 0,
-                    onTap: () =>
-                        context.push('/stocks/${state.boardRows[i].code}'),
-                  ),
-              ],
+          LoadingOverlay(
+            loading: state.status == RequestStatus.loading,
+            child: NeuSectionCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < state.boardRows.length; i++)
+                    SymbolTile(
+                      code: state.boardRows[i].code,
+                      subtitle: state.boardRows[i].name,
+                      exchange: state.boardRows[i].exchange,
+                      price: state.boardRows[i].close,
+                      reference: state.boardRows[i].reference,
+                      changePct: state.boardRows[i].changePct,
+                      volume: state.boardRows[i].volume,
+                      showDivider: i > 0,
+                      onTap: () =>
+                          context.push('/stocks/${state.boardRows[i].code}'),
+                    ),
+                ],
+              ),
             ),
           ),
-          if (state.boardHasMore) ...[
+          if (state.boardHasMore && state.status != RequestStatus.loading) ...[
             const SizedBox(height: AppSpacing.md),
             NeuPressable(
               height: AppSizes.buttonHeight,
@@ -408,35 +412,38 @@ class _ScreenerSection extends StatelessWidget {
             message: 'Không có cổ phiếu thỏa điều kiện lọc.',
           )
         else
-          NeuSectionCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var i = 0; i < state.screenerRows.length; i++)
-                  SymbolTile(
-                    code: state.screenerRows[i].code,
-                    subtitle: state.screenerRows[i].name,
-                    exchange: state.screenerRows[i].exchange,
-                    price: state.screenerRows[i].close,
-                    reference: state.screenerRows[i].reference,
-                    changePct: state.screenerRows[i].changePct,
-                    volume: state.screenerRows[i].volume,
-                    extraBadge: state.screenerRows[i].rsi14 != null
-                        ? StatusBadge(
-                            label:
-                                'RSI ${MarketFormat.indexValue(state.screenerRows[i].rsi14).split(',').first}',
-                            tone: (state.screenerRows[i].rsi14 ?? 50) <= 30
-                                ? StatusTone.success
-                                : (state.screenerRows[i].rsi14 ?? 50) >= 70
-                                ? StatusTone.danger
-                                : StatusTone.neutral,
-                          )
-                        : null,
-                    showDivider: i > 0,
-                    onTap: () =>
-                        context.push('/stocks/${state.screenerRows[i].code}'),
-                  ),
-              ],
+          LoadingOverlay(
+            loading: state.status == RequestStatus.loading,
+            child: NeuSectionCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < state.screenerRows.length; i++)
+                    SymbolTile(
+                      code: state.screenerRows[i].code,
+                      subtitle: state.screenerRows[i].name,
+                      exchange: state.screenerRows[i].exchange,
+                      price: state.screenerRows[i].close,
+                      reference: state.screenerRows[i].reference,
+                      changePct: state.screenerRows[i].changePct,
+                      volume: state.screenerRows[i].volume,
+                      extraBadge: state.screenerRows[i].rsi14 != null
+                          ? StatusBadge(
+                              label:
+                                  'RSI ${MarketFormat.indexValue(state.screenerRows[i].rsi14).split(',').first}',
+                              tone: (state.screenerRows[i].rsi14 ?? 50) <= 30
+                                  ? StatusTone.success
+                                  : (state.screenerRows[i].rsi14 ?? 50) >= 70
+                                  ? StatusTone.danger
+                                  : StatusTone.neutral,
+                            )
+                          : null,
+                      showDivider: i > 0,
+                      onTap: () =>
+                          context.push('/stocks/${state.screenerRows[i].code}'),
+                    ),
+                ],
+              ),
             ),
           ),
         const SizedBox(height: AppSpacing.sm),

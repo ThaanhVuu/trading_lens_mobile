@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -219,11 +220,18 @@ class StockDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      CandleChart(
-                        bars: chartBars,
-                        referencePrice: session?.reference,
-                        overlays: overlays,
-                        oscillatorPane: oscPane,
+                      LoadingOverlay(
+                        loading:
+                            state.chartLoading ||
+                            state.activeIndicators.any(
+                              (n) => !state.indicatorData.containsKey(n),
+                            ),
+                        child: CandleChart(
+                          bars: chartBars,
+                          referencePrice: session?.reference,
+                          overlays: overlays,
+                          oscillatorPane: oscPane,
+                        ),
                       ),
                       if (state.replayActive && state.replayData != null) ...[
                         const SizedBox(height: AppSpacing.sm),
@@ -418,23 +426,31 @@ class StockDetailScreen extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (state.subTab == 0)
-                  _ValuationTab(valuation: detail.valuation)
-                else if (state.subTab == 1)
-                  _StatementsTab(
-                    period: state.statementPeriod,
-                    rows: state.statements,
-                    onPeriodChanged: cubit.setStatementPeriod,
-                  )
-                else if (state.subTab == 2)
-                  _EventsTab(
-                    events: state.events.isNotEmpty
-                        ? state.events
-                        : detail.recentEvents,
-                    shares: state.shares,
-                  )
-                else
-                  _SessionsTab(sessions: state.sessions),
+                LoadingOverlay(
+                  loading: state.tabLoading,
+                  child: switch (state.subTab) {
+                    0 => _ValuationTab(valuation: detail.valuation),
+                    // Chưa có gì thì chỉ hiện vòng xoay, chưa vội báo trống.
+                    1 when state.tabLoading && state.statements.isEmpty =>
+                      const SizedBox(height: 120),
+                    2 when state.tabLoading && state.events.isEmpty =>
+                      const SizedBox(height: 120),
+                    3 when state.tabLoading && state.sessions.isEmpty =>
+                      const SizedBox(height: 120),
+                    1 => _StatementsTab(
+                      period: state.statementPeriod,
+                      rows: state.statements,
+                      onPeriodChanged: cubit.setStatementPeriod,
+                    ),
+                    2 => _EventsTab(
+                      events: state.events.isNotEmpty
+                          ? state.events
+                          : detail.recentEvents,
+                      shares: state.shares,
+                    ),
+                    _ => _SessionsTab(sessions: state.sessions),
+                  },
+                ),
               ],
             );
           },

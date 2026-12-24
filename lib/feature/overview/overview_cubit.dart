@@ -18,6 +18,7 @@ class OverviewState extends Equatable {
     this.topTab = 0,
     this.heatmapKind = 'INDUSTRY',
     this.heatmapMetric = 'tradedValue',
+    this.heatmapLoading = false,
     this.errorKey,
   });
 
@@ -30,6 +31,7 @@ class OverviewState extends Equatable {
   final int topTab;
   final String heatmapKind;
   final String heatmapMetric;
+  final bool heatmapLoading;
   final String? errorKey;
 
   OverviewState copyWith({
@@ -42,6 +44,7 @@ class OverviewState extends Equatable {
     int? topTab,
     String? heatmapKind,
     String? heatmapMetric,
+    bool? heatmapLoading,
     String? errorKey,
     bool clearError = false,
   }) => OverviewState(
@@ -54,6 +57,7 @@ class OverviewState extends Equatable {
     topTab: topTab ?? this.topTab,
     heatmapKind: heatmapKind ?? this.heatmapKind,
     heatmapMetric: heatmapMetric ?? this.heatmapMetric,
+    heatmapLoading: heatmapLoading ?? this.heatmapLoading,
     errorKey: clearError ? null : (errorKey ?? this.errorKey),
   );
 
@@ -68,6 +72,7 @@ class OverviewState extends Equatable {
     topTab,
     heatmapKind,
     heatmapMetric,
+    heatmapLoading,
     errorKey,
   ];
 }
@@ -149,26 +154,29 @@ class OverviewCubit extends Cubit<OverviewState> {
   Future<void> setHeatmapKind(String kind) async {
     if (state.heatmapKind == kind) return;
     emit(state.copyWith(heatmapKind: kind));
-    try {
-      final hm = await _repo.fetchHeatmap(
-        kind: kind,
-        metric: state.heatmapMetric,
-      );
-      if (!isClosed) emit(state.copyWith(heatmap: hm));
-    } catch (_) {
-      // Keep previous heatmap data on soft filter reload error.
-    }
+    await _reloadHeatmap();
   }
 
   Future<void> setHeatmapMetric(String metric) async {
     if (state.heatmapMetric == metric) return;
     emit(state.copyWith(heatmapMetric: metric));
+    await _reloadHeatmap();
+  }
+
+  Future<void> _reloadHeatmap() async {
+    final kind = state.heatmapKind;
+    final metric = state.heatmapMetric;
+    bool current() =>
+        !isClosed && kind == state.heatmapKind && metric == state.heatmapMetric;
+    emit(state.copyWith(heatmapLoading: true));
     try {
-      final hm = await _repo.fetchHeatmap(
-        kind: state.heatmapKind,
-        metric: metric,
-      );
-      if (!isClosed) emit(state.copyWith(heatmap: hm));
-    } catch (_) {}
+      final hm = await _repo.fetchHeatmap(kind: kind, metric: metric);
+      if (current()) {
+        emit(state.copyWith(heatmap: hm, heatmapLoading: false));
+      }
+    } catch (_) {
+      // Keep previous heatmap data on soft filter reload error.
+      if (current()) emit(state.copyWith(heatmapLoading: false));
+    }
   }
 }
