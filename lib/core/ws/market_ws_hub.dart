@@ -79,7 +79,11 @@ class MarketWsHub {
   final StreamController<bool> _connectionController =
       StreamController<bool>.broadcast();
 
+  final StreamController<bool> _sessionController =
+      StreamController<bool>.broadcast();
+
   WebSocketChannel? _channel;
+  bool _marketOpen = false;
   StreamSubscription<dynamic>? _subscription;
   Timer? _pingTimer;
   Timer? _reconnectTimer;
@@ -91,6 +95,10 @@ class MarketWsHub {
 
   bool get isConnected => _connected;
   Stream<bool> get connectionStream => _connectionController.stream;
+
+  /// Sàn đang trong phiên, theo máy chủ. Chưa biết hoặc mất kết nối thì là `false`.
+  bool get isMarketOpen => _marketOpen;
+  Stream<bool> get sessionStream => _sessionController.stream;
   Stream<PriceTick> get tickStream => _tickController.stream;
   Map<String, PriceTick> get latestTicks => Map.unmodifiable(_latestTicks);
 
@@ -176,7 +184,9 @@ class MarketWsHub {
       final map = jsonDecode(raw);
       if (map is! Map) return;
       final type = map['type'];
-      if (type == 'snapshot' && map['items'] is List) {
+      if (type == 'session') {
+        _setMarketOpen(map['open'] == true);
+      } else if (type == 'snapshot' && map['items'] is List) {
         for (final entry in map['items'] as List) {
           if (entry is Map) {
             _emitTick(PriceTick.fromJson(Map<String, dynamic>.from(entry)));
@@ -190,6 +200,12 @@ class MarketWsHub {
     } catch (e) {
       debugPrint('MarketWsHub decode error: $e');
     }
+  }
+
+  void _setMarketOpen(bool open) {
+    if (_marketOpen == open) return;
+    _marketOpen = open;
+    if (!_sessionController.isClosed) _sessionController.add(open);
   }
 
   void _emitTick(PriceTick tick) {
@@ -215,6 +231,7 @@ class MarketWsHub {
     _subscription?.cancel();
     _subscription = null;
     _channel = null;
+    _setMarketOpen(false);
     if (_connected) {
       _connected = false;
       if (!_connectionController.isClosed) _connectionController.add(false);
@@ -238,5 +255,6 @@ class MarketWsHub {
     _channel?.sink.close();
     _tickController.close();
     _connectionController.close();
+    _sessionController.close();
   }
 }

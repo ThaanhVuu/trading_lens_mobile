@@ -102,4 +102,23 @@ void main() {
       await incoming.close();
     },
   );
+
+  test('session state follows the server and drops with the socket', () async {
+    final incoming = StreamController<dynamic>();
+    final hub = MarketWsHub(
+      wsUrl: 'ws://test',
+      channelFactory: (_) => _FakeWebSocketChannel(incoming, []),
+    );
+    hub.subscribe(['FPT']);
+    expect(hub.isMarketOpen, isFalse);
+
+    incoming.add(jsonEncode({'type': 'session', 'open': true}));
+    await pumpEventQueue();
+    expect(hub.isMarketOpen, isTrue);
+
+    await incoming.close();
+    await pumpEventQueue();
+    expect(hub.isMarketOpen, isFalse);
+    hub.dispose();
+  });
 }

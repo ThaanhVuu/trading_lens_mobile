@@ -25,6 +25,7 @@ class MarketState extends Equatable {
     this.boardHasMore = false,
     this.loadingMore = false,
     this.wsConnected = false,
+    this.marketOpen = false,
     this.indexes = const [],
     this.groups = const [],
     this.screenerRows = const [],
@@ -46,6 +47,10 @@ class MarketState extends Equatable {
   final bool boardHasMore;
   final bool loadingMore;
   final bool wsConnected;
+  final bool marketOpen;
+
+  /// Giá chỉ đang chạy khi vừa nối được máy chủ vừa trong phiên.
+  bool get isLive => wsConnected && marketOpen;
   final List<IndexSummary> indexes;
   final List<GroupSummary> groups;
   final List<ScreenerRow> screenerRows;
@@ -68,6 +73,7 @@ class MarketState extends Equatable {
     bool? boardHasMore,
     bool? loadingMore,
     bool? wsConnected,
+    bool? marketOpen,
     List<IndexSummary>? indexes,
     List<GroupSummary>? groups,
     List<ScreenerRow>? screenerRows,
@@ -89,6 +95,7 @@ class MarketState extends Equatable {
     boardHasMore: boardHasMore ?? this.boardHasMore,
     loadingMore: loadingMore ?? this.loadingMore,
     wsConnected: wsConnected ?? this.wsConnected,
+    marketOpen: marketOpen ?? this.marketOpen,
     indexes: indexes ?? this.indexes,
     groups: groups ?? this.groups,
     screenerRows: screenerRows ?? this.screenerRows,
@@ -112,6 +119,7 @@ class MarketState extends Equatable {
     boardHasMore,
     loadingMore,
     wsConnected,
+    marketOpen,
     indexes,
     groups,
     screenerRows,
@@ -124,6 +132,9 @@ class MarketState extends Equatable {
 class MarketCubit extends Cubit<MarketState> {
   MarketCubit(this._repo, this._wsHub) : super(const MarketState()) {
     _tickSub = _wsHub.tickStream.listen(_onTick);
+    _sessionSub = _wsHub.sessionStream.listen((open) {
+      if (!isClosed) emit(state.copyWith(marketOpen: open));
+    });
     _connSub = _wsHub.connectionStream.listen((connected) {
       if (!isClosed) emit(state.copyWith(wsConnected: connected));
     });
@@ -134,11 +145,17 @@ class MarketCubit extends Cubit<MarketState> {
 
   StreamSubscription<PriceTick>? _tickSub;
   StreamSubscription<bool>? _connSub;
+  StreamSubscription<bool>? _sessionSub;
   Timer? _searchDebounce;
   final Set<String> _subscribedSymbols = {};
 
   Future<void> loadInitial() async {
-    emit(state.copyWith(wsConnected: _wsHub.isConnected));
+    emit(
+      state.copyWith(
+        wsConnected: _wsHub.isConnected,
+        marketOpen: _wsHub.isMarketOpen,
+      ),
+    );
     await loadBoard(reset: true);
   }
 
@@ -206,9 +223,15 @@ class MarketCubit extends Cubit<MarketState> {
         size: 50,
       );
       if (isClosed) return;
-      final merged = reset
-          ? res.page.items
-          : [...state.boardRows, ...res.page.items];
+      // Trong phiên, bảng REST là giá đã lưu nên chậm hơn giá đã nhận qua WS.
+      final latest = _wsHub.isMarketOpen
+          ? _wsHub.latestTicks
+          : const <String, PriceTick>{};
+      final fetched = [
+        for (final row in res.page.items)
+          latest[row.code] == null ? row : row.copyWithTick(latest[row.code]!),
+      ];
+      final merged = reset ? fetched : [...state.boardRows, ...fetched];
       _syncWsSubscriptions(merged.map((e) => e.code));
       emit(
         state.copyWith(
@@ -360,6 +383,7 @@ class MarketCubit extends Cubit<MarketState> {
     _searchDebounce?.cancel();
     _tickSub?.cancel();
     _connSub?.cancel();
+    _sessionSub?.cancel();
     if (_subscribedSymbols.isNotEmpty) {
       _wsHub.unsubscribe(_subscribedSymbols);
       _subscribedSymbols.clear();

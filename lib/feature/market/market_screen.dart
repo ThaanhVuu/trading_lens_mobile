@@ -60,16 +60,16 @@ class MarketScreen extends StatelessWidget {
                           height: 8,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: state.wsConnected
+                            color: state.isLive
                                 ? palette.statusSuccess
                                 : palette.textSecondary,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          state.wsConnected ? 'WS Live' : 'EOD',
+                          state.isLive ? 'Live' : 'Offline',
                           style: AppTextStyles.caption.copyWith(
-                            color: state.wsConnected
+                            color: state.isLive
                                 ? palette.statusSuccess
                                 : palette.textSecondary,
                           ),

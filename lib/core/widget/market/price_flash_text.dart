@@ -1,7 +1,9 @@
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
+import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 class PriceFlashText extends StatefulWidget {
@@ -41,6 +43,11 @@ class _PriceFlashTextState extends State<PriceFlashText>
     super.didUpdateWidget(oldWidget);
     final price = widget.price, previous = oldWidget.price;
     if (price == null || previous == null) return;
+    // Ngoài phiên, số đổi chỉ là do tải lại dữ liệu, không phải lệnh khớp.
+    if (getIt.isRegistered<MarketWsHub>() &&
+        !getIt<MarketWsHub>().isMarketOpen) {
+      return;
+    }
     final delta = price - previous;
     if (delta.abs() > 0.0001) {
       _flashColor = delta > 0 ? context.market.up : context.market.down;
