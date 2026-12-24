@@ -17,6 +17,7 @@ class StockDetailState extends Equatable {
     this.liveChangePct,
     this.liveVolume,
     this.liveValue,
+    this.failedIndicator,
     this.timeframe = '1D',
     this.bars = const [],
     this.activeIndicators = const {},
@@ -40,6 +41,9 @@ class StockDetailState extends Equatable {
   final double? liveChangePct;
   final int? liveVolume;
   final double? liveValue;
+
+  /// Chỉ báo vừa bật nhưng không tải được.
+  final String? failedIndicator;
   final String timeframe;
   final List<ChartBar> bars;
   final Set<String> activeIndicators;
@@ -63,6 +67,8 @@ class StockDetailState extends Equatable {
     double? liveChangePct,
     int? liveVolume,
     double? liveValue,
+    String? failedIndicator,
+    bool clearFailedIndicator = false,
     String? timeframe,
     List<ChartBar>? bars,
     Set<String>? activeIndicators,
@@ -86,6 +92,9 @@ class StockDetailState extends Equatable {
     liveChangePct: liveChangePct ?? this.liveChangePct,
     liveVolume: liveVolume ?? this.liveVolume,
     liveValue: liveValue ?? this.liveValue,
+    failedIndicator: clearFailedIndicator
+        ? null
+        : (failedIndicator ?? this.failedIndicator),
     timeframe: timeframe ?? this.timeframe,
     bars: bars ?? this.bars,
     activeIndicators: activeIndicators ?? this.activeIndicators,
@@ -111,6 +120,7 @@ class StockDetailState extends Equatable {
     liveChangePct,
     liveVolume,
     liveValue,
+    failedIndicator,
     timeframe,
     bars,
     activeIndicators,
@@ -212,17 +222,36 @@ class StockDetailCubit extends Cubit<StockDetailState> {
     } catch (_) {}
   }
 
+  /// Các chỉ báo vẽ ở khung phụ; khung này mỗi lúc chỉ hiện một cái.
+  static const oscillators = ['RSI', 'MACD', 'STOCHASTIC', 'ATR', 'MOMENTUM'];
+
   Future<void> toggleIndicator(String name) async {
     final next = Set<String>.of(state.activeIndicators);
     final nextData = Map<String, IndicatorSeries>.of(state.indicatorData);
     if (next.contains(name)) {
       next.remove(name);
       nextData.remove(name);
-      emit(state.copyWith(activeIndicators: next, indicatorData: nextData));
+      emit(
+        state.copyWith(
+          activeIndicators: next,
+          indicatorData: nextData,
+          clearFailedIndicator: true,
+        ),
+      );
       return;
     }
+    if (oscillators.contains(name)) {
+      next.removeWhere(oscillators.contains);
+      nextData.removeWhere((key, _) => oscillators.contains(key));
+    }
     next.add(name);
-    emit(state.copyWith(activeIndicators: next));
+    emit(
+      state.copyWith(
+        activeIndicators: next,
+        indicatorData: nextData,
+        clearFailedIndicator: true,
+      ),
+    );
     try {
       final series = await _repo.fetchIndicator(
         code,
@@ -230,10 +259,20 @@ class StockDetailCubit extends Cubit<StockDetailState> {
         timeframe: state.timeframe,
       );
       if (!isClosed && state.activeIndicators.contains(name)) {
-        nextData[name] = series;
-        emit(state.copyWith(indicatorData: nextData));
+        emit(
+          state.copyWith(indicatorData: {...state.indicatorData, name: series}),
+        );
       }
-    } catch (_) {}
+    } catch (_) {
+      if (!isClosed && state.activeIndicators.contains(name)) {
+        emit(
+          state.copyWith(
+            activeIndicators: {...state.activeIndicators}..remove(name),
+            failedIndicator: name,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> setSubTab(int tab) async {

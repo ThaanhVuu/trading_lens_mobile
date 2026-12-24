@@ -15,6 +15,7 @@ import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_picker_sheet.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/financial_table.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/indicator_guide.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -289,7 +290,40 @@ class StockDetailScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      if (state.failedIndicator != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(
+                            'Không tải được chỉ báo ${state.failedIndicator}.',
+                            style: AppTextStyles.caption.copyWith(
+                              color: palette.danger,
+                            ),
+                          ),
+                        ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () => showIndicatorGuide(context),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.question_circle,
+                                size: 16,
+                                color: palette.accent,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                'Ý nghĩa các chỉ báo',
+                                style: AppTextStyles.label.copyWith(
+                                  color: palette.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       Row(
                         children: [
                           Expanded(
@@ -427,31 +461,31 @@ class StockDetailScreen extends StatelessWidget {
     for (final name in _overlayIndicators) {
       final series = state.indicatorData[name];
       if (series == null) continue;
-      final map = <int, double>{};
-      for (var i = 0; i < bars.length; i++) {
-        final t = bars[i].time;
-        for (final pt in series.points) {
-          if (pt.time.year == t.year &&
-              pt.time.month == t.month &&
-              pt.time.day == t.day &&
-              pt.time.hour == t.hour) {
-            if (pt.values.isNotEmpty) {
-              map[i] = pt.values.values.first;
-            }
-            break;
-          }
-        }
+      final keys = name == 'BOLLINGER'
+          ? const ['upper', 'middle', 'lower']
+          : const ['value'];
+      for (final key in keys) {
+        out.add(
+          IndicatorOverlaySeries(
+            label: name,
+            color: indColors[colorIdx % indColors.length],
+            valuesByIndex: _alignToBars(series, bars, key),
+          ),
+        );
       }
-      out.add(
-        IndicatorOverlaySeries(
-          label: name,
-          color: indColors[colorIdx % indColors.length],
-          valuesByIndex: map,
-        ),
-      );
       colorIdx++;
     }
     return out;
+  }
+
+  /// Ghép giá trị chỉ báo vào đúng nến theo thời gian (kể cả phút).
+  Map<int, double> _alignToBars(
+    IndicatorSeries series,
+    List<ChartBar> bars,
+    String key,
+  ) {
+    final byTime = {for (final pt in series.points) pt.time: pt.values[key]};
+    return {for (var i = 0; i < bars.length; i++) i: ?byTime[bars[i].time]};
   }
 
   IndicatorPaneSeries? _buildOscillator(
@@ -463,24 +497,15 @@ class StockDetailScreen extends StatelessWidget {
     for (final name in _oscIndicators) {
       final series = state.indicatorData[name];
       if (series == null) continue;
-      final map = <int, double>{};
-      for (var i = 0; i < bars.length; i++) {
-        final t = bars[i].time;
-        for (final pt in series.points) {
-          if (pt.time.year == t.year &&
-              pt.time.month == t.month &&
-              pt.time.day == t.day) {
-            if (pt.values.isNotEmpty) {
-              map[i] = pt.values.values.first;
-            }
-            break;
-          }
-        }
-      }
+      final key = switch (name) {
+        'MACD' => 'macd',
+        'STOCHASTIC' => 'k',
+        _ => 'value',
+      };
       return IndicatorPaneSeries(
         label: '$name (${series.period})',
         color: isDark ? const Color(0xFFFF9F43) : const Color(0xFFD97706),
-        valuesByIndex: map,
+        valuesByIndex: _alignToBars(series, bars, key),
         guideLevels: name == 'RSI'
             ? const [30, 70]
             : name == 'STOCHASTIC'

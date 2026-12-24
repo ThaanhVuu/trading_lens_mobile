@@ -511,7 +511,13 @@ class StockDetailRepository {
       final res = await _dio.get<Map<String, dynamic>>(
         ApiEndpoints.stockIndicators(code.toUpperCase()),
         queryParameters: {
-          'name': name,
+          // Tên trên nút khác tên máy chủ nhận ở ba chỉ báo này.
+          'name': switch (name) {
+            'BOLLINGER' => 'BB',
+            'STOCHASTIC' => 'STOCH',
+            'MOMENTUM' => 'MOM',
+            _ => name,
+          },
           'period': period,
           'timeframe': timeframe,
           'adjusted': adjusted,
