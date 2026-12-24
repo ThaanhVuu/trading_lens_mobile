@@ -182,6 +182,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarOpenSource => 'Mở văn bản gốc (PDF)';
 
   @override
+  String get adminSystemTitle => 'Máy chủ';
+
+  @override
+  String get adminSystemDisk => 'Ổ đĩa';
+
+  @override
+  String adminSystemUptime(int days, int hours) {
+    return 'Chạy liên tục $days ngày $hours giờ';
+  }
+
+  @override
   String get newsEmpty => 'Chưa có dữ liệu.';
 
   @override

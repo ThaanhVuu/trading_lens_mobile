@@ -1,4 +1,5 @@
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -12,6 +13,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubit.dart';
+import 'package:byte_trading_mobile/feature/admin/dashboard/system_monitor.dart';
 import 'package:byte_trading_mobile/feature/admin/iam/iam_repository.dart';
 import 'package:byte_trading_mobile/feature/admin/sync/sync_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -100,6 +102,12 @@ class AdminDashboardScreen extends StatelessWidget {
                       if (isInitialLoading)
                         const _DashboardSkeleton()
                       else ...[
+                        if (user?.canAccessSync ?? false) ...[
+                          SystemMonitorCard(
+                            repository: getIt<SystemRepository>(),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         _SystemHealthCard(state: state),
                         const SizedBox(height: AppSpacing.md),
                         _KpiGrid(

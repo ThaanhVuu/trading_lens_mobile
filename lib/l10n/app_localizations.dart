@@ -414,6 +414,24 @@ abstract class AppLocalizations {
   /// **'Open source document (PDF)'**
   String get calendarOpenSource;
 
+  /// No description provided for @adminSystemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get adminSystemTitle;
+
+  /// No description provided for @adminSystemDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk'**
+  String get adminSystemDisk;
+
+  /// No description provided for @adminSystemUptime.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {days}d {hours}h'**
+  String adminSystemUptime(int days, int hours);
+
   /// No description provided for @newsEmpty.
   ///
   /// In en, this message translates to:

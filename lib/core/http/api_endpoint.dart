@@ -81,6 +81,7 @@ abstract final class ApiEndpoints {
 
   // ── Market: Realtime & Admin Sync ─────────────────────────────────────────
   static const realtimeSnapshot = '/market/realtime/snapshot';
+  static const system = '/market/admin/system';
   static const syncStatus = '/market/sync/status';
   static const syncRuns = '/market/sync/runs';
   static const syncRun = '/market/sync/run';

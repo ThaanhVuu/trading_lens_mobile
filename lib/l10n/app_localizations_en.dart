@@ -182,6 +182,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarOpenSource => 'Open source document (PDF)';
 
   @override
+  String get adminSystemTitle => 'Server';
+
+  @override
+  String get adminSystemDisk => 'Disk';
+
+  @override
+  String adminSystemUptime(int days, int hours) {
+    return 'Up ${days}d ${hours}h';
+  }
+
+  @override
   String get newsEmpty => 'Nothing here yet.';
 
   @override
