@@ -1,0 +1,575 @@
+import 'package:byte_trading_mobile/core/state/request_status.dart';
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/util/market_format.dart';
+import 'package:byte_trading_mobile/core/widget/input_field.dart';
+import 'package:byte_trading_mobile/core/widget/market/symbol_tile.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
+import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/core/widget/status_badge.dart';
+import 'package:byte_trading_mobile/feature/market/market_cubit.dart';
+import 'package:byte_trading_mobile/feature/market/market_repository.dart';
+import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+class MarketScreen extends StatelessWidget {
+  const MarketScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = AppLocalizations.of(context);
+
+    return CupertinoPageScaffold(
+      backgroundColor: palette.background,
+      child: SafeArea(
+        bottom: false,
+        child: BlocBuilder<MarketCubit, MarketState>(
+          builder: (context, state) {
+            final cubit = context.read<MarketCubit>();
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenH,
+                AppSpacing.sm,
+                AppSpacing.screenH,
+                110,
+              ),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.marketTitle,
+                        style: AppTextStyles.title.copyWith(
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: state.wsConnected
+                                ? palette.statusSuccess
+                                : palette.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          state.wsConnected ? 'WS Live' : 'EOD',
+                          style: AppTextStyles.caption.copyWith(
+                            color: state.wsConnected
+                                ? palette.statusSuccess
+                                : palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                InputField(
+                  placeholder: l10n.marketSearchHint,
+                  icon: CupertinoIcons.search,
+                  onChanged: cubit.onSearchChanged,
+                ),
+                if (state.searchQuery.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  NeuSectionCard(
+                    padding: EdgeInsets.zero,
+                    child: state.searchResults.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Text(
+                              'Không tìm thấy mã "${state.searchQuery}"',
+                              style: AppTextStyles.label.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          )
+                        : Column(
+                            children: [
+                              for (
+                                var i = 0;
+                                i < state.searchResults.length;
+                                i++
+                              )
+                                SymbolTile(
+                                  code: state.searchResults[i].code,
+                                  subtitle: state.searchResults[i].name,
+                                  exchange: state.searchResults[i].exchange,
+                                  price: state.searchResults[i].close,
+                                  changePct: state.searchResults[i].changePct,
+                                  showDivider: i > 0,
+                                  onTap: () => context.push(
+                                    '/stocks/${state.searchResults[i].code}',
+                                  ),
+                                ),
+                            ],
+                          ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                NeuSegmentedGroove<MarketTab>(
+                  items: MarketTab.values,
+                  selected: state.tab,
+                  onChanged: cubit.setTab,
+                  labelBuilder: (t) => switch (t) {
+                    MarketTab.board => l10n.marketTabBoard,
+                    MarketTab.indexesGroups => l10n.marketTabIndexes,
+                    MarketTab.screener => l10n.marketTabScreener,
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (state.tab == MarketTab.board)
+                  _BoardSection(state: state)
+                else if (state.tab == MarketTab.indexesGroups)
+                  _IndexesGroupsSection(state: state)
+                else
+                  _ScreenerSection(state: state),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _BoardSection extends StatelessWidget {
+  const _BoardSection({required this.state});
+
+  final MarketState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final cubit = context.read<MarketCubit>();
+    final l10n = AppLocalizations.of(context);
+    final exchanges = <String?>[null, 'HOSE', 'HNX', 'UPCOM'];
+    final sorts = const [
+      ('value', 'GTGD'),
+      ('volume', 'KL'),
+      ('changePct', '% Đổi'),
+      ('code', 'Mã'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final ex in exchanges) ...[
+                NeuChip(
+                  label: ex ?? l10n.commonAll,
+                  selected: state.exchange == ex,
+                  onTap: () => cubit.setExchange(ex),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              for (final s in sorts) ...[
+                NeuChip(
+                  label: state.sort == s.$1
+                      ? '${s.$2} ${state.order == 'desc' ? '↓' : '↑'}'
+                      : s.$2,
+                  selected: state.sort == s.$1,
+                  onTap: () => cubit.setSort(s.$1),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (state.status == RequestStatus.loading && state.boardRows.isEmpty)
+          const NeuSkeleton(height: 300)
+        else if (state.status == RequestStatus.failure &&
+            state.boardRows.isEmpty)
+          NeuErrorView(
+            message: l10n.apiError(state.errorKey ?? 'unknown'),
+            onRetry: () => cubit.loadBoard(reset: true),
+          )
+        else ...[
+          NeuSectionCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < state.boardRows.length; i++)
+                  SymbolTile(
+                    code: state.boardRows[i].code,
+                    subtitle: state.boardRows[i].name,
+                    exchange: state.boardRows[i].exchange,
+                    price: state.boardRows[i].close,
+                    reference: state.boardRows[i].reference,
+                    changePct: state.boardRows[i].changePct,
+                    volume: state.boardRows[i].volume,
+                    showDivider: i > 0,
+                    onTap: () =>
+                        context.push('/stocks/${state.boardRows[i].code}'),
+                  ),
+              ],
+            ),
+          ),
+          if (state.boardHasMore) ...[
+            const SizedBox(height: AppSpacing.md),
+            NeuPressable(
+              height: AppSizes.buttonHeight,
+              radius: AppRadius.pill,
+              onPressed: state.loadingMore ? null : () => cubit.loadBoard(),
+              child: state.loadingMore
+                  ? CupertinoActivityIndicator(color: palette.accent)
+                  : Text(
+                      'Tải thêm',
+                      style: AppTextStyles.label.copyWith(
+                        color: palette.accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _IndexesGroupsSection extends StatelessWidget {
+  const _IndexesGroupsSection({required this.state});
+
+  final MarketState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = AppLocalizations.of(context);
+
+    if (state.status == RequestStatus.loading && state.indexes.isEmpty) {
+      return const NeuSkeleton(height: 260);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NeuSectionCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Text(
+                  '${l10n.marketIndexes} (${state.indexes.length})',
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.textPrimary,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              for (final idx in state.indexes)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push('/indexes/${idx.symbol}'),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSizes.symbolRowHeight,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: palette.outline)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                idx.symbol,
+                                style: AppTextStyles.headline.copyWith(
+                                  color: palette.textPrimary,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              Text(
+                                idx.name,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          CupertinoIcons.chevron_right,
+                          size: 16,
+                          color: palette.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        NeuSectionCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Text(
+                  '${l10n.marketGroups} (${state.groups.length})',
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.textPrimary,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              for (final g in state.groups)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push('/groups/${g.slug}'),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSizes.symbolRowHeight,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: palette.outline)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            g.label,
+                            style: AppTextStyles.body.copyWith(
+                              color: palette.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        StatusBadge(
+                          label: '${g.symbolCount} mã',
+                          tone: StatusTone.neutral,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ScreenerSection extends StatelessWidget {
+  const _ScreenerSection({required this.state});
+
+  final MarketState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final cubit = context.read<MarketCubit>();
+    final l10n = AppLocalizations.of(context);
+    final presets = const [
+      ('all', 'Tất cả'),
+      ('oversold', 'RSI < 30'),
+      ('overbought', 'RSI > 70'),
+      ('breakout', 'Tăng > 3%'),
+      ('liquidity', 'KL > 1M'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final p in presets) ...[
+                NeuChip(
+                  label: p.$2,
+                  selected: state.screenerPreset == p.$1,
+                  onTap: () => cubit.applyScreenerPreset(p.$1),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              NeuChip(
+                label: l10n.marketFilter,
+                selected: state.screenerPreset == 'custom',
+                onTap: () => _openFilterSheet(context, cubit, state.criteria),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (state.status == RequestStatus.loading && state.screenerRows.isEmpty)
+          const NeuSkeleton(height: 260)
+        else if (state.screenerRows.isEmpty)
+          NeuEmptyView(
+            icon: CupertinoIcons.slider_horizontal_3,
+            message: 'Không có cổ phiếu thỏa điều kiện lọc.',
+          )
+        else
+          NeuSectionCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < state.screenerRows.length; i++)
+                  SymbolTile(
+                    code: state.screenerRows[i].code,
+                    subtitle: state.screenerRows[i].name,
+                    exchange: state.screenerRows[i].exchange,
+                    price: state.screenerRows[i].close,
+                    reference: state.screenerRows[i].reference,
+                    changePct: state.screenerRows[i].changePct,
+                    volume: state.screenerRows[i].volume,
+                    extraBadge: state.screenerRows[i].rsi14 != null
+                        ? StatusBadge(
+                            label:
+                                'RSI ${MarketFormat.indexValue(state.screenerRows[i].rsi14).split(',').first}',
+                            tone: (state.screenerRows[i].rsi14 ?? 50) <= 30
+                                ? StatusTone.success
+                                : (state.screenerRows[i].rsi14 ?? 50) >= 70
+                                ? StatusTone.danger
+                                : StatusTone.neutral,
+                          )
+                        : null,
+                    showDivider: i > 0,
+                    onTap: () =>
+                        context.push('/stocks/${state.screenerRows[i].code}'),
+                  ),
+              ],
+            ),
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        const DisclaimerFooter(),
+        if (state.screenerRows.isNotEmpty)
+          Text(
+            'Hiển thị ${state.screenerRows.length} kết quả',
+            style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+          ),
+      ],
+    );
+  }
+
+  void _openFilterSheet(
+    BuildContext context,
+    MarketCubit cubit,
+    ScreenerCriteria current,
+  ) {
+    String? exchange = current.exchange;
+    String minRsi = current.minRsi?.toString() ?? '';
+    String maxRsi = current.maxRsi?.toString() ?? '';
+    String minChange = current.minChangePct?.toString() ?? '';
+    String minVol = current.minVolume?.toString() ?? '';
+
+    showNeuBottomSheet<void>(
+      context: context,
+      title: 'Bộ lọc nâng cao',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) {
+          final palette = ctx.palette;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  for (final ex in [null, 'HOSE', 'HNX', 'UPCOM']) ...[
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: NeuChip(
+                          label: ex ?? 'Tất cả',
+                          selected: exchange == ex,
+                          onTap: () => setState(() => exchange = ex),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              InputField(
+                placeholder: 'RSI tối thiểu (vd: 30)',
+                icon: CupertinoIcons.waveform_path,
+                keyboardType: TextInputType.number,
+                onChanged: (v) => minRsi = v,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              InputField(
+                placeholder: 'RSI tối đa (vd: 70)',
+                icon: CupertinoIcons.waveform_path,
+                keyboardType: TextInputType.number,
+                onChanged: (v) => maxRsi = v,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              InputField(
+                placeholder: '% tăng tối thiểu (vd: 2)',
+                icon: CupertinoIcons.arrow_up_right,
+                keyboardType: TextInputType.number,
+                onChanged: (v) => minChange = v,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              InputField(
+                placeholder: 'Khối lượng tối thiểu (vd: 500000)',
+                icon: CupertinoIcons.chart_bar,
+                keyboardType: TextInputType.number,
+                onChanged: (v) => minVol = v,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              NeuPressable(
+                height: AppSizes.buttonHeight,
+                radius: AppRadius.pill,
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  cubit.loadScreener(
+                    ScreenerCriteria(
+                      exchange: exchange,
+                      minRsi: double.tryParse(minRsi),
+                      maxRsi: double.tryParse(maxRsi),
+                      minChangePct: double.tryParse(minChange),
+                      minVolume: int.tryParse(minVol),
+                    ),
+                    preset: 'custom',
+                  );
+                },
+                child: Text(
+                  'Áp dụng bộ lọc',
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.accent,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

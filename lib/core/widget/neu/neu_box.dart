@@ -1,0 +1,53 @@
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+class NeuBox extends StatelessWidget {
+  final Widget child;
+  final double? width;
+  final double? height;
+  final double radius;
+  final double depth;
+  final EdgeInsetsGeometry? padding;
+
+  const NeuBox({
+    super.key,
+    required this.child,
+    this.width,
+    this.height,
+    this.radius = AppRadius.md,
+    this.depth = 6,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette; // lấy 1 lần, đỡ gõ lại nhiều lần
+
+    return Container(
+      width: width,
+      height: height,
+      padding: padding,
+      // Chỉ căn giữa khi có chiều cao cố định (nút, logo). Không có height thì để khối
+      // ôm vừa nội dung; nếu luôn căn giữa, khối sẽ kéo cao hết chỗ trống (vd. dialog).
+      alignment: height != null ? Alignment.center : null,
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowDark,
+            offset: Offset(depth, depth),
+            blurRadius: depth * 2,
+          ),
+          BoxShadow(
+            color: palette.shadowLight,
+            offset: Offset(-depth, -depth),
+            blurRadius: depth * 2,
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}

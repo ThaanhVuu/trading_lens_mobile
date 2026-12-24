@@ -1,0 +1,332 @@
+import 'dart:async';
+
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
+import 'package:byte_trading_mobile/core/state/request_status.dart';
+import 'package:byte_trading_mobile/core/widget/chart/candle_chart.dart';
+import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class StockDetailState extends Equatable {
+  const StockDetailState({
+    this.status = RequestStatus.idle,
+    this.errorKey,
+    this.detail,
+    this.livePrice,
+    this.liveChangePct,
+    this.liveVolume,
+    this.timeframe = '1D',
+    this.bars = const [],
+    this.activeIndicators = const {},
+    this.indicatorData = const {},
+    this.subTab = 0,
+    this.statementPeriod = 'QUARTER',
+    this.statements = const [],
+    this.events = const [],
+    this.shares = const [],
+    this.sessions = const [],
+    this.replayActive = false,
+    this.replayData,
+    this.replayIndex = 0,
+    this.replayPlaying = false,
+  });
+
+  final RequestStatus status;
+  final String? errorKey;
+  final StockDetailData? detail;
+  final double? livePrice;
+  final double? liveChangePct;
+  final int? liveVolume;
+  final String timeframe;
+  final List<ChartBar> bars;
+  final Set<String> activeIndicators;
+  final Map<String, IndicatorSeries> indicatorData;
+  final int subTab;
+  final String statementPeriod;
+  final List<StatementRow> statements;
+  final List<Disclosure> events;
+  final List<ShareCount> shares;
+  final List<StockSession> sessions;
+  final bool replayActive;
+  final ReplayData? replayData;
+  final int replayIndex;
+  final bool replayPlaying;
+
+  StockDetailState copyWith({
+    RequestStatus? status,
+    String? errorKey,
+    StockDetailData? detail,
+    double? livePrice,
+    double? liveChangePct,
+    int? liveVolume,
+    String? timeframe,
+    List<ChartBar>? bars,
+    Set<String>? activeIndicators,
+    Map<String, IndicatorSeries>? indicatorData,
+    int? subTab,
+    String? statementPeriod,
+    List<StatementRow>? statements,
+    List<Disclosure>? events,
+    List<ShareCount>? shares,
+    List<StockSession>? sessions,
+    bool? replayActive,
+    ReplayData? replayData,
+    int? replayIndex,
+    bool? replayPlaying,
+    bool clearError = false,
+  }) => StockDetailState(
+    status: status ?? this.status,
+    errorKey: clearError ? null : (errorKey ?? this.errorKey),
+    detail: detail ?? this.detail,
+    livePrice: livePrice ?? this.livePrice,
+    liveChangePct: liveChangePct ?? this.liveChangePct,
+    liveVolume: liveVolume ?? this.liveVolume,
+    timeframe: timeframe ?? this.timeframe,
+    bars: bars ?? this.bars,
+    activeIndicators: activeIndicators ?? this.activeIndicators,
+    indicatorData: indicatorData ?? this.indicatorData,
+    subTab: subTab ?? this.subTab,
+    statementPeriod: statementPeriod ?? this.statementPeriod,
+    statements: statements ?? this.statements,
+    events: events ?? this.events,
+    shares: shares ?? this.shares,
+    sessions: sessions ?? this.sessions,
+    replayActive: replayActive ?? this.replayActive,
+    replayData: replayData ?? this.replayData,
+    replayIndex: replayIndex ?? this.replayIndex,
+    replayPlaying: replayPlaying ?? this.replayPlaying,
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    errorKey,
+    detail,
+    livePrice,
+    liveChangePct,
+    liveVolume,
+    timeframe,
+    bars,
+    activeIndicators,
+    indicatorData,
+    subTab,
+    statementPeriod,
+    statements,
+    events,
+    shares,
+    sessions,
+    replayActive,
+    replayData,
+    replayIndex,
+    replayPlaying,
+  ];
+}
+
+class StockDetailCubit extends Cubit<StockDetailState> {
+  StockDetailCubit(this._repo, this._wsHub, this.code)
+    : super(const StockDetailState()) {
+    final upper = code.toUpperCase();
+    _wsHub.subscribe([upper]);
+    _tickSub = _wsHub.tickStream.listen((tick) {
+      if (!isClosed && tick.code == upper) {
+        emit(
+          state.copyWith(
+            livePrice: tick.close,
+            liveChangePct: tick.changePct,
+            liveVolume: tick.volume,
+          ),
+        );
+      }
+    });
+  }
+
+  final StockDetailRepository _repo;
+  final MarketWsHub _wsHub;
+  final String code;
+
+  StreamSubscription<PriceTick>? _tickSub;
+  Timer? _replayTimer;
+
+  Future<void> loadInitial() async {
+    emit(state.copyWith(status: RequestStatus.loading, clearError: true));
+    try {
+      final results = await Future.wait([
+        _repo.fetchDetail(code),
+        _repo.fetchChart(code, timeframe: state.timeframe),
+      ]);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: RequestStatus.success,
+          detail: results[0] as StockDetailData,
+          bars: results[1] as List<ChartBar>,
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(status: RequestStatus.failure, errorKey: e.l10nKey),
+        );
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: RequestStatus.failure,
+            errorKey: ApiException.unknown,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> selectTimeframe(String tf) async {
+    if (state.timeframe == tf) return;
+    _stopReplayTimer();
+    emit(
+      state.copyWith(timeframe: tf, replayActive: false, replayPlaying: false),
+    );
+    try {
+      final bars = await _repo.fetchChart(code, timeframe: tf);
+      if (isClosed) return;
+      final refreshed = <String, IndicatorSeries>{};
+      for (final name in state.activeIndicators) {
+        try {
+          refreshed[name] = await _repo.fetchIndicator(
+            code,
+            name: name,
+            timeframe: tf,
+          );
+        } catch (_) {}
+      }
+      if (!isClosed) {
+        emit(state.copyWith(bars: bars, indicatorData: refreshed));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> toggleIndicator(String name) async {
+    final next = Set<String>.of(state.activeIndicators);
+    final nextData = Map<String, IndicatorSeries>.of(state.indicatorData);
+    if (next.contains(name)) {
+      next.remove(name);
+      nextData.remove(name);
+      emit(state.copyWith(activeIndicators: next, indicatorData: nextData));
+      return;
+    }
+    next.add(name);
+    emit(state.copyWith(activeIndicators: next));
+    try {
+      final series = await _repo.fetchIndicator(
+        code,
+        name: name,
+        timeframe: state.timeframe,
+      );
+      if (!isClosed && state.activeIndicators.contains(name)) {
+        nextData[name] = series;
+        emit(state.copyWith(indicatorData: nextData));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setSubTab(int tab) async {
+    emit(state.copyWith(subTab: tab));
+    try {
+      if (tab == 1 && state.statements.isEmpty) {
+        final rows = await _repo.fetchStatements(
+          code,
+          period: state.statementPeriod,
+        );
+        if (!isClosed) emit(state.copyWith(statements: rows));
+      } else if (tab == 2 && state.events.isEmpty) {
+        final res = await Future.wait([
+          _repo.fetchEvents(code),
+          _repo.fetchShares(code),
+        ]);
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              events: res[0] as List<Disclosure>,
+              shares: res[1] as List<ShareCount>,
+            ),
+          );
+        }
+      } else if (tab == 3 && state.sessions.isEmpty) {
+        final rows = await _repo.fetchSessions(code);
+        if (!isClosed) emit(state.copyWith(sessions: rows));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setStatementPeriod(String period) async {
+    if (state.statementPeriod == period) return;
+    emit(state.copyWith(statementPeriod: period));
+    try {
+      final rows = await _repo.fetchStatements(code, period: period);
+      if (!isClosed) emit(state.copyWith(statements: rows));
+    } catch (_) {}
+  }
+
+  Future<void> toggleReplay() async {
+    if (state.replayActive) {
+      _stopReplayTimer();
+      emit(state.copyWith(replayActive: false, replayPlaying: false));
+      return;
+    }
+    try {
+      final data = await _repo.fetchReplay(code, timeframe: state.timeframe);
+      if (isClosed || data.frames.isEmpty) return;
+      emit(
+        state.copyWith(
+          replayActive: true,
+          replayData: data,
+          replayIndex: data.frames.length > 20 ? 19 : 0,
+          replayPlaying: false,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  void replayStepForward() {
+    final data = state.replayData;
+    if (data == null || data.frames.isEmpty) return;
+    if (state.replayIndex + 1 < data.frames.length) {
+      emit(state.copyWith(replayIndex: state.replayIndex + 1));
+    } else {
+      _stopReplayTimer();
+      emit(state.copyWith(replayPlaying: false));
+    }
+  }
+
+  void replayReset() {
+    _stopReplayTimer();
+    emit(state.copyWith(replayIndex: 0, replayPlaying: false));
+  }
+
+  void replayPlayPause() {
+    if (state.replayPlaying) {
+      _stopReplayTimer();
+      emit(state.copyWith(replayPlaying: false));
+      return;
+    }
+    emit(state.copyWith(replayPlaying: true));
+    _replayTimer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => replayStepForward(),
+    );
+  }
+
+  void _stopReplayTimer() {
+    _replayTimer?.cancel();
+    _replayTimer = null;
+  }
+
+  @override
+  Future<void> close() {
+    _stopReplayTimer();
+    _tickSub?.cancel();
+    _wsHub.unsubscribe([code.toUpperCase()]);
+    return super.close();
+  }
+}

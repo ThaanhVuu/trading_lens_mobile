@@ -1,0 +1,90 @@
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+Future<T?> showNeuBottomSheet<T>({
+  required BuildContext context,
+  String? title,
+  required WidgetBuilder builder,
+  double maxHeightFactor = 0.85,
+}) {
+  return showCupertinoModalPopup<T>(
+    context: context,
+    builder: (sheetContext) {
+      final palette = sheetContext.palette;
+      final media = MediaQuery.of(sheetContext);
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: media.size.height * maxHeightFactor,
+            ),
+            decoration: BoxDecoration(
+              color: palette.surfaceElevated,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadius.lg),
+              ),
+              border: Border(top: BorderSide(color: palette.outline, width: 1)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: palette.outline,
+                    borderRadius: AppRadius.pillAll,
+                  ),
+                ),
+                if (title != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: AppTextStyles.headline.copyWith(
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                        ),
+                        CupertinoButton(
+                          padding: const EdgeInsets.all(AppSpacing.xs),
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          child: Icon(
+                            CupertinoIcons.xmark_circle_fill,
+                            size: 22,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(height: 1, color: palette.outline),
+                ] else
+                  const SizedBox(height: AppSpacing.sm),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: builder(sheetContext),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}

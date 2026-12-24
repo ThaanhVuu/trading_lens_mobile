@@ -1,0 +1,199 @@
+import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
+import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubit.dart';
+import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_screen.dart';
+import 'package:byte_trading_mobile/feature/admin/iam/admin_iam_screen.dart';
+import 'package:byte_trading_mobile/feature/admin/sync/admin_sync_screen.dart';
+import 'package:byte_trading_mobile/feature/auth/login/login_route.dart';
+import 'package:byte_trading_mobile/feature/market/group_members_screen.dart';
+import 'package:byte_trading_mobile/feature/market/index_detail_screen.dart';
+import 'package:byte_trading_mobile/feature/market/market_cubit.dart';
+import 'package:byte_trading_mobile/feature/market/market_screen.dart';
+import 'package:byte_trading_mobile/feature/onboarding/onboarding_repository.dart';
+import 'package:byte_trading_mobile/feature/onboarding/onboarding_route.dart';
+import 'package:byte_trading_mobile/feature/overview/news_screen.dart';
+import 'package:byte_trading_mobile/feature/overview/overview_cubit.dart';
+import 'package:byte_trading_mobile/feature/overview/overview_screen.dart';
+import 'package:byte_trading_mobile/feature/personal/profile_screen.dart';
+import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
+import 'package:byte_trading_mobile/feature/personal/watchlist_alert_screen.dart';
+import 'package:byte_trading_mobile/feature/shell/admin_shell_screen.dart';
+import 'package:byte_trading_mobile/feature/shell/investor_shell_screen.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/backtest_screen.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+abstract final class AppRouter {
+  static const onboarding = '/onboarding';
+  static const login = '/login';
+  static const register = '/register';
+  static const selectAccount = '/auth/select-account';
+
+  static const news = '/news';
+
+  static const home = '/home';
+  static const market = '/market';
+  static const watchlist = '/watchlist';
+  static const profile = '/profile';
+
+  static const adminDashboard = '/admin/dashboard';
+  static const adminSync = '/admin/sync';
+  static const adminIam = '/admin/iam';
+}
+
+GoRouter createRouter() {
+  final onboardingRepo = getIt<OnboardingRepository>();
+  final authSession = getIt<AuthSessionCubit>();
+
+  return GoRouter(
+    initialLocation: onboardingRepo.isCompleted
+        ? AppRouter.home
+        : AppRouter.onboarding,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (path.startsWith('/admin')) {
+        final user = authSession.state.user;
+        if (user == null || !user.canAccessAdmin) {
+          return AppRouter.home;
+        }
+        if (path == '/admin') {
+          return AppRouter.adminDashboard;
+        }
+      }
+      return null;
+    },
+    routes: [
+      ...onboardingRoute,
+      ...loginRoute,
+
+      // Investor Shell (5 branches: Overview, Market, News, Watchlist/Alerts, Profile)
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            InvestorShellScreen(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.home,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<OverviewCubit>()..loadAll(),
+                  child: const OverviewScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.market,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<MarketCubit>()..loadInitial(),
+                  child: const MarketScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.news,
+                builder: (context, state) => const NewsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.watchlist,
+                builder: (context, state) => BlocProvider(
+                  create: (_) {
+                    final cubit = getIt<WatchlistAlertCubit>();
+                    if (authSession.state.isAuthenticated) {
+                      cubit.loadAll();
+                    }
+                    return cubit;
+                  },
+                  child: const WatchlistAlertScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.profile,
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // Admin Console Shell (permission-gated)
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AdminShellScreen(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.adminDashboard,
+                builder: (context, state) => BlocProvider(
+                  create: (_) =>
+                      getIt<AdminDashboardCubit>()
+                        ..loadDashboard(authSession.state.user),
+                  child: const AdminDashboardScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.adminSync,
+                builder: (context, state) => const AdminSyncScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRouter.adminIam,
+                builder: (context, state) => const AdminIamScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // Detail Push Routes
+      GoRoute(
+        path: '/stocks/:code',
+        builder: (context, state) {
+          final code = state.pathParameters['code'] ?? 'FPT';
+          return BlocProvider(
+            create: (_) => getIt<StockDetailCubit>(param1: code)..loadInitial(),
+            child: StockDetailScreen(code: code),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/stocks/:code/backtest',
+        builder: (context, state) =>
+            BacktestScreen(code: state.pathParameters['code'] ?? 'FPT'),
+      ),
+      GoRoute(
+        path: '/indexes/:code',
+        builder: (context, state) =>
+            IndexDetailScreen(code: state.pathParameters['code'] ?? 'VNINDEX'),
+      ),
+      GoRoute(
+        path: '/groups/:slug',
+        builder: (context, state) =>
+            GroupMembersScreen(slug: state.pathParameters['slug'] ?? ''),
+      ),
+    ],
+  );
+}

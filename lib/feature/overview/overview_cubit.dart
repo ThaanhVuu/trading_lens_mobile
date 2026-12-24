@@ -1,0 +1,174 @@
+import 'dart:async';
+
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
+import 'package:byte_trading_mobile/core/state/request_status.dart';
+import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class OverviewState extends Equatable {
+  const OverviewState({
+    this.status = RequestStatus.idle,
+    this.overview,
+    this.industries,
+    this.heatmap,
+    this.news = const [],
+    this.calendar = const [],
+    this.topTab = 0,
+    this.heatmapKind = 'INDUSTRY',
+    this.heatmapMetric = 'tradedValue',
+    this.errorKey,
+  });
+
+  final RequestStatus status;
+  final MarketOverview? overview;
+  final IndustryOverview? industries;
+  final HeatmapData? heatmap;
+  final List<NewsItem> news;
+  final List<CalendarEvent> calendar;
+  final int topTab;
+  final String heatmapKind;
+  final String heatmapMetric;
+  final String? errorKey;
+
+  OverviewState copyWith({
+    RequestStatus? status,
+    MarketOverview? overview,
+    IndustryOverview? industries,
+    HeatmapData? heatmap,
+    List<NewsItem>? news,
+    List<CalendarEvent>? calendar,
+    int? topTab,
+    String? heatmapKind,
+    String? heatmapMetric,
+    String? errorKey,
+    bool clearError = false,
+  }) => OverviewState(
+    status: status ?? this.status,
+    overview: overview ?? this.overview,
+    industries: industries ?? this.industries,
+    heatmap: heatmap ?? this.heatmap,
+    news: news ?? this.news,
+    calendar: calendar ?? this.calendar,
+    topTab: topTab ?? this.topTab,
+    heatmapKind: heatmapKind ?? this.heatmapKind,
+    heatmapMetric: heatmapMetric ?? this.heatmapMetric,
+    errorKey: clearError ? null : (errorKey ?? this.errorKey),
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    overview,
+    industries,
+    heatmap,
+    news,
+    calendar,
+    topTab,
+    heatmapKind,
+    heatmapMetric,
+    errorKey,
+  ];
+}
+
+class OverviewCubit extends Cubit<OverviewState> {
+  OverviewCubit(this._repo, this._wsHub) : super(const OverviewState()) {
+    _tickSub = _wsHub.tickStream.listen(_onTick);
+  }
+
+  final OverviewRepository _repo;
+  final MarketWsHub _wsHub;
+  StreamSubscription<PriceTick>? _tickSub;
+  Set<String> _subscribed = {};
+
+  void _onTick(PriceTick tick) {
+    final overview = state.overview;
+    if (isClosed || overview == null || !_subscribed.contains(tick.code)) {
+      return;
+    }
+    emit(state.copyWith(overview: overview.applyTick(tick)));
+  }
+
+  void _subscribe(Set<String> codes) {
+    _wsHub.subscribe(codes.difference(_subscribed));
+    _wsHub.unsubscribe(_subscribed.difference(codes));
+    _subscribed = codes;
+  }
+
+  @override
+  Future<void> close() {
+    _tickSub?.cancel();
+    _wsHub.unsubscribe(_subscribed);
+    return super.close();
+  }
+
+  Future<void> loadAll() async {
+    emit(state.copyWith(status: RequestStatus.loading, clearError: true));
+    try {
+      final results = await Future.wait([
+        _repo.fetchMarketOverview(),
+        _repo.fetchIndustryOverview(),
+        _repo.fetchHeatmap(
+          kind: state.heatmapKind,
+          metric: state.heatmapMetric,
+        ),
+        _repo.fetchNews(limit: 12),
+        _repo.fetchCalendar(),
+      ]);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: RequestStatus.success,
+          overview: results[0] as MarketOverview,
+          industries: results[1] as IndustryOverview,
+          heatmap: results[2] as HeatmapData,
+          news: results[3] as List<NewsItem>,
+          calendar: results[4] as List<CalendarEvent>,
+        ),
+      );
+      _subscribe((results[0] as MarketOverview).liveCodes);
+    } on ApiException catch (e) {
+      if (isClosed) return;
+      emit(state.copyWith(status: RequestStatus.failure, errorKey: e.l10nKey));
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: RequestStatus.failure,
+          errorKey: ApiException.unknown,
+        ),
+      );
+    }
+  }
+
+  Future<void> refresh() => loadAll();
+
+  void setTopTab(int index) => emit(state.copyWith(topTab: index));
+
+  Future<void> setHeatmapKind(String kind) async {
+    if (state.heatmapKind == kind) return;
+    emit(state.copyWith(heatmapKind: kind));
+    try {
+      final hm = await _repo.fetchHeatmap(
+        kind: kind,
+        metric: state.heatmapMetric,
+      );
+      if (!isClosed) emit(state.copyWith(heatmap: hm));
+    } catch (_) {
+      // Keep previous heatmap data on soft filter reload error.
+    }
+  }
+
+  Future<void> setHeatmapMetric(String metric) async {
+    if (state.heatmapMetric == metric) return;
+    emit(state.copyWith(heatmapMetric: metric));
+    try {
+      final hm = await _repo.fetchHeatmap(
+        kind: state.heatmapKind,
+        metric: metric,
+      );
+      if (!isClosed) emit(state.copyWith(heatmap: hm));
+    } catch (_) {}
+  }
+}

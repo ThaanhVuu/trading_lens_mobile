@@ -1,0 +1,145 @@
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/neu/inset_shadow_painter.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+/// Nút kiểu neumorphism (DESIGN.md mục 5.4): khối **nổi**, ấn vào thì **lõm** xuống và
+/// thu nhỏ 2 %, thả tay thì nổi lại. Chuyển động 140 ms (mục 7).
+///
+/// [onPressed] là null thì nút bị vô hiệu: mờ 40 %, không nhận chạm.
+///
+/// ```dart
+/// NeuPressable(
+///   height: AppSizes.inputHeight,
+///   radius: AppRadius.pill,
+///   onPressed: isLoading ? null : cubit.submit,
+///   child: Text('Đăng nhập'),
+/// )
+/// ```
+class NeuPressable extends StatefulWidget {
+  const NeuPressable({
+    super.key,
+    required this.child,
+    required this.onPressed,
+    this.width,
+    this.height,
+    this.radius = AppRadius.md,
+    this.depth = 5,
+    this.padding,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+
+  /// Việc cần làm khi bấm. Null = vô hiệu.
+  final VoidCallback? onPressed;
+
+  final double? width;
+  final double? height;
+  final double radius;
+
+  /// Độ nổi khi chưa ấn (thang ở DESIGN.md mục 4: 3 nút nhỏ, 5 nút thường).
+  final double depth;
+
+  final EdgeInsetsGeometry? padding;
+
+  /// Nhãn cho trình đọc màn hình. Bắt buộc nên có khi [child] chỉ là biểu tượng
+  /// (vd. nút ẩn/hiện mật khẩu), vì biểu tượng không có chữ để đọc.
+  final String? semanticLabel;
+
+  @override
+  State<NeuPressable> createState() => _NeuPressableState();
+}
+
+class _NeuPressableState extends State<NeuPressable> {
+  /// Ngón tay đang đặt trên nút hay không. Trạng thái thuần giao diện nên nằm ở đây,
+  /// không nằm trong Cubit.
+  bool _pressed = false;
+
+  bool get _enabled => widget.onPressed != null;
+
+  void _setPressed(bool value) {
+    // Chỉ gọi setState khi thật sự đổi, tránh vẽ lại thừa.
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    // Tôn trọng cài đặt "giảm chuyển động" của hệ thống (DESIGN.md mục 7).
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Semantics(
+      button: true,
+      enabled: _enabled,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        // Nhận chạm trên cả vùng nút, kể cả chỗ trống không có chữ.
+        behavior: HitTestBehavior.opaque,
+        // Vô hiệu thì không gắn hàm nào: nút không phản ứng.
+        onTapDown: _enabled ? (_) => _setPressed(true) : null,
+        onTapUp: _enabled ? (_) => _setPressed(false) : null,
+        // Kéo tay ra ngoài rồi mới nhấc: nổi lại, KHÔNG tính là bấm.
+        onTapCancel: _enabled ? () => _setPressed(false) : null,
+        onTap: widget.onPressed,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 150),
+          opacity: _enabled ? 1 : 0.4,
+          // t chạy dần từ 0 (nổi) tới 1 (lõm) trong 140 ms mỗi khi _pressed đổi.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: _pressed ? 1.0 : 0.0),
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            // child truyền vào đây được dựng MỘT lần, builder chỉ bọc lại nó mỗi khung hình.
+            child: widget.child,
+            builder: (context, t, child) {
+              final outerDepth = widget.depth * (1 - t); // bóng nổi mờ dần
+              final innerDepth = widget.depth * 0.8 * t; // bóng lõm hiện dần
+
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: BorderRadius.circular(widget.radius),
+                  boxShadow: outerDepth <= 0
+                      ? const []
+                      : [
+                          BoxShadow(
+                            color: palette.shadowDark,
+                            offset: Offset(outerDepth, outerDepth),
+                            blurRadius: outerDepth * 2,
+                          ),
+                          BoxShadow(
+                            color: palette.shadowLight,
+                            offset: Offset(-outerDepth, -outerDepth),
+                            blurRadius: outerDepth * 2,
+                          ),
+                        ],
+                ),
+                child: CustomPaint(
+                  painter: InsetShadowPainter(
+                    radius: widget.radius,
+                    lightColor: palette.shadowLight,
+                    darkColor: palette.shadowDark,
+                    depth: innerDepth,
+                  ),
+                  child: Container(
+                    width: widget.width,
+                    height: widget.height,
+                    padding: widget.padding,
+                    // Giống NeuBox: chỉ căn giữa khi có chiều cao cố định, tránh nút bị kéo cao.
+                    alignment: widget.height != null ? Alignment.center : null,
+                    // Thu nhỏ nội dung tối đa 2 % khi ấn.
+                    child: Transform.scale(scale: 1 - 0.02 * t, child: child),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
