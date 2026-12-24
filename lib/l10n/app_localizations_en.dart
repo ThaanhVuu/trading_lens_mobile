@@ -156,6 +156,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newsOpenOriginal => 'View original page';
 
   @override
+  String get symbolSearchEmpty => 'No matching symbol.';
+
+  @override
+  String calendarDaysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get calendarToday => 'today';
+
+  @override
+  String get calendarReleased => 'released';
+
+  @override
+  String calendarItemCount(int count) {
+    return '$count releases on this day';
+  }
+
+  @override
+  String get calendarNoItems =>
+      'Could not extract the release list for this day.';
+
+  @override
+  String get calendarOpenSource => 'Open source document (PDF)';
+
+  @override
   String get newsEmpty => 'Nothing here yet.';
 
   @override

@@ -1,0 +1,52 @@
+import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
+import 'package:byte_trading_mobile/feature/market/market_repository.dart';
+import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('chỉ gọi search sau khi ngừng gõ 800ms, bấm gợi ý thì điền mã', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      CupertinoApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CupertinoPageScaffold(
+          child: SymbolSearchField(
+            controller: controller,
+            search: (q) async {
+              calls.add(q);
+              return const [
+                SymbolView(code: 'FPT', name: 'CTCP FPT', exchange: 'HOSE'),
+              ];
+            },
+            placeholder: 'Mã',
+            icon: CupertinoIcons.tag,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(CupertinoTextField), 'F');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.enterText(find.byType(CupertinoTextField), 'FP');
+    await tester.pump(const Duration(milliseconds: 799));
+    expect(calls, isEmpty);
+
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+    expect(calls, ['FP']);
+
+    await tester.tap(find.text('CTCP FPT'));
+    await tester.pumpAndSettle();
+    expect(controller.text, 'FPT');
+    expect(find.text('CTCP FPT'), findsNothing);
+  });
+}

@@ -6,6 +6,8 @@ import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/input_field.dart';
+import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
+import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_alert_dialog.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
@@ -146,7 +148,8 @@ Future<void> showCreateAlertSheet(
     return;
   }
 
-  String symbol = initialSymbol ?? '';
+  // Không dispose: sheet còn vẽ ô này trong lúc chạy hiệu ứng đóng.
+  final symbol = TextEditingController(text: initialSymbol);
   String metric = 'PRICE';
   String operator = 'GTE';
   String threshold = '';
@@ -161,10 +164,11 @@ Future<void> showCreateAlertSheet(
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InputField(
+            SymbolSearchField(
+              controller: symbol,
+              search: getIt<MarketRepository>().searchSymbols,
               placeholder: 'Mã cổ phiếu (vd: FPT)',
               icon: CupertinoIcons.tag,
-              onChanged: (v) => symbol = v,
             ),
             const SizedBox(height: AppSpacing.sm),
             SingleChildScrollView(
@@ -222,13 +226,13 @@ Future<void> showCreateAlertSheet(
               radius: AppRadius.pill,
               onPressed: () async {
                 final th = double.tryParse(threshold.trim());
-                if (symbol.trim().isEmpty || th == null) return;
+                if (symbol.text.trim().isEmpty || th == null) return;
                 final submit =
                     onSubmit ?? getIt<WatchlistAlertRepository>().createAlert;
                 await _submit(
                   ctx,
                   () => submit(
-                    symbol: symbol.trim().toUpperCase(),
+                    symbol: symbol.text.trim().toUpperCase(),
                     metric: metric,
                     operator: operator,
                     threshold: th,

@@ -1,4 +1,5 @@
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -24,7 +25,7 @@ class BacktestScreen extends StatefulWidget {
 
 class _BacktestScreenState extends State<BacktestScreen> {
   final _repo = getIt<StockDetailRepository>();
-  String _strategy = 'SMA_CROSSOVER';
+  String _strategy = 'SMA_CROSS';
   String _timeframe = '1D';
   String _capital = '100000000';
   String _fast = '10';
@@ -57,7 +58,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = e is ApiException ? e.l10nKey : 'unknown';
         _loading = false;
       });
     }
@@ -88,15 +89,16 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        for (final s in const [
-                          'SMA_CROSSOVER',
-                          'EMA_CROSSOVER',
-                          'RSI_REVERSAL',
-                        ]) ...[
+                        // Khoá là tên chiến lược máy chủ nhận.
+                        for (final s in const {
+                          'SMA_CROSS': 'SMA CROSS',
+                          'EMA_CROSS': 'EMA CROSS',
+                          'RSI_MEAN_REVERSION': 'RSI REVERSAL',
+                        }.entries) ...[
                           NeuChip(
-                            label: s.replaceAll('_', ' '),
-                            selected: _strategy == s,
-                            onTap: () => setState(() => _strategy = s),
+                            label: s.value,
+                            selected: _strategy == s.key,
+                            onTap: () => setState(() => _strategy = s.key),
                           ),
                           const SizedBox(width: AppSpacing.xs),
                         ],
@@ -165,7 +167,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.md),
-              NeuErrorView(message: _error!, onRetry: _run),
+              NeuErrorView(message: l10n.apiError(_error!), onRetry: _run),
             ],
             if (_result != null) ...[
               const SizedBox(height: AppSpacing.md),

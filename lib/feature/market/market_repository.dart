@@ -329,6 +329,7 @@ class MarketRepository {
 
   Future<BoardPage> fetchBoard({
     String? exchange,
+    String? index,
     String q = '',
     String sort = 'value',
     String order = 'desc',
@@ -340,6 +341,7 @@ class MarketRepository {
         ApiEndpoints.board,
         queryParameters: {
           if (exchange != null && exchange.isNotEmpty) 'exchange': exchange,
+          if (index != null && index.isNotEmpty) 'index': index,
           if (q.isNotEmpty) 'q': q,
           'sort': sort,
           'order': order,

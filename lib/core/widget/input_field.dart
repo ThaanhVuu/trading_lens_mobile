@@ -14,6 +14,7 @@ class InputField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final String? errorText;
   final VoidCallback? onFocusLost;
+  final TextEditingController? controller;
 
   const InputField({
     super.key,
@@ -26,6 +27,7 @@ class InputField extends StatelessWidget {
     this.onChanged,
     this.errorText,
     this.onFocusLost,
+    this.controller,
   });
 
   @override
@@ -55,6 +57,7 @@ class InputField extends StatelessWidget {
                 }
               },
               child: CupertinoTextField(
+                controller: controller,
                 onChanged: onChanged,
                 placeholder: placeholder,
                 obscureText: obscureText,

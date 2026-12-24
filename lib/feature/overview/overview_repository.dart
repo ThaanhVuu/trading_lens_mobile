@@ -546,6 +546,17 @@ class CalendarEvent {
   );
 }
 
+/// Danh sách số liệu công bố trong một ngày của lịch.
+class CalendarDetail {
+  const CalendarDetail({required this.items});
+
+  final List<String> items;
+
+  factory CalendarDetail.fromJson(Map<String, dynamic> json) => CalendarDetail(
+    items: (json['items'] as List? ?? const []).map((e) => '$e').toList(),
+  );
+}
+
 class OverviewRepository {
   OverviewRepository(this._dio);
 
@@ -637,6 +648,19 @@ class OverviewRepository {
           .whereType<Map>()
           .map((e) => NewsItem.fromJson(Map<String, dynamic>.from(e)))
           .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<CalendarDetail> fetchCalendarDetail(String date) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.calendarDetail(date),
+        // Lần đầu máy chủ phải tải và tách cả file lịch năm.
+        options: Options(receiveTimeout: const Duration(seconds: 100)),
+      );
+      return CalendarDetail.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

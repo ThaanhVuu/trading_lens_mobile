@@ -32,6 +32,7 @@ abstract final class ApiEndpoints {
   static const news = '/market/news';
   static const article = '/market/news/article';
   static const calendar = '/market/calendar';
+  static String calendarDetail(String date) => '/market/calendar/$date';
 
   // ── Market: Board, Search, Indexes, Groups, Screener ──────────────────────
   static const board = '/market/board';

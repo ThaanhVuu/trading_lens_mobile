@@ -372,6 +372,48 @@ abstract class AppLocalizations {
   /// **'View original page'**
   String get newsOpenOriginal;
 
+  /// No description provided for @symbolSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching symbol.'**
+  String get symbolSearchEmpty;
+
+  /// No description provided for @calendarDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left'**
+  String calendarDaysLeft(int days);
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'released'**
+  String get calendarReleased;
+
+  /// No description provided for @calendarItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} releases on this day'**
+  String calendarItemCount(int count);
+
+  /// No description provided for @calendarNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not extract the release list for this day.'**
+  String get calendarNoItems;
+
+  /// No description provided for @calendarOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source document (PDF)'**
+  String get calendarOpenSource;
+
   /// No description provided for @newsEmpty.
   ///
   /// In en, this message translates to:

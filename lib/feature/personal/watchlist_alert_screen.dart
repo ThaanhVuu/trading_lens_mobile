@@ -1,4 +1,7 @@
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
+import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
+import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -175,7 +178,13 @@ class _WatchlistsTab extends StatefulWidget {
 }
 
 class _WatchlistsTabState extends State<_WatchlistsTab> {
-  String _addSymbolText = '';
+  final _symbol = TextEditingController();
+
+  @override
+  void dispose() {
+    _symbol.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -217,12 +226,14 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
           )
         else ...[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: InputField(
+                child: SymbolSearchField(
+                  controller: _symbol,
+                  search: getIt<MarketRepository>().searchSymbols,
                   placeholder: 'Thêm mã (vd: FPT)',
                   icon: CupertinoIcons.add,
-                  onChanged: (v) => _addSymbolText = v,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -231,8 +242,10 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
                 radius: AppRadius.pill,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 onPressed: () {
-                  if (_addSymbolText.trim().isNotEmpty) {
-                    cubit.addSymbol(_addSymbolText.trim());
+                  final code = _symbol.text.trim().toUpperCase();
+                  if (code.isNotEmpty) {
+                    cubit.addSymbol(code);
+                    _symbol.clear();
                   }
                 },
                 child: Text(

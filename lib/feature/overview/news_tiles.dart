@@ -3,6 +3,7 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/feature/overview/article_screen.dart';
+import 'package:byte_trading_mobile/feature/overview/calendar_detail_screen.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -55,28 +56,42 @@ class CalendarTile extends StatelessWidget {
 
   final CalendarEvent event;
 
+  void _open(BuildContext context) {
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => CalendarDetailScreen(event: event),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return _Row(
-      child: Row(
-        children: [
-          SizedBox(
-            width: 84,
-            child: Text(
-              event.releaseDate ?? '—',
-              style: AppTextStyles.labelNumber.copyWith(color: palette.accent),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _open(context),
+      child: _Row(
+        child: Row(
+          children: [
+            SizedBox(
+              width: 84,
+              child: Text(
+                event.releaseDate ?? '—',
+                style: AppTextStyles.labelNumber.copyWith(
+                  color: palette.accent,
+                ),
+              ),
             ),
-          ),
-          Expanded(
-            child: Text(
-              event.title,
-              style: AppTextStyles.label.copyWith(color: palette.textPrimary),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            Expanded(
+              child: Text(
+                event.title,
+                style: AppTextStyles.label.copyWith(color: palette.textPrimary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

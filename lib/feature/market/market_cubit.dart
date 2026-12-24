@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -158,7 +159,7 @@ class MarketCubit extends Cubit<MarketState> {
       emit(state.copyWith(searchResults: const []));
       return;
     }
-    _searchDebounce = Timer(const Duration(milliseconds: 250), () async {
+    _searchDebounce = Timer(SymbolSearchField.debounce, () async {
       try {
         final results = await _repo.searchSymbols(trimmed);
         if (!isClosed && state.searchQuery == trimmed) {

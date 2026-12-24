@@ -156,6 +156,32 @@ class AppLocalizationsVi extends AppLocalizations {
   String get newsOpenOriginal => 'Xem trang gốc';
 
   @override
+  String get symbolSearchEmpty => 'Không tìm thấy mã phù hợp.';
+
+  @override
+  String calendarDaysLeft(int days) {
+    return 'còn $days ngày';
+  }
+
+  @override
+  String get calendarToday => 'hôm nay';
+
+  @override
+  String get calendarReleased => 'đã công bố';
+
+  @override
+  String calendarItemCount(int count) {
+    return '$count số liệu được công bố trong ngày';
+  }
+
+  @override
+  String get calendarNoItems =>
+      'Chưa tách được danh sách số liệu cho ngày này.';
+
+  @override
+  String get calendarOpenSource => 'Mở văn bản gốc (PDF)';
+
+  @override
   String get newsEmpty => 'Chưa có dữ liệu.';
 
   @override

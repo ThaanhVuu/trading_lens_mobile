@@ -53,8 +53,8 @@ class InvestorShellScreen extends StatelessWidget {
                   label: l10n.tabMarket,
                 ),
                 LiquidTabItem(
-                  icon: CupertinoIcons.news,
-                  activeIcon: CupertinoIcons.news_solid,
+                  icon: CupertinoIcons.doc_text,
+                  activeIcon: CupertinoIcons.doc_text_fill,
                   label: l10n.overviewNews,
                 ),
                 LiquidTabItem(

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -20,7 +22,14 @@ Future<T?> showNeuBottomSheet<T>({
           padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
           child: Container(
             constraints: BoxConstraints(
-              maxHeight: media.size.height * maxHeightFactor,
+              // Bàn phím mở thì sheet vẫn phải nằm dưới thanh trạng thái.
+              maxHeight: math.min(
+                media.size.height * maxHeightFactor,
+                media.size.height -
+                    media.viewInsets.bottom -
+                    media.viewPadding.top -
+                    AppSpacing.sm,
+              ),
             ),
             decoration: BoxDecoration(
               color: palette.surfaceElevated,
