@@ -54,6 +54,7 @@
   "calendarNoItems": "Chưa tách được danh sách số liệu cho ngày này.",
   "calendarOpenSource": "Mở văn bản gốc (PDF)",
   "newsEmpty": "Chưa có dữ liệu.",
+  "newsLoadMoreRetry": "Không tải được, bấm để thử lại",
   "authConfirmOtp": "Xác nhận OTP",
   "authSelectAccountTitle": "Chọn tài khoản",
   "authSelectAccountHint": "Email này đang liên kết nhiều tài khoản",

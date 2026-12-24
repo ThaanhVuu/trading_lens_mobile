@@ -185,6 +185,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get newsEmpty => 'Chưa có dữ liệu.';
 
   @override
+  String get newsLoadMoreRetry => 'Không tải được, bấm để thử lại';
+
+  @override
   String get authConfirmOtp => 'Xác nhận OTP';
 
   @override

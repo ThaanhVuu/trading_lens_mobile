@@ -420,6 +420,12 @@ abstract class AppLocalizations {
   /// **'Nothing here yet.'**
   String get newsEmpty;
 
+  /// No description provided for @newsLoadMoreRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load, tap to retry'**
+  String get newsLoadMoreRetry;
+
   /// No description provided for @authConfirmOtp.
   ///
   /// In en, this message translates to:

@@ -57,6 +57,7 @@
   "calendarNoItems": "Could not extract the release list for this day.",
   "calendarOpenSource": "Open source document (PDF)",
   "newsEmpty": "Nothing here yet.",
+  "newsLoadMoreRetry": "Could not load, tap to retry",
   "authConfirmOtp": "Confirm OTP",
   "authSelectAccountTitle": "Choose account",
   "authSelectAccountHint": "Multiple accounts match this email",

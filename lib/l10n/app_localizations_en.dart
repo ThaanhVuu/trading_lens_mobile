@@ -185,6 +185,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newsEmpty => 'Nothing here yet.';
 
   @override
+  String get newsLoadMoreRetry => 'Could not load, tap to retry';
+
+  @override
   String get authConfirmOtp => 'Confirm OTP';
 
   @override
