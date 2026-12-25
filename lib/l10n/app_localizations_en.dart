@@ -182,7 +182,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarOpenSource => 'Open source document (PDF)';
 
   @override
+  String get adminSystemTitle => 'Server';
+
+  @override
+  String get adminSystemDisk => 'Disk';
+
+  @override
+  String adminSystemUptime(int days, int hours) {
+    return 'Up ${days}d ${hours}h';
+  }
+
+  @override
   String get newsEmpty => 'Nothing here yet.';
+
+  @override
+  String get newsLoadMoreRetry => 'Could not load, tap to retry';
 
   @override
   String get authConfirmOtp => 'Confirm OTP';
@@ -199,6 +213,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authDeviceOtpHint =>
       'Enter the OTP sent to your email to trust this device';
+
+  @override
+  String get devicesTitle => 'Signed-in devices';
+
+  @override
+  String get devicesCurrent => 'This device';
+
+  @override
+  String get devicesUnknown => 'Unknown device';
+
+  @override
+  String devicesLastSeen(String time) {
+    return 'Last active $time';
+  }
+
+  @override
+  String get devicesRevokeTitle => 'Sign out this device?';
+
+  @override
+  String get devicesRevokeMessage =>
+      'The next sign-in on it will ask for an OTP.';
+
+  @override
+  String get devicesCancel => 'Cancel';
+
+  @override
+  String get devicesRetry => 'Retry';
+
+  @override
+  String get devicesLoadFailed => 'Could not load your devices.';
+
+  @override
+  String get devicesRevokeFailed => 'Could not sign out the device.';
 
   @override
   String get authLogout => 'Sign out';
@@ -310,10 +357,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewTopGainers => 'Top gainers';
 
   @override
+  String get overviewTopGainersShort => 'Gainers';
+
+  @override
   String get overviewTopLosers => 'Top losers';
 
   @override
+  String get overviewTopLosersShort => 'Losers';
+
+  @override
   String get overviewMostActive => 'Most active';
+
+  @override
+  String get overviewMostActiveShort => 'Active';
 
   @override
   String get marketTitle => 'Market';

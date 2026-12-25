@@ -638,11 +638,11 @@ class OverviewRepository {
     }
   }
 
-  Future<List<NewsItem>> fetchNews({int limit = 20}) async {
+  Future<List<NewsItem>> fetchNews({int limit = 20, int page = 0}) async {
     try {
       final res = await _dio.get<List<dynamic>>(
         ApiEndpoints.news,
-        queryParameters: {'limit': limit},
+        queryParameters: {'limit': limit, 'page': page},
       );
       return (res.data ?? const [])
           .whereType<Map>()

@@ -182,7 +182,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarOpenSource => 'Mở văn bản gốc (PDF)';
 
   @override
+  String get adminSystemTitle => 'Máy chủ';
+
+  @override
+  String get adminSystemDisk => 'Ổ đĩa';
+
+  @override
+  String adminSystemUptime(int days, int hours) {
+    return 'Chạy liên tục $days ngày $hours giờ';
+  }
+
+  @override
   String get newsEmpty => 'Chưa có dữ liệu.';
+
+  @override
+  String get newsLoadMoreRetry => 'Không tải được, bấm để thử lại';
 
   @override
   String get authConfirmOtp => 'Xác nhận OTP';
@@ -199,6 +213,39 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get authDeviceOtpHint =>
       'Nhập mã OTP gửi về email để tin cậy thiết bị này';
+
+  @override
+  String get devicesTitle => 'Thiết bị đăng nhập';
+
+  @override
+  String get devicesCurrent => 'Máy này';
+
+  @override
+  String get devicesUnknown => 'Thiết bị không rõ';
+
+  @override
+  String devicesLastSeen(String time) {
+    return 'Hoạt động lúc $time';
+  }
+
+  @override
+  String get devicesRevokeTitle => 'Đăng xuất thiết bị này?';
+
+  @override
+  String get devicesRevokeMessage =>
+      'Lần đăng nhập sau trên thiết bị đó phải nhập mã OTP.';
+
+  @override
+  String get devicesCancel => 'Huỷ';
+
+  @override
+  String get devicesRetry => 'Thử lại';
+
+  @override
+  String get devicesLoadFailed => 'Không tải được danh sách thiết bị.';
+
+  @override
+  String get devicesRevokeFailed => 'Không đăng xuất được thiết bị.';
 
   @override
   String get authLogout => 'Đăng xuất';
@@ -311,10 +358,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get overviewTopGainers => 'Tăng mạnh nhất';
 
   @override
+  String get overviewTopGainersShort => 'Tăng';
+
+  @override
   String get overviewTopLosers => 'Giảm mạnh nhất';
 
   @override
+  String get overviewTopLosersShort => 'Giảm';
+
+  @override
   String get overviewMostActive => 'Tâm điểm thanh khoản';
+
+  @override
+  String get overviewMostActiveShort => 'Tâm điểm';
 
   @override
   String get marketTitle => 'Thị trường';

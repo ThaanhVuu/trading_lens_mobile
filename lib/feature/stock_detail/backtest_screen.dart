@@ -4,6 +4,7 @@ import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
+import 'package:byte_trading_mobile/core/util/thousands_formatter.dart';
 import 'package:byte_trading_mobile/core/widget/chart/equity_curve_chart.dart';
 import 'package:byte_trading_mobile/core/widget/input_field.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
@@ -27,13 +28,29 @@ class _BacktestScreenState extends State<BacktestScreen> {
   final _repo = getIt<StockDetailRepository>();
   String _strategy = 'SMA_CROSS';
   String _timeframe = '1D';
-  String _capital = '100000000';
+  final _capital = TextEditingController(text: '100.000.000');
   String _fast = '10';
   String _slow = '30';
   final String _fee = '0.15';
   bool _loading = false;
   String? _error;
   BacktestResult? _result;
+
+  @override
+  void dispose() {
+    _capital.dispose();
+    super.dispose();
+  }
+
+  String get _rule => switch (_strategy) {
+    'RSI_MEAN_REVERSION' =>
+      'Mua khi RSI giảm xuống 30 (đã bán quá nhiều), bán khi RSI lên 70 '
+          '(đã mua quá nhiều). Không dùng hai ô chu kỳ.',
+    _ =>
+      'Mua khi đường trung bình ngắn (${_fast.isEmpty ? '10' : _fast} nến) cắt '
+          'lên đường dài (${_slow.isEmpty ? '30' : _slow} nến), bán khi cắt '
+          'xuống. ${_strategy == 'EMA_CROSS' ? 'EMA coi trọng giá mới hơn SMA.' : ''}',
+  };
 
   Future<void> _run() async {
     setState(() {
@@ -45,7 +62,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
         code: widget.code,
         strategy: _strategy,
         timeframe: _timeframe,
-        initialCapital: double.tryParse(_capital) ?? 100000000,
+        initialCapital: ThousandsFormatter.parse(_capital.text) ?? 100000000,
         fastPeriod: int.tryParse(_fast) ?? 10,
         slowPeriod: int.tryParse(_slow) ?? 30,
         feePct: double.tryParse(_fee) ?? 0.15,
@@ -82,18 +99,31 @@ class _BacktestScreenState extends State<BacktestScreen> {
           padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             NeuSectionCard(
+              child: Text(
+                'Backtest là thử một cách mua bán trên giá trong quá khứ: nếu trước '
+                'đây bạn làm đúng theo luật bên dưới thì lời hay lỗ bao nhiêu. '
+                'Không có lệnh thật nào được đặt, và kết quả quá khứ không bảo đảm '
+                'cho tương lai.',
+                style: AppTextStyles.label.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            NeuSectionCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
                     child: Row(
                       children: [
                         // Khoá là tên chiến lược máy chủ nhận.
                         for (final s in const {
-                          'SMA_CROSS': 'SMA CROSS',
-                          'EMA_CROSS': 'EMA CROSS',
-                          'RSI_MEAN_REVERSION': 'RSI REVERSAL',
+                          'SMA_CROSS': 'Cắt SMA',
+                          'EMA_CROSS': 'Cắt EMA',
+                          'RSI_MEAN_REVERSION': 'RSI đảo chiều',
                         }.entries) ...[
                           NeuChip(
                             label: s.value,
@@ -103,6 +133,13 @@ class _BacktestScreenState extends State<BacktestScreen> {
                           const SizedBox(width: AppSpacing.xs),
                         ],
                       ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    _rule,
+                    style: AppTextStyles.label.copyWith(
+                      color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -119,30 +156,38 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Vốn ban đầu (đồng)',
+                    style: AppTextStyles.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
                   InputField(
-                    placeholder: 'Vốn ban đầu (VND)',
+                    controller: _capital,
+                    placeholder: '100.000.000',
                     icon: CupertinoIcons.money_dollar_circle,
                     keyboardType: TextInputType.number,
-                    onChanged: (v) => _capital = v,
+                    inputFormatters: [ThousandsFormatter()],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
                         child: InputField(
-                          placeholder: 'Fast (10)',
+                          placeholder: 'Ngắn (10)',
                           icon: CupertinoIcons.arrow_right,
                           keyboardType: TextInputType.number,
-                          onChanged: (v) => _fast = v,
+                          onChanged: (v) => setState(() => _fast = v),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: InputField(
-                          placeholder: 'Slow (30)',
+                          placeholder: 'Dài (30)',
                           icon: CupertinoIcons.arrow_right_circle,
                           keyboardType: TextInputType.number,
-                          onChanged: (v) => _slow = v,
+                          onChanged: (v) => setState(() => _slow = v),
                         ),
                       ),
                     ],
@@ -197,7 +242,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                               : market.down,
                         ),
                         _MetricTile(
-                          label: 'Buy & Hold',
+                          label: 'Nếu mua rồi giữ',
                           value: MarketFormat.signedPct(
                             _result!.benchmarkBuyAndHoldReturnPct,
                           ),
@@ -206,12 +251,12 @@ class _BacktestScreenState extends State<BacktestScreen> {
                               : market.down,
                         ),
                         _MetricTile(
-                          label: 'Win rate',
+                          label: 'Tỷ lệ lần có lãi',
                           value: '${_result!.winRatePct.toStringAsFixed(1)} %',
                           color: palette.textPrimary,
                         ),
                         _MetricTile(
-                          label: 'Max DD',
+                          label: 'Lúc lỗ sâu nhất',
                           value:
                               '${_result!.maxDrawdownPct.toStringAsFixed(2)} %',
                           color: palette.danger,

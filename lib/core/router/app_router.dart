@@ -14,6 +14,8 @@ import 'package:byte_trading_mobile/feature/onboarding/onboarding_route.dart';
 import 'package:byte_trading_mobile/feature/overview/news_screen.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_cubit.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_screen.dart';
+import 'package:byte_trading_mobile/feature/personal/device_repository.dart';
+import 'package:byte_trading_mobile/feature/personal/devices_screen.dart';
 import 'package:byte_trading_mobile/feature/personal/profile_screen.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_screen.dart';
@@ -40,6 +42,7 @@ abstract final class AppRouter {
   static const watchlist = '/watchlist';
   static const profile = '/profile';
   static const ranking = '/ranking';
+  static const devices = '/devices';
 
   static const adminDashboard = '/admin/dashboard';
   static const adminSync = '/admin/sync';
@@ -179,6 +182,11 @@ GoRouter createRouter() {
             ..load(signedIn: authSession.state.isAuthenticated),
           child: const RankingScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRouter.devices,
+        builder: (context, state) =>
+            DevicesScreen(repository: getIt<DeviceRepository>()),
       ),
       GoRoute(
         path: '/stocks/:code',

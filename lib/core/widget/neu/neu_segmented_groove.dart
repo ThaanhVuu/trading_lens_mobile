@@ -12,6 +12,7 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     required this.labelBuilder,
+    this.activeLabelBuilder,
     this.height = 36,
   });
 
@@ -19,59 +20,100 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
   final String Function(T item) labelBuilder;
+
+  /// Longer label for the selected item. When set, the selected segment widens
+  /// to fit it and the other segments share the remaining width.
+  final String Function(T item)? activeLabelBuilder;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-
     return NeuInset(
       depth: 3,
       radius: AppRadius.pill,
       padding: const EdgeInsets.all(AppSpacing.xs),
       child: SizedBox(
         height: height - AppSpacing.sm,
-        child: Row(
-          children: [
-            for (final item in items)
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(item),
-                  child: item == selected
-                      ? NeuBox(
-                          depth: 2,
-                          radius: AppRadius.pill,
-                          height: height - AppSpacing.sm,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                          ),
-                          child: Text(
-                            labelBuilder(item),
-                            style: AppTextStyles.label.copyWith(
-                              color: palette.accent,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        )
-                      : Center(
-                          child: Text(
-                            labelBuilder(item),
-                            style: AppTextStyles.label.copyWith(
-                              color: palette.textSecondary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+        child: activeLabelBuilder == null
+            ? Row(
+                children: [
+                  for (final item in items)
+                    Expanded(child: _segment(context, item)),
+                ],
+              )
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  final total = constraints.maxWidth;
+                  final active = _activeWidth(context, total);
+                  final idle = (total - active) / (items.length - 1);
+                  return Row(
+                    children: [
+                      for (final item in items)
+                        AnimatedContainer(
+                          key: ValueKey(item),
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOut,
+                          width: item == selected ? active : idle,
+                          child: _segment(context, item),
                         ),
-                ),
+                    ],
+                  );
+                },
               ),
-          ],
-        ),
       ),
+    );
+  }
+
+  /// Width the selected label needs, never narrower than an equal share and
+  /// never so wide that the other segments become unreadable.
+  double _activeWidth(BuildContext context, double total) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: activeLabelBuilder!(selected),
+        style: DefaultTextStyle.of(context).style.merge(_activeStyle(context)),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final needed = painter.width.ceilToDouble() + AppSpacing.lg * 2;
+    painter.dispose();
+    return needed.clamp(total / items.length, total * 0.65);
+  }
+
+  TextStyle _activeStyle(BuildContext context) => AppTextStyles.label.copyWith(
+    color: context.palette.accent,
+    fontWeight: FontWeight.w700,
+  );
+
+  Widget _segment(BuildContext context, T item) {
+    final isActive = item == selected;
+    final label = Text(
+      isActive
+          ? (activeLabelBuilder ?? labelBuilder)(item)
+          : labelBuilder(item),
+      style: isActive
+          ? _activeStyle(context)
+          : AppTextStyles.label.copyWith(
+              color: context.palette.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onChanged(item),
+      child: isActive
+          ? NeuBox(
+              depth: 2,
+              radius: AppRadius.pill,
+              height: height - AppSpacing.sm,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              child: label,
+            )
+          : Center(child: label),
     );
   }
 }

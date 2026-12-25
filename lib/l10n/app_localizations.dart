@@ -414,11 +414,35 @@ abstract class AppLocalizations {
   /// **'Open source document (PDF)'**
   String get calendarOpenSource;
 
+  /// No description provided for @adminSystemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get adminSystemTitle;
+
+  /// No description provided for @adminSystemDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk'**
+  String get adminSystemDisk;
+
+  /// No description provided for @adminSystemUptime.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {days}d {hours}h'**
+  String adminSystemUptime(int days, int hours);
+
   /// No description provided for @newsEmpty.
   ///
   /// In en, this message translates to:
   /// **'Nothing here yet.'**
   String get newsEmpty;
+
+  /// No description provided for @newsLoadMoreRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load, tap to retry'**
+  String get newsLoadMoreRetry;
 
   /// No description provided for @authConfirmOtp.
   ///
@@ -449,6 +473,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the OTP sent to your email to trust this device'**
   String get authDeviceOtpHint;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in devices'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get devicesCurrent;
+
+  /// No description provided for @devicesUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get devicesUnknown;
+
+  /// No description provided for @devicesLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active {time}'**
+  String devicesLastSeen(String time);
+
+  /// No description provided for @devicesRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out this device?'**
+  String get devicesRevokeTitle;
+
+  /// No description provided for @devicesRevokeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The next sign-in on it will ask for an OTP.'**
+  String get devicesRevokeMessage;
+
+  /// No description provided for @devicesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get devicesCancel;
+
+  /// No description provided for @devicesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get devicesRetry;
+
+  /// No description provided for @devicesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your devices.'**
+  String get devicesLoadFailed;
+
+  /// No description provided for @devicesRevokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out the device.'**
+  String get devicesRevokeFailed;
 
   /// No description provided for @authLogout.
   ///
@@ -666,17 +750,35 @@ abstract class AppLocalizations {
   /// **'Top gainers'**
   String get overviewTopGainers;
 
+  /// No description provided for @overviewTopGainersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gainers'**
+  String get overviewTopGainersShort;
+
   /// No description provided for @overviewTopLosers.
   ///
   /// In en, this message translates to:
   /// **'Top losers'**
   String get overviewTopLosers;
 
+  /// No description provided for @overviewTopLosersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Losers'**
+  String get overviewTopLosersShort;
+
   /// No description provided for @overviewMostActive.
   ///
   /// In en, this message translates to:
   /// **'Most active'**
   String get overviewMostActive;
+
+  /// No description provided for @overviewMostActiveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get overviewMostActiveShort;
 
   /// No description provided for @marketTitle.
   ///

@@ -1,0 +1,198 @@
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
+import 'package:byte_trading_mobile/core/widget/status_badge.dart';
+import 'package:byte_trading_mobile/feature/personal/device_repository.dart';
+import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:intl/intl.dart';
+
+class DevicesScreen extends StatefulWidget {
+  const DevicesScreen({super.key, required this.repository});
+
+  final DeviceRepository repository;
+
+  @override
+  State<DevicesScreen> createState() => _DevicesScreenState();
+}
+
+class _DevicesScreenState extends State<DevicesScreen> {
+  List<LoginDevice>? _devices;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final devices = await widget.repository.list();
+      if (mounted) setState(() => _devices = devices);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = AppLocalizations.of(context).devicesLoadFailed);
+      }
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _revoke(LoginDevice device) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(l10n.devicesRevokeTitle),
+        content: Text(l10n.devicesRevokeMessage),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.devicesCancel),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.authLogout),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _loading = true);
+    try {
+      await widget.repository.revoke(device.id);
+      await _load();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = l10n.devicesRevokeFailed;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return CupertinoPageScaffold(
+      backgroundColor: palette.background,
+      navigationBar: CupertinoNavigationBar(middle: Text(l10n.devicesTitle)),
+      child: SafeArea(
+        child: LoadingOverlay(
+          loading: _loading,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.screenH),
+            children: [
+              if (_error != null) ...[
+                Text(
+                  _error!,
+                  style: AppTextStyles.body.copyWith(color: palette.danger),
+                ),
+                CupertinoButton(
+                  onPressed: _load,
+                  child: Text(l10n.devicesRetry),
+                ),
+              ],
+              // Giữ chỗ cho vòng xoay khi chưa có dữ liệu.
+              if (_devices == null && _loading) const SizedBox(height: 120),
+              for (final device in _devices ?? const <LoginDevice>[])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _DeviceCard(
+                    device: device,
+                    onRevoke: () => _revoke(device),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DeviceCard extends StatelessWidget {
+  const _DeviceCard({required this.device, required this.onRevoke});
+
+  final LoginDevice device;
+  final VoidCallback onRevoke;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    final seen = device.lastSeenAt;
+    final detail = AppTextStyles.label.copyWith(color: palette.textSecondary);
+    return NeuSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                const [
+                      'iPhone',
+                      'Android',
+                      'iPad',
+                      'Android Tablet',
+                    ].contains(device.os)
+                    ? CupertinoIcons.device_phone_portrait
+                    : CupertinoIcons.device_laptop,
+                color: palette.accent,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  device.name.isEmpty ? l10n.devicesUnknown : device.name,
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.textPrimary,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              if (device.current)
+                StatusBadge(
+                  label: l10n.devicesCurrent,
+                  tone: StatusTone.success,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (seen != null)
+            Text(
+              l10n.devicesLastSeen(
+                DateFormat('HH:mm dd/MM/yyyy').format(seen.toLocal()),
+              ),
+              style: detail,
+            ),
+          if (device.ip != null) Text('IP: ${device.ip}', style: detail),
+          if (!device.current)
+            Align(
+              alignment: Alignment.centerRight,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: onRevoke,
+                child: Text(
+                  l10n.authLogout,
+                  style: AppTextStyles.body.copyWith(
+                    color: palette.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

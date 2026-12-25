@@ -10,6 +10,15 @@ abstract final class ApiClient {
     defaultValue: 'http://localhost:8000',
   );
 
+  /// Máy chủ đọc chuỗi này để đặt tên thiết bị trong danh sách đăng nhập.
+  static String userAgent(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.android => 'ByteTrading (Android Mobile)',
+    TargetPlatform.iOS => 'ByteTrading (iPhone)',
+    TargetPlatform.macOS => 'ByteTrading (Macintosh)',
+    TargetPlatform.windows => 'ByteTrading (Windows)',
+    _ => 'ByteTrading (Linux)',
+  };
+
   static Dio createBare({required String deviceId}) {
     return Dio(
       BaseOptions(
@@ -17,7 +26,11 @@ abstract final class ApiClient {
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
         contentType: Headers.jsonContentType,
-        headers: {'X-Device-Id': deviceId},
+        headers: {
+          'X-Device-Id': deviceId,
+          // Trình duyệt tự đặt User-Agent, chỉ app mới cần tự khai tên máy.
+          if (!kIsWeb) 'User-Agent': userAgent(defaultTargetPlatform),
+        },
       ),
     );
   }

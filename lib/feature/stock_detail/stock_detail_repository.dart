@@ -13,6 +13,8 @@ class StockSession {
     this.floorPrice,
     this.foreignBuy,
     this.foreignSell,
+    this.volume,
+    this.value,
   });
 
   final String tradingDate;
@@ -23,6 +25,8 @@ class StockSession {
   final double? floorPrice;
   final int? foreignBuy;
   final int? foreignSell;
+  final int? volume;
+  final double? value;
 
   factory StockSession.fromJson(Map<String, dynamic> json) => StockSession(
     tradingDate: json['tradingDate']?.toString() ?? '',
@@ -33,6 +37,8 @@ class StockSession {
     floorPrice: (json['floorPrice'] as num?)?.toDouble(),
     foreignBuy: (json['foreignBuy'] as num?)?.toInt(),
     foreignSell: (json['foreignSell'] as num?)?.toInt(),
+    volume: (json['volume'] as num?)?.toInt(),
+    value: (json['value'] as num?)?.toDouble(),
   );
 }
 
@@ -505,7 +511,13 @@ class StockDetailRepository {
       final res = await _dio.get<Map<String, dynamic>>(
         ApiEndpoints.stockIndicators(code.toUpperCase()),
         queryParameters: {
-          'name': name,
+          // Tên trên nút khác tên máy chủ nhận ở ba chỉ báo này.
+          'name': switch (name) {
+            'BOLLINGER' => 'BB',
+            'STOCHASTIC' => 'STOCH',
+            'MOMENTUM' => 'MOM',
+            _ => name,
+          },
           'period': period,
           'timeframe': timeframe,
           'adjusted': adjusted,

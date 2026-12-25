@@ -67,6 +67,15 @@ class Watchlist {
   );
 }
 
+/// Ký hiệu hiển thị cho toán tử mà API dùng.
+String alertOperatorSymbol(String operator) => switch (operator) {
+  'GTE' => '≥',
+  'GT' => '>',
+  'LTE' => '≤',
+  'LT' => '<',
+  _ => operator,
+};
+
 class PriceAlert {
   const PriceAlert({
     required this.id,

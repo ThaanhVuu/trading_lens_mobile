@@ -1,5 +1,6 @@
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/auth/secure_kv_store.dart';
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/auth/token_store.dart';
 import 'package:byte_trading_mobile/core/auth/user_profile.dart';
 import 'package:byte_trading_mobile/core/http/page_result.dart';
@@ -7,6 +8,7 @@ import 'package:byte_trading_mobile/core/theme/app_theme.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubit.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_screen.dart';
+import 'package:byte_trading_mobile/feature/admin/dashboard/system_monitor.dart';
 import 'package:byte_trading_mobile/feature/admin/iam/iam_repository.dart';
 import 'package:byte_trading_mobile/feature/admin/sync/sync_repository.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
@@ -172,6 +174,23 @@ class _FakeOverviewRepo extends OverviewRepository {
   );
 }
 
+class _FakeSystemRepo extends SystemRepository {
+  _FakeSystemRepo() : super(Dio());
+
+  int calls = 0;
+
+  @override
+  Future<SystemStatus> fetch() async {
+    calls++;
+    return const SystemStatus(
+      cpuPercent: 42,
+      memoryUsed: 12 * 1024 * 1024 * 1024,
+      memoryTotal: 16 * 1024 * 1024 * 1024,
+      services: [ServiceStatus(name: 'gateway', up: false)],
+    );
+  }
+}
+
 void main() {
   const adminUser = UserProfile(
     id: 'a1',
@@ -191,6 +210,9 @@ void main() {
     testWidgets(
       'AdminDashboardScreen renders KPIs, alerts and users in ${brightness.name}',
       (tester) async {
+        final system = _FakeSystemRepo();
+        getIt.registerSingleton<SystemRepository>(system);
+        addTearDown(getIt.reset);
         final session = _FakeAuthSessionCubit(adminUser);
         final cubit = AdminDashboardCubit(
           syncRepo: _FakeSyncRepo(),
@@ -218,6 +240,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Tổng quan Quản trị'), findsOneWidget);
+        expect(find.text('42%'), findsOneWidget);
+        expect(find.text('12.0 GB / 16.0 GB · 75%'), findsOneWidget);
+        expect(find.text('DOWN'), findsOneWidget);
+        await tester.pump(SystemMonitorCard.interval);
+        expect(system.calls, 2);
         expect(find.text('auth-key-1'), findsOneWidget);
         expect(find.text('128'), findsOneWidget);
         expect(find.text('2'), findsOneWidget);
@@ -234,6 +261,8 @@ void main() {
         );
         expect(find.text('ops.minh'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        // Gỡ màn để timer của thẻ máy chủ được huỷ.
+        await tester.pumpWidget(const SizedBox());
       },
     );
   }

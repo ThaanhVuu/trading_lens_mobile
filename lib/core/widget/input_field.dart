@@ -3,6 +3,7 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 
 class InputField extends StatelessWidget {
   final String placeholder;
@@ -15,6 +16,8 @@ class InputField extends StatelessWidget {
   final String? errorText;
   final VoidCallback? onFocusLost;
   final TextEditingController? controller;
+  final VoidCallback? onTap;
+  final List<TextInputFormatter>? inputFormatters;
 
   const InputField({
     super.key,
@@ -28,6 +31,8 @@ class InputField extends StatelessWidget {
     this.errorText,
     this.onFocusLost,
     this.controller,
+    this.onTap,
+    this.inputFormatters,
   });
 
   @override
@@ -59,6 +64,8 @@ class InputField extends StatelessWidget {
               child: CupertinoTextField(
                 controller: controller,
                 onChanged: onChanged,
+                onTap: onTap,
+                inputFormatters: inputFormatters,
                 placeholder: placeholder,
                 obscureText: obscureText,
                 keyboardType: keyboardType,

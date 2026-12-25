@@ -16,6 +16,8 @@ class SymbolSearchField extends StatefulWidget {
     required this.search,
     required this.placeholder,
     required this.icon,
+    this.onSelected,
+    this.onCodeChanged,
   });
 
   static const debounce = Duration(milliseconds: 800);
@@ -25,6 +27,13 @@ class SymbolSearchField extends StatefulWidget {
   final Future<List<SymbolView>> Function(String query) search;
   final String placeholder;
   final IconData icon;
+
+  /// Nếu có, bấm gợi ý là dùng mã ngay và ô được xoá trống cho lần nhập sau.
+  final ValueChanged<String>? onSelected;
+
+  /// Nếu có, ô hiện tên đầy đủ của công ty thay vì mã, và mã được báo qua đây.
+  /// Chạm vào ô đã chọn sẽ bôi đen toàn bộ, gõ là thay bằng từ khoá mới.
+  final ValueChanged<String>? onCodeChanged;
 
   @override
   State<SymbolSearchField> createState() => _SymbolSearchFieldState();
@@ -40,10 +49,44 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
   /// Tăng mỗi lần gõ để bỏ câu trả lời đến muộn.
   int _request = 0;
 
+  /// Ô đang hiện một mã đã chọn (không phải chữ người dùng đang gõ).
+  bool _picked = false;
+
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_onTextCleared);
+    final initial = widget.controller.text.trim();
+    if (widget.onCodeChanged != null && initial.isNotEmpty) {
+      _picked = true;
+      _showNameOf(initial.toUpperCase());
+    }
+  }
+
+  // Mở sheet từ màn chi tiết thì mới có mã, phải tra tên.
+  Future<void> _showNameOf(String code) async {
+    final request = _request;
+    try {
+      final found = await widget.search(code);
+      if (!mounted || request != _request) return;
+      for (final s in found) {
+        if (s.code == code && s.name.isNotEmpty) {
+          widget.controller.text = s.name;
+          return;
+        }
+      }
+    } catch (_) {
+      // Không tra được tên thì cứ để mã.
+    }
+  }
+
+  void _onTap() {
+    if (!_picked) return;
+    final controller = widget.controller;
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
   }
 
   @override
@@ -71,7 +114,9 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
 
   void _onChanged(String text) {
     _reset();
+    _picked = false;
     final query = text.trim();
+    widget.onCodeChanged?.call(query.toUpperCase());
     if (query.isEmpty) return;
     final request = _request;
     _timer = Timer(SymbolSearchField.debounce, () async {
@@ -94,9 +139,17 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
   }
 
   void _select(SymbolView symbol) {
-    widget.controller.text = symbol.code;
+    final onSelected = widget.onSelected;
+    final onCodeChanged = widget.onCodeChanged;
+    final shown = onCodeChanged != null && symbol.name.isNotEmpty
+        ? symbol.name
+        : symbol.code;
+    widget.controller.text = onSelected == null ? shown : '';
+    _picked = onSelected == null;
+    onCodeChanged?.call(symbol.code);
     _reset();
     FocusScope.of(context).unfocus();
+    onSelected?.call(symbol.code);
   }
 
   @override
@@ -116,6 +169,7 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
           placeholder: widget.placeholder,
           icon: widget.icon,
           onChanged: _onChanged,
+          onTap: widget.onCodeChanged == null ? null : _onTap,
         ),
         if (_loading)
           const Padding(

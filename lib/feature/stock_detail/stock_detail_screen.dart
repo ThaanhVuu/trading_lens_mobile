@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -15,6 +16,7 @@ import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_picker_sheet.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/financial_table.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/indicator_guide.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -146,20 +148,7 @@ class StockDetailScreen extends StatelessWidget {
                             style: AppTextStyles.displayPrice,
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            children: [
-                              ChangeChip(changePct: changePct, direction: dir),
-                              if (state.liveVolume != null) ...[
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  'KL ${MarketFormat.compactVolume(state.liveVolume)}',
-                                  style: AppTextStyles.labelNumber.copyWith(
-                                    color: palette.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                          ChangeChip(changePct: changePct, direction: dir),
                         ],
                       ),
                     ),
@@ -172,7 +161,7 @@ class StockDetailScreen extends StatelessWidget {
                           context.market.ceiling,
                         ),
                         _MiniRef(
-                          'TC',
+                          'Tham chiếu',
                           session?.reference,
                           context.market.reference,
                         ),
@@ -185,6 +174,27 @@ class StockDetailScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Total(
+                        'Tổng KL',
+                        MarketFormat.compactVolume(
+                          state.liveVolume ?? session?.volume,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _Total(
+                        'Tổng giá trị',
+                        MarketFormat.compactVnd(
+                          state.liveValue ?? session?.value,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.md),
 
                 // Chart Card
@@ -194,6 +204,7 @@ class StockDetailScreen extends StatelessWidget {
                     children: [
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
                         child: Row(
                           children: [
                             for (final tf in _timeframes) ...[
@@ -209,11 +220,18 @@ class StockDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      CandleChart(
-                        bars: chartBars,
-                        referencePrice: session?.reference,
-                        overlays: overlays,
-                        oscillatorPane: oscPane,
+                      LoadingOverlay(
+                        loading:
+                            state.chartLoading ||
+                            state.activeIndicators.any(
+                              (n) => !state.indicatorData.containsKey(n),
+                            ),
+                        child: CandleChart(
+                          bars: chartBars,
+                          referencePrice: session?.reference,
+                          overlays: overlays,
+                          oscillatorPane: oscPane,
+                        ),
                       ),
                       if (state.replayActive && state.replayData != null) ...[
                         const SizedBox(height: AppSpacing.sm),
@@ -262,6 +280,7 @@ class StockDetailScreen extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
                         child: Row(
                           children: [
                             for (final name in [
@@ -279,7 +298,40 @@ class StockDetailScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      if (state.failedIndicator != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(
+                            'Không tải được chỉ báo ${state.failedIndicator}.',
+                            style: AppTextStyles.caption.copyWith(
+                              color: palette.danger,
+                            ),
+                          ),
+                        ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () => showIndicatorGuide(context),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CupertinoIcons.question_circle,
+                                size: 16,
+                                color: palette.accent,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                'Ý nghĩa các chỉ báo',
+                                style: AppTextStyles.label.copyWith(
+                                  color: palette.accent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       Row(
                         children: [
                           Expanded(
@@ -374,23 +426,31 @@ class StockDetailScreen extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (state.subTab == 0)
-                  _ValuationTab(valuation: detail.valuation)
-                else if (state.subTab == 1)
-                  _StatementsTab(
-                    period: state.statementPeriod,
-                    rows: state.statements,
-                    onPeriodChanged: cubit.setStatementPeriod,
-                  )
-                else if (state.subTab == 2)
-                  _EventsTab(
-                    events: state.events.isNotEmpty
-                        ? state.events
-                        : detail.recentEvents,
-                    shares: state.shares,
-                  )
-                else
-                  _SessionsTab(sessions: state.sessions),
+                LoadingOverlay(
+                  loading: state.tabLoading,
+                  child: switch (state.subTab) {
+                    0 => _ValuationTab(valuation: detail.valuation),
+                    // Chưa có gì thì chỉ hiện vòng xoay, chưa vội báo trống.
+                    1 when state.tabLoading && state.statements.isEmpty =>
+                      const SizedBox(height: 120),
+                    2 when state.tabLoading && state.events.isEmpty =>
+                      const SizedBox(height: 120),
+                    3 when state.tabLoading && state.sessions.isEmpty =>
+                      const SizedBox(height: 120),
+                    1 => _StatementsTab(
+                      period: state.statementPeriod,
+                      rows: state.statements,
+                      onPeriodChanged: cubit.setStatementPeriod,
+                    ),
+                    2 => _EventsTab(
+                      events: state.events.isNotEmpty
+                          ? state.events
+                          : detail.recentEvents,
+                      shares: state.shares,
+                    ),
+                    _ => _SessionsTab(sessions: state.sessions),
+                  },
+                ),
               ],
             );
           },
@@ -417,31 +477,31 @@ class StockDetailScreen extends StatelessWidget {
     for (final name in _overlayIndicators) {
       final series = state.indicatorData[name];
       if (series == null) continue;
-      final map = <int, double>{};
-      for (var i = 0; i < bars.length; i++) {
-        final t = bars[i].time;
-        for (final pt in series.points) {
-          if (pt.time.year == t.year &&
-              pt.time.month == t.month &&
-              pt.time.day == t.day &&
-              pt.time.hour == t.hour) {
-            if (pt.values.isNotEmpty) {
-              map[i] = pt.values.values.first;
-            }
-            break;
-          }
-        }
+      final keys = name == 'BOLLINGER'
+          ? const ['upper', 'middle', 'lower']
+          : const ['value'];
+      for (final key in keys) {
+        out.add(
+          IndicatorOverlaySeries(
+            label: name,
+            color: indColors[colorIdx % indColors.length],
+            valuesByIndex: _alignToBars(series, bars, key),
+          ),
+        );
       }
-      out.add(
-        IndicatorOverlaySeries(
-          label: name,
-          color: indColors[colorIdx % indColors.length],
-          valuesByIndex: map,
-        ),
-      );
       colorIdx++;
     }
     return out;
+  }
+
+  /// Ghép giá trị chỉ báo vào đúng nến theo thời gian (kể cả phút).
+  Map<int, double> _alignToBars(
+    IndicatorSeries series,
+    List<ChartBar> bars,
+    String key,
+  ) {
+    final byTime = {for (final pt in series.points) pt.time: pt.values[key]};
+    return {for (var i = 0; i < bars.length; i++) i: ?byTime[bars[i].time]};
   }
 
   IndicatorPaneSeries? _buildOscillator(
@@ -453,24 +513,15 @@ class StockDetailScreen extends StatelessWidget {
     for (final name in _oscIndicators) {
       final series = state.indicatorData[name];
       if (series == null) continue;
-      final map = <int, double>{};
-      for (var i = 0; i < bars.length; i++) {
-        final t = bars[i].time;
-        for (final pt in series.points) {
-          if (pt.time.year == t.year &&
-              pt.time.month == t.month &&
-              pt.time.day == t.day) {
-            if (pt.values.isNotEmpty) {
-              map[i] = pt.values.values.first;
-            }
-            break;
-          }
-        }
-      }
+      final key = switch (name) {
+        'MACD' => 'macd',
+        'STOCHASTIC' => 'k',
+        _ => 'value',
+      };
       return IndicatorPaneSeries(
         label: '$name (${series.period})',
         color: isDark ? const Color(0xFFFF9F43) : const Color(0xFFD97706),
-        valuesByIndex: map,
+        valuesByIndex: _alignToBars(series, bars, key),
         guideLevels: name == 'RSI'
             ? const [30, 70]
             : name == 'STOCHASTIC'
@@ -497,6 +548,31 @@ class _MiniRef extends StatelessWidget {
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
+    );
+  }
+}
+
+class _Total extends StatelessWidget {
+  const _Total(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+        ),
+        Text(
+          value,
+          style: AppTextStyles.labelNumber.copyWith(color: palette.textPrimary),
+        ),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:byte_trading_mobile/core/http/api_endpoint.dart';
 import 'package:byte_trading_mobile/core/settings/app_settings_cubit.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubit.dart';
+import 'package:byte_trading_mobile/feature/admin/dashboard/system_monitor.dart';
 import 'package:byte_trading_mobile/feature/admin/iam/iam_repository.dart';
 import 'package:byte_trading_mobile/feature/admin/sync/sync_repository.dart';
 import 'package:byte_trading_mobile/feature/auth/auth_repository.dart';
@@ -19,6 +20,7 @@ import 'package:byte_trading_mobile/feature/onboarding/onboarding_item.dart';
 import 'package:byte_trading_mobile/feature/onboarding/onboarding_repository.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_cubit.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
+import 'package:byte_trading_mobile/feature/personal/device_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
@@ -77,7 +79,9 @@ Future<void> setupServiceLocator() async {
   );
   getIt.registerSingleton<SyncRepository>(SyncRepository(dio));
   getIt.registerSingleton<RankingRepository>(RankingRepository(dio));
+  getIt.registerSingleton<SystemRepository>(SystemRepository(dio));
   getIt.registerSingleton<IamRepository>(IamRepository(dio));
+  getIt.registerSingleton<DeviceRepository>(DeviceRepository(dio));
 
   // Route-scoped Cubit factories
   getIt.registerFactory<OnboardingCubit>(
