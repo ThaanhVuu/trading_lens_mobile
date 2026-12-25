@@ -143,6 +143,7 @@ class StockDetailScreen extends StatelessWidget {
                           const SizedBox(height: 2),
                           PriceFlashText(
                             price: price,
+                            volume: state.liveVolume ?? session?.volume,
                             direction: dir,
                             withUnit: true,
                             style: AppTextStyles.displayPrice,
