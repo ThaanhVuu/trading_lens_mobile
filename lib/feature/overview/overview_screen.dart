@@ -690,7 +690,20 @@ class _IndustryCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    ChangeChip(changePct: item.avgChangePct, height: 22),
+                    FlashBox(
+                      key: ValueKey(item.slug),
+                      value: item.avgChangePct,
+                      direction: MarketFormat.resolveDirection(
+                        changePct: item.avgChangePct,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xs),
+                        child: ChangeChip(
+                          changePct: item.avgChangePct,
+                          height: 22,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

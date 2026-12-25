@@ -365,7 +365,7 @@ class MarketCubit extends Cubit<MarketState> {
   }
 
   void _syncWsSubscriptions(Iterable<String> codes) {
-    final next = codes.map((e) => e.toUpperCase()).take(50).toSet();
+    final next = codes.map((e) => e.toUpperCase()).toSet();
     final toRemove = _subscribedSymbols.difference(next);
     final toAdd = next.difference(_subscribedSymbols);
     if (toRemove.isNotEmpty) {

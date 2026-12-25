@@ -174,12 +174,22 @@ class StockDetailCubit extends Cubit<StockDetailState> {
   StreamSubscription<PriceTick>? _tickSub;
   Timer? _replayTimer;
 
+  /// Mã ngừng giao dịch lâu không còn nến: vẫn mở trang, chỉ để trống biểu đồ.
+  Future<List<ChartBar>> _fetchBarsOrEmpty() async {
+    try {
+      return await _repo.fetchChart(code, timeframe: state.timeframe);
+    } on ApiException catch (e) {
+      if (e.code == 'market.symbol_data_not_found') return const [];
+      rethrow;
+    }
+  }
+
   Future<void> loadInitial() async {
     emit(state.copyWith(status: RequestStatus.loading, clearError: true));
     try {
       final results = await Future.wait([
         _repo.fetchDetail(code),
-        _repo.fetchChart(code, timeframe: state.timeframe),
+        _fetchBarsOrEmpty(),
       ]);
       if (isClosed) return;
       emit(

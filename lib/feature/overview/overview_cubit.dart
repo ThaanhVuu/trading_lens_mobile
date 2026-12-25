@@ -80,11 +80,17 @@ class OverviewState extends Equatable {
 class OverviewCubit extends Cubit<OverviewState> {
   OverviewCubit(this._repo, this._wsHub) : super(const OverviewState()) {
     _tickSub = _wsHub.tickStream.listen(_onTick);
+    _liveTimer = Timer.periodic(liveInterval, (_) => refreshLive());
   }
+
+  /// Nhịp tải lại bảng tăng giảm và hiệu suất ngành khi đang trong phiên.
+  static const liveInterval = Duration(seconds: 5);
 
   final OverviewRepository _repo;
   final MarketWsHub _wsHub;
   StreamSubscription<PriceTick>? _tickSub;
+  late final Timer _liveTimer;
+  bool _refreshing = false;
   Set<String> _subscribed = {};
 
   void _onTick(PriceTick tick) {
@@ -104,6 +110,7 @@ class OverviewCubit extends Cubit<OverviewState> {
   @override
   Future<void> close() {
     _tickSub?.cancel();
+    _liveTimer.cancel();
     _wsHub.unsubscribe(_subscribed);
     return super.close();
   }
@@ -148,6 +155,30 @@ class OverviewCubit extends Cubit<OverviewState> {
   }
 
   Future<void> refresh() => loadAll();
+
+  /// Thứ hạng và hiệu suất ngành phụ thuộc giá của mọi mã nên máy chủ tính,
+  /// app chỉ hỏi lại theo nhịp. Lỗi thì giữ số cũ, nhịp sau thử lại.
+  Future<void> refreshLive() async {
+    if (_refreshing ||
+        !_wsHub.isMarketOpen ||
+        state.status != RequestStatus.success) {
+      return;
+    }
+    _refreshing = true;
+    try {
+      final (overview, industries) = await (
+        _repo.fetchMarketOverview(),
+        _repo.fetchIndustryOverview(),
+      ).wait;
+      if (isClosed) return;
+      emit(state.copyWith(overview: overview, industries: industries));
+      _subscribe(overview.liveCodes);
+    } catch (_) {
+      // Giữ số đang có.
+    } finally {
+      _refreshing = false;
+    }
+  }
 
   void setTopTab(int index) => emit(state.copyWith(topTab: index));
 

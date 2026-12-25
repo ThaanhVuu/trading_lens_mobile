@@ -26,6 +26,7 @@ class _Repo implements MarketRepository {
   Future<BoardPage> fetchBoard({
     String? exchange,
     String? index,
+    String? group,
     String q = '',
     String sort = 'value',
     String order = 'desc',

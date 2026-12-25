@@ -91,6 +91,7 @@ class MarketWsHub {
   bool _disposed = false;
   bool _connected = false;
 
+  static const _maxPerMessage = 100;
   static const _backoffSeconds = [1, 2, 4, 8, 15];
 
   bool get isConnected => _connected;
@@ -115,7 +116,7 @@ class MarketWsHub {
     final wasDisconnected = _channel == null;
     _ensureConnected();
     if (!wasDisconnected) {
-      _send({'action': 'subscribe', 'symbols': added});
+      _sendSubscribe(added);
     }
   }
 
@@ -170,7 +171,7 @@ class MarketWsHub {
       });
 
       if (_refCounts.isNotEmpty) {
-        _send({'action': 'subscribe', 'symbols': _refCounts.keys.toList()});
+        _sendSubscribe(_refCounts.keys.toList());
       }
     } catch (e) {
       debugPrint('MarketWsHub connect failed: $e');
@@ -213,6 +214,16 @@ class MarketWsHub {
     _latestTicks[tick.code] = tick;
     if (!_tickController.isClosed) {
       _tickController.add(tick);
+    }
+  }
+
+  /// Máy chủ chỉ nhận tối đa [_maxPerMessage] mã mỗi lệnh, phần dư bị bỏ qua.
+  void _sendSubscribe(List<String> codes) {
+    for (var i = 0; i < codes.length; i += _maxPerMessage) {
+      _send({
+        'action': 'subscribe',
+        'symbols': codes.skip(i).take(_maxPerMessage).toList(),
+      });
     }
   }
 
