@@ -62,6 +62,9 @@ class PriceTick extends Equatable {
   ];
 }
 
+/// Số liệu tổng hợp máy chủ tự đẩy trong phiên, vd. hiệu suất ngành.
+typedef TopicUpdate = ({String topic, Map<String, dynamic> data});
+
 typedef WsChannelFactory = WebSocketChannel Function(Uri uri);
 
 /// Singleton multiplexed WebSocket hub with reference-counted subscriptions.
@@ -73,12 +76,15 @@ class MarketWsHub {
   final WsChannelFactory _channelFactory;
 
   final Map<String, int> _refCounts = {};
+  final Set<String> _topics = {};
   final Map<String, PriceTick> _latestTicks = {};
   final StreamController<PriceTick> _tickController =
       StreamController<PriceTick>.broadcast();
   final StreamController<bool> _connectionController =
       StreamController<bool>.broadcast();
 
+  final StreamController<TopicUpdate> _topicController =
+      StreamController<TopicUpdate>.broadcast();
   final StreamController<bool> _sessionController =
       StreamController<bool>.broadcast();
 
@@ -100,6 +106,7 @@ class MarketWsHub {
   /// Sàn đang trong phiên, theo máy chủ. Chưa biết hoặc mất kết nối thì là `false`.
   bool get isMarketOpen => _marketOpen;
   Stream<bool> get sessionStream => _sessionController.stream;
+  Stream<TopicUpdate> get topicStream => _topicController.stream;
   Stream<PriceTick> get tickStream => _tickController.stream;
   Map<String, PriceTick> get latestTicks => Map.unmodifiable(_latestTicks);
 
@@ -134,6 +141,24 @@ class MarketWsHub {
     }
     if (removed.isNotEmpty) {
       _send({'action': 'unsubscribe', 'symbols': removed});
+    }
+  }
+
+  /// Thay toàn bộ các chủ đề đang theo dõi.
+  void followTopics(Set<String> topics) {
+    final added = topics.difference(_topics).toList();
+    final removed = _topics.difference(topics).toList();
+    _topics
+      ..clear()
+      ..addAll(topics);
+    if (removed.isNotEmpty) {
+      _send({'action': 'unsubscribe', 'topics': removed});
+    }
+    if (added.isEmpty) return;
+    if (_channel == null) {
+      _ensureConnected();
+    } else {
+      _send({'action': 'subscribe', 'topics': added});
     }
   }
 
@@ -173,6 +198,9 @@ class MarketWsHub {
       if (_refCounts.isNotEmpty) {
         _sendSubscribe(_refCounts.keys.toList());
       }
+      if (_topics.isNotEmpty) {
+        _send({'action': 'subscribe', 'topics': _topics.toList()});
+      }
     } catch (e) {
       debugPrint('MarketWsHub connect failed: $e');
       _handleDisconnect();
@@ -193,6 +221,11 @@ class MarketWsHub {
             _emitTick(PriceTick.fromJson(Map<String, dynamic>.from(entry)));
           }
         }
+      } else if (type == 'topic' && map['data'] is Map) {
+        _topicController.add((
+          topic: map['topic'].toString(),
+          data: Map<String, dynamic>.from(map['data'] as Map),
+        ));
       } else if (type == 'tick' && map['item'] is Map) {
         _emitTick(
           PriceTick.fromJson(Map<String, dynamic>.from(map['item'] as Map)),
@@ -247,7 +280,7 @@ class MarketWsHub {
       _connected = false;
       if (!_connectionController.isClosed) _connectionController.add(false);
     }
-    if (_disposed || _refCounts.isEmpty) return;
+    if (_disposed || (_refCounts.isEmpty && _topics.isEmpty)) return;
 
     final delaySec =
         _backoffSeconds[_reconnectAttempt < _backoffSeconds.length
@@ -265,6 +298,7 @@ class MarketWsHub {
     _subscription?.cancel();
     _channel?.sink.close();
     _tickController.close();
+    _topicController.close();
     _connectionController.close();
     _sessionController.close();
   }

@@ -9,7 +9,6 @@ import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/market/change_chip.dart';
 import 'package:byte_trading_mobile/core/widget/market/price_flash_text.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_tile.dart';
-import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
@@ -543,7 +542,8 @@ class _HeatmapCard extends StatelessWidget {
                 );
                 final col = MarketFormat.colorFor(context.market, dir);
                 return GestureDetector(
-                  onTap: () => _openGroupSheet(context, g),
+                  key: ValueKey(g.slug),
+                  onTap: () => context.push('/groups/${g.slug}'),
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
@@ -570,17 +570,21 @@ class _HeatmapCard extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              MarketFormat.signedPct(
-                                g.changePct,
-                                withArrow: true,
-                              ),
-                              style: AppTextStyles.labelNumber.copyWith(
-                                color: col,
+                            FlashBox(
+                              value: g.changePct,
+                              direction: dir,
+                              child: Text(
+                                MarketFormat.signedPct(
+                                  g.changePct,
+                                  withArrow: true,
+                                ),
+                                style: AppTextStyles.labelNumber.copyWith(
+                                  color: col,
+                                ),
                               ),
                             ),
                             Text(
-                              '${g.advancing}/${g.declining}',
+                              '${g.advancing}↑ ${g.declining}↓',
                               style: AppTextStyles.caption.copyWith(
                                 color: palette.textSecondary,
                               ),
@@ -596,33 +600,6 @@ class _HeatmapCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  void _openGroupSheet(BuildContext context, HeatmapGroup group) {
-    showNeuBottomSheet<void>(
-      context: context,
-      title: group.label,
-      builder: (sheetCtx) {
-        return Column(
-          children: [
-            for (var i = 0; i < group.stocks.length; i++)
-              SymbolTile(
-                code: group.stocks[i].code,
-                subtitle: group.stocks[i].name,
-                exchange: group.stocks[i].exchange,
-                price: group.stocks[i].close,
-                changePct: group.stocks[i].changePct,
-                volume: group.stocks[i].volume,
-                showDivider: i > 0,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  context.push('/stocks/${group.stocks[i].code}');
-                },
-              ),
-          ],
-        );
-      },
     );
   }
 }

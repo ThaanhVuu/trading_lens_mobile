@@ -80,17 +80,13 @@ class OverviewState extends Equatable {
 class OverviewCubit extends Cubit<OverviewState> {
   OverviewCubit(this._repo, this._wsHub) : super(const OverviewState()) {
     _tickSub = _wsHub.tickStream.listen(_onTick);
-    _liveTimer = Timer.periodic(liveInterval, (_) => refreshLive());
+    _topicSub = _wsHub.topicStream.listen(_onTopic);
   }
-
-  /// Nhịp tải lại bảng tăng giảm và hiệu suất ngành khi đang trong phiên.
-  static const liveInterval = Duration(seconds: 5);
 
   final OverviewRepository _repo;
   final MarketWsHub _wsHub;
   StreamSubscription<PriceTick>? _tickSub;
-  late final Timer _liveTimer;
-  bool _refreshing = false;
+  StreamSubscription<TopicUpdate>? _topicSub;
   Set<String> _subscribed = {};
 
   void _onTick(PriceTick tick) {
@@ -110,7 +106,8 @@ class OverviewCubit extends Cubit<OverviewState> {
   @override
   Future<void> close() {
     _tickSub?.cancel();
-    _liveTimer.cancel();
+    _topicSub?.cancel();
+    _wsHub.followTopics(const {});
     _wsHub.unsubscribe(_subscribed);
     return super.close();
   }
@@ -140,6 +137,7 @@ class OverviewCubit extends Cubit<OverviewState> {
         ),
       );
       _subscribe((results[0] as MarketOverview).liveCodes);
+      _followTopics();
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(state.copyWith(status: RequestStatus.failure, errorKey: e.l10nKey));
@@ -156,29 +154,26 @@ class OverviewCubit extends Cubit<OverviewState> {
 
   Future<void> refresh() => loadAll();
 
-  /// Thứ hạng và hiệu suất ngành phụ thuộc giá của mọi mã nên máy chủ tính,
-  /// app chỉ hỏi lại theo nhịp. Lỗi thì giữ số cũ, nhịp sau thử lại.
-  Future<void> refreshLive() async {
-    if (_refreshing ||
-        !_wsHub.isMarketOpen ||
-        state.status != RequestStatus.success) {
-      return;
-    }
-    _refreshing = true;
-    try {
-      final (overview, industries) = await (
-        _repo.fetchMarketOverview(),
-        _repo.fetchIndustryOverview(),
-      ).wait;
-      if (isClosed) return;
-      emit(state.copyWith(overview: overview, industries: industries));
+  /// Thứ hạng, hiệu suất ngành và bản đồ nhiệt phụ thuộc giá của mọi mã nên
+  /// máy chủ tính rồi tự đẩy trong phiên.
+  void _onTopic(TopicUpdate update) {
+    if (isClosed || state.status != RequestStatus.success) return;
+    if (update.topic == 'overview') {
+      final overview = MarketOverview.fromJson(update.data);
+      emit(state.copyWith(overview: overview));
       _subscribe(overview.liveCodes);
-    } catch (_) {
-      // Giữ số đang có.
-    } finally {
-      _refreshing = false;
+    } else if (update.topic == 'industries') {
+      emit(state.copyWith(industries: IndustryOverview.fromJson(update.data)));
+    } else if (update.topic == _heatmapTopic) {
+      emit(state.copyWith(heatmap: HeatmapData.fromJson(update.data)));
     }
   }
+
+  String get _heatmapTopic =>
+      'heatmap:${state.heatmapKind}:${state.heatmapMetric}';
+
+  void _followTopics() =>
+      _wsHub.followTopics({'overview', 'industries', _heatmapTopic});
 
   void setTopTab(int index) => emit(state.copyWith(topTab: index));
 
@@ -204,6 +199,7 @@ class OverviewCubit extends Cubit<OverviewState> {
       final hm = await _repo.fetchHeatmap(kind: kind, metric: metric);
       if (current()) {
         emit(state.copyWith(heatmap: hm, heatmapLoading: false));
+        _followTopics();
       }
     } catch (_) {
       // Keep previous heatmap data on soft filter reload error.
