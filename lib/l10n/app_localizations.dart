@@ -804,6 +804,12 @@ abstract class AppLocalizations {
   /// **'Screener'**
   String get marketTabScreener;
 
+  /// No description provided for @marketTabCrypto.
+  ///
+  /// In en, this message translates to:
+  /// **'Crypto'**
+  String get marketTabCrypto;
+
   /// No description provided for @marketSearchHint.
   ///
   /// In en, this message translates to:

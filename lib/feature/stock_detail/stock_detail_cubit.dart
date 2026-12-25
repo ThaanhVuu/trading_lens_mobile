@@ -4,6 +4,7 @@ import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/widget/chart/candle_chart.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/live_candle.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +18,8 @@ class StockDetailState extends Equatable {
     this.liveChangePct,
     this.liveVolume,
     this.liveValue,
+    this.liveDate,
+    this.liveReference,
     this.failedIndicator,
     this.chartLoading = false,
     this.tabLoading = false,
@@ -43,6 +46,10 @@ class StockDetailState extends Equatable {
   final double? liveChangePct;
   final int? liveVolume;
   final double? liveValue;
+
+  /// Phiên (`yyyy-MM-dd`) và giá tham chiếu của giá trực tiếp.
+  final String? liveDate;
+  final double? liveReference;
 
   /// Chỉ báo vừa bật nhưng không tải được.
   final String? failedIndicator;
@@ -71,6 +78,8 @@ class StockDetailState extends Equatable {
     double? liveChangePct,
     int? liveVolume,
     double? liveValue,
+    String? liveDate,
+    double? liveReference,
     String? failedIndicator,
     bool clearFailedIndicator = false,
     bool? chartLoading,
@@ -98,6 +107,8 @@ class StockDetailState extends Equatable {
     liveChangePct: liveChangePct ?? this.liveChangePct,
     liveVolume: liveVolume ?? this.liveVolume,
     liveValue: liveValue ?? this.liveValue,
+    liveDate: liveDate ?? this.liveDate,
+    liveReference: liveReference ?? this.liveReference,
     failedIndicator: clearFailedIndicator
         ? null
         : (failedIndicator ?? this.failedIndicator),
@@ -128,6 +139,8 @@ class StockDetailState extends Equatable {
     liveChangePct,
     liveVolume,
     liveValue,
+    liveDate,
+    liveReference,
     failedIndicator,
     chartLoading,
     tabLoading,
@@ -155,14 +168,27 @@ class StockDetailCubit extends Cubit<StockDetailState> {
     _wsHub.subscribe([upper]);
     _tickSub = _wsHub.tickStream.listen((tick) {
       if (!isClosed && tick.code == upper) {
+        final previous = _lastVolume;
+        _lastVolume = tick.volume;
+        final added = previous == null ? 0 : tick.volume - previous;
         emit(
           state.copyWith(
+            bars: applyTickToBars(
+              state.bars,
+              tick,
+              // Đang đổi khung thì nến trên màn hình vẫn là của khung cũ.
+              _barsTimeframe,
+              addedVolume: added > 0 ? added : 0,
+            ),
             livePrice: tick.close,
             liveChangePct: tick.changePct,
             liveVolume: tick.volume,
             liveValue: tick.tradedValue,
+            liveDate: tick.tradingDate,
+            liveReference: tick.reference,
           ),
         );
+        _reloadLive();
       }
     });
   }
@@ -173,6 +199,53 @@ class StockDetailCubit extends Cubit<StockDetailState> {
 
   StreamSubscription<PriceTick>? _tickSub;
   Timer? _replayTimer;
+
+  /// Khối lượng cộng dồn trong ngày ở giá trước, để biết lệnh mới thêm bao nhiêu.
+  int? _lastVolume;
+  String _barsTimeframe = '1D';
+
+  /// Máy chủ tính chỉ báo từ nến, nên phải hỏi lại chứ không tự cập nhật được.
+  /// Nến cũng được đối chiếu, vì app chỉ thấy giá từ lúc mở trang.
+  static const liveReload = Duration(seconds: 30);
+  static const _soon = Duration(seconds: 10);
+  DateTime _reloadAt = DateTime.now().add(_soon);
+
+  Future<void> _reloadLive() async {
+    if (state.chartLoading ||
+        state.replayActive ||
+        state.bars.isEmpty ||
+        DateTime.now().isBefore(_reloadAt)) {
+      return;
+    }
+    _reloadAt = DateTime.now().add(liveReload);
+    final tf = state.timeframe;
+    bool current() => !isClosed && !state.chartLoading && state.timeframe == tf;
+    try {
+      final bars = await _repo.fetchChart(code, timeframe: tf);
+      if (!current()) return;
+      emit(state.copyWith(bars: reconcileBars(state.bars, bars)));
+      for (final name in state.activeIndicators) {
+        final series = await _repo.fetchIndicator(
+          code,
+          name: name,
+          timeframe: tf,
+        );
+        if (!current()) return;
+        final shown = state.indicatorData[name];
+        final older =
+            shown != null &&
+            shown.points.isNotEmpty &&
+            (series.points.isEmpty ||
+                series.points.last.time.isBefore(shown.points.last.time));
+        if (older || !state.activeIndicators.contains(name)) continue;
+        emit(
+          state.copyWith(indicatorData: {...state.indicatorData, name: series}),
+        );
+      }
+    } catch (_) {
+      // Giữ cái đang có, lần sau thử lại.
+    }
+  }
 
   /// Mã ngừng giao dịch lâu không còn nến: vẫn mở trang, chỉ để trống biểu đồ.
   Future<List<ChartBar>> _fetchBarsOrEmpty() async {
@@ -233,6 +306,7 @@ class StockDetailCubit extends Cubit<StockDetailState> {
     try {
       final bars = await _repo.fetchChart(code, timeframe: tf);
       if (!current()) return;
+      _reloadAt = DateTime.now().add(_soon);
       final refreshed = <String, IndicatorSeries>{};
       for (final name in state.activeIndicators) {
         try {
@@ -244,6 +318,7 @@ class StockDetailCubit extends Cubit<StockDetailState> {
         } catch (_) {}
       }
       if (current()) {
+        _barsTimeframe = tf;
         emit(
           state.copyWith(
             bars: bars,

@@ -1,3 +1,10 @@
+import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:byte_trading_mobile/feature/crypto/crypto_section.dart';
+import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
+
+import 'dart:async';
+
 import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -5,6 +12,7 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/input_field.dart';
+import 'package:byte_trading_mobile/core/widget/market/price_flash_text.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_tile.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
@@ -32,82 +40,162 @@ class MarketScreen extends StatelessWidget {
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,
-        child: BlocBuilder<MarketCubit, MarketState>(
-          builder: (context, state) {
-            final cubit = context.read<MarketCubit>();
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenH,
-                AppSpacing.sm,
-                AppSpacing.screenH,
-                110,
-              ),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.marketTitle,
-                        style: AppTextStyles.title.copyWith(
-                          color: palette.textPrimary,
+        child: _LiveRefresh(
+          onRefresh: context.read<MarketCubit>().refreshLive,
+          child: BlocBuilder<MarketCubit, MarketState>(
+            builder: (context, state) {
+              final cubit = context.read<MarketCubit>();
+              // Tiền số giao dịch cả ngày đêm, không theo giờ sàn Việt Nam.
+              final isLive = state.tab == MarketTab.crypto
+                  ? state.wsConnected
+                  : state.isLive;
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  AppSpacing.sm,
+                  AppSpacing.screenH,
+                  110,
+                ),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.marketTitle,
+                          style: AppTextStyles.title.copyWith(
+                            color: palette.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: state.isLive
-                                ? palette.statusSuccess
-                                : palette.textSecondary,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isLive
+                                  ? palette.statusSuccess
+                                  : palette.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          state.isLive ? 'Live' : 'Offline',
-                          style: AppTextStyles.caption.copyWith(
-                            color: state.isLive
-                                ? palette.statusSuccess
-                                : palette.textSecondary,
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(
+                            isLive ? 'Live' : 'Offline',
+                            style: AppTextStyles.caption.copyWith(
+                              color: isLive
+                                  ? palette.statusSuccess
+                                  : palette.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  // Ẩn chứ không bỏ: chữ đang gõ phải còn khớp với bộ lọc bảng giá.
+                  Visibility(
+                    visible: state.tab != MarketTab.crypto,
+                    maintainState: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: InputField(
+                        placeholder: l10n.marketSearchHint,
+                        icon: CupertinoIcons.search,
+                        onChanged: cubit.onSearchChanged,
+                      ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                InputField(
-                  placeholder: l10n.marketSearchHint,
-                  icon: CupertinoIcons.search,
-                  onChanged: cubit.onSearchChanged,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                NeuSegmentedGroove<MarketTab>(
-                  items: MarketTab.values,
-                  selected: state.tab,
-                  onChanged: cubit.setTab,
-                  labelBuilder: (t) => switch (t) {
-                    MarketTab.board => l10n.marketTabBoard,
-                    MarketTab.indexesGroups => l10n.marketTabIndexes,
-                    MarketTab.screener => l10n.marketTabScreener,
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (state.tab == MarketTab.board)
-                  _BoardSection(state: state)
-                else if (state.tab == MarketTab.indexesGroups)
-                  _IndexesGroupsSection(state: state)
-                else
-                  _ScreenerSection(state: state),
-              ],
-            );
-          },
+                  ),
+                  NeuSegmentedGroove<MarketTab>(
+                    items: MarketTab.values,
+                    selected: state.tab,
+                    onChanged: cubit.setTab,
+                    labelBuilder: (t) => switch (t) {
+                      MarketTab.board => l10n.marketTabBoard,
+                      MarketTab.indexesGroups => l10n.marketTabIndexes,
+                      MarketTab.screener => l10n.marketTabScreener,
+                      MarketTab.crypto => l10n.marketTabCrypto,
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (state.tab == MarketTab.board)
+                    _BoardSection(state: state)
+                  else if (state.tab == MarketTab.indexesGroups)
+                    _IndexesGroupsSection(state: state)
+                  else if (state.tab == MarketTab.screener)
+                    _ScreenerSection(state: state)
+                  else
+                    CryptoSection(
+                      repository: getIt<ForecastRepository>(),
+                      wsHub: getIt<MarketWsHub>(),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Gọi [onRefresh] theo nhịp, chỉ khi màn này đang hiện ra.
+class _LiveRefresh extends StatefulWidget {
+  const _LiveRefresh({required this.onRefresh, required this.child});
+
+  final VoidCallback onRefresh;
+  final Widget child;
+
+  @override
+  State<_LiveRefresh> createState() => _LiveRefreshState();
+}
+
+class _LiveRefreshState extends State<_LiveRefresh> {
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    // Tab khác hoặc trang khác che lên thì khung bên dưới bị tắt ticker.
+    _timer = TickerMode.valuesOf(context).enabled
+        ? Timer.periodic(const Duration(seconds: 10), (_) => widget.onRefresh())
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class _IndexPrice extends StatelessWidget {
+  const _IndexPrice({required this.index});
+
+  final IndexSummary index;
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = MarketFormat.resolveDirection(changePct: index.changePct);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        PriceFlashText(price: index.close, direction: direction, isIndex: true),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Text(
+            MarketFormat.signedPct(index.changePct, withArrow: true),
+            style: AppTextStyles.labelNumber.copyWith(
+              color: MarketFormat.colorFor(context.market, direction),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -184,6 +272,7 @@ class _BoardSection extends StatelessWidget {
                 children: [
                   for (var i = 0; i < state.boardRows.length; i++)
                     SymbolTile(
+                      key: ValueKey(state.boardRows[i].code),
                       code: state.boardRows[i].code,
                       subtitle: state.boardRows[i].name,
                       exchange: state.boardRows[i].exchange,
@@ -291,6 +380,10 @@ class _IndexesGroupsSection extends StatelessWidget {
                             ],
                           ),
                         ),
+                        if (idx.close != null) ...[
+                          _IndexPrice(index: idx),
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
                         Icon(
                           CupertinoIcons.chevron_right,
                           size: 16,
@@ -420,6 +513,7 @@ class _ScreenerSection extends StatelessWidget {
                 children: [
                   for (var i = 0; i < state.screenerRows.length; i++)
                     SymbolTile(
+                      key: ValueKey(state.screenerRows[i].code),
                       code: state.screenerRows[i].code,
                       subtitle: state.screenerRows[i].name,
                       exchange: state.screenerRows[i].exchange,

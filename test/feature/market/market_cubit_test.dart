@@ -16,6 +16,14 @@ class _Hub extends MarketWsHub {
   void unsubscribe(Iterable<String> codes) {}
 }
 
+class _LiveHub extends _Hub {
+  @override
+  bool get isConnected => true;
+
+  @override
+  bool get isMarketOpen => true;
+}
+
 class _Repo implements MarketRepository {
   final queries = <String>[];
 
@@ -85,5 +93,32 @@ void main() {
     repo.pending[2].complete(_page(['SSI', 'VIX']));
     await tester.pump();
     expect(codes(), ['SSI', 'VIX']);
+  });
+
+  test('đang trong phiên thì hạng được tải lại ngầm', () async {
+    final repo = _Repo();
+    final hub = _LiveHub();
+    final cubit = MarketCubit(repo, hub);
+    addTearDown(cubit.close);
+    Iterable<String> codes() => cubit.state.boardRows.map((e) => e.code);
+
+    final initial = cubit.loadInitial();
+    repo.pending[0].complete(_page(['SSI', 'VIX']));
+    await initial;
+
+    final refresh = cubit.refreshLive();
+    // Không hiện vòng xoay, danh sách cũ vẫn còn.
+    expect(cubit.state.status, RequestStatus.success);
+    expect(codes(), ['SSI', 'VIX']);
+    repo.pending[1].complete(_page(['HPG', 'SSI']));
+    await refresh;
+    expect(codes(), ['HPG', 'SSI']);
+
+    // Đổi điều kiện trong lúc tải ngầm: kết quả cũ bị bỏ.
+    final stale = cubit.refreshLive();
+    cubit.setSort('volume');
+    repo.pending[2].complete(_page(['OLD']));
+    await stale;
+    expect(codes(), isNot(contains('OLD')));
   });
 }

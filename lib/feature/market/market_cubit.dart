@@ -8,7 +8,7 @@ import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum MarketTab { board, indexesGroups, screener }
+enum MarketTab { board, indexesGroups, screener, crypto }
 
 class MarketState extends Equatable {
   const MarketState({
@@ -232,16 +232,17 @@ class MarketCubit extends Cubit<MarketState> {
         size: 50,
       );
       if (isClosed || generation != _boardGeneration) return;
-      // Trong phiên, bảng REST là giá đã lưu nên chậm hơn giá đã nhận qua WS.
-      final latest = _wsHub.isMarketOpen
-          ? _wsHub.latestTicks
-          : const <String, PriceTick>{};
-      final fetched = [
-        for (final row in res.page.items)
-          latest[row.code] == null ? row : row.copyWithTick(latest[row.code]!),
+      final fetched = _withLatest(
+        res.page.items,
+        (r) => r.code,
+        (r, tick) => r.copyWithTick(tick),
+      );
+      // Thứ hạng đổi giữa hai lần tải nên trang sau có thể lặp lại mã đã có.
+      final known = {if (!reset) ...state.boardRows.map((r) => r.code)};
+      final merged = [
+        if (!reset) ...state.boardRows,
+        ...fetched.where((r) => !known.contains(r.code)),
       ];
-      final merged = reset ? fetched : [...state.boardRows, ...fetched];
-      _syncWsSubscriptions(merged.map((e) => e.code));
       emit(
         state.copyWith(
           status: RequestStatus.success,
@@ -251,6 +252,7 @@ class MarketCubit extends Cubit<MarketState> {
           loadingMore: false,
         ),
       );
+      _syncWsSubscriptions();
     } on ApiException catch (e) {
       if (isClosed || generation != _boardGeneration) return;
       emit(
@@ -283,10 +285,15 @@ class MarketCubit extends Cubit<MarketState> {
       emit(
         state.copyWith(
           status: RequestStatus.success,
-          indexes: results[0] as List<IndexSummary>,
+          indexes: _withLatest(
+            results[0] as List<IndexSummary>,
+            (i) => i.symbol,
+            (i, tick) => i.copyWithTick(tick),
+          ),
           groups: results[1] as List<GroupSummary>,
         ),
       );
+      _syncWsSubscriptions();
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(state.copyWith(status: RequestStatus.failure, errorKey: e.l10nKey));
@@ -350,6 +357,7 @@ class MarketCubit extends Cubit<MarketState> {
           screenerHasMore: res.page.hasMore,
         ),
       );
+      _syncWsSubscriptions();
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(state.copyWith(status: RequestStatus.failure, errorKey: e.l10nKey));
@@ -364,8 +372,83 @@ class MarketCubit extends Cubit<MarketState> {
     }
   }
 
-  void _syncWsSubscriptions(Iterable<String> codes) {
-    final next = codes.map((e) => e.toUpperCase()).toSet();
+  /// Tick đã nhận qua WS mới hơn dữ liệu REST; mã đã được màn khác đăng ký
+  /// thì máy chủ cũng không gửi lại giá.
+  List<T> _withLatest<T>(
+    List<T> rows,
+    String Function(T) codeOf,
+    T Function(T, PriceTick) apply,
+  ) {
+    if (!_wsHub.isMarketOpen) return rows;
+    final latest = _wsHub.latestTicks;
+    return [
+      for (final row in rows)
+        latest[codeOf(row)] == null ? row : apply(row, latest[codeOf(row)]!),
+    ];
+  }
+
+  static const _maxRefreshRows = 200;
+
+  /// Xếp hạng và bộ lọc phụ thuộc giá của mọi mã nên phải hỏi lại máy chủ.
+  /// Tải ngầm: không hiện vòng xoay, lỗi thì giữ danh sách đang có.
+  Future<void> refreshLive() async {
+    if (!state.isLive ||
+        state.status != RequestStatus.success ||
+        state.loadingMore) {
+      return;
+    }
+    try {
+      if (state.tab == MarketTab.board &&
+          state.sort != 'code' &&
+          state.boardRows.isNotEmpty &&
+          state.boardRows.length <= _maxRefreshRows) {
+        final generation = _boardGeneration;
+        final pageAtStart = state.boardPage;
+        final res = await _repo.fetchBoard(
+          exchange: state.exchange,
+          sort: state.sort,
+          order: state.order,
+          q: state.searchQuery,
+          size: (pageAtStart + 1) * 50,
+        );
+        if (isClosed ||
+            generation != _boardGeneration ||
+            state.loadingMore ||
+            state.boardPage != pageAtStart) {
+          return;
+        }
+        emit(
+          state.copyWith(
+            boardRows: res.page.items,
+            boardHasMore: res.page.hasMore,
+          ),
+        );
+        _syncWsSubscriptions();
+      } else if (state.tab == MarketTab.screener) {
+        final criteria = state.criteria;
+        final res = await _repo.fetchScreener(criteria);
+        if (isClosed ||
+            !identical(criteria, state.criteria) ||
+            state.status != RequestStatus.success) {
+          return;
+        }
+        emit(
+          state.copyWith(
+            screenerRows: res.page.items,
+            screenerHasMore: res.page.hasMore,
+          ),
+        );
+        _syncWsSubscriptions();
+      }
+    } catch (_) {}
+  }
+
+  void _syncWsSubscriptions() {
+    final next = {
+      ...state.boardRows.map((r) => r.code.toUpperCase()),
+      ...state.indexes.map((i) => i.symbol.toUpperCase()),
+      ...state.screenerRows.map((r) => r.code.toUpperCase()),
+    };
     final toRemove = _subscribedSymbols.difference(next);
     final toAdd = next.difference(_subscribedSymbols);
     if (toRemove.isNotEmpty) {
@@ -379,12 +462,36 @@ class MarketCubit extends Cubit<MarketState> {
   }
 
   void _onTick(PriceTick tick) {
-    if (isClosed || state.boardRows.isEmpty) return;
-    final idx = state.boardRows.indexWhere((r) => r.code == tick.code);
-    if (idx < 0) return;
-    final updated = List<BoardRow>.of(state.boardRows);
-    updated[idx] = updated[idx].copyWithTick(tick);
-    emit(state.copyWith(boardRows: updated));
+    if (isClosed || !_subscribedSymbols.contains(tick.code)) return;
+    emit(
+      state.copyWith(
+        boardRows: _replace(
+          state.boardRows,
+          (r) => r.code == tick.code,
+          (r) => r.copyWithTick(tick),
+        ),
+        indexes: _replace(
+          state.indexes,
+          (i) => i.symbol == tick.code,
+          (i) => i.copyWithTick(tick),
+        ),
+        screenerRows: _replace(
+          state.screenerRows,
+          (r) => r.code == tick.code,
+          (r) => r.copyWithTick(tick),
+        ),
+      ),
+    );
+  }
+
+  static List<T> _replace<T>(
+    List<T> rows,
+    bool Function(T) matches,
+    T Function(T) update,
+  ) {
+    final i = rows.indexWhere(matches);
+    if (i < 0) return rows;
+    return List<T>.of(rows)..[i] = update(rows[i]);
   }
 
   @override

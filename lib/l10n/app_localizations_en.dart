@@ -384,6 +384,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketTabScreener => 'Screener';
 
   @override
+  String get marketTabCrypto => 'Crypto';
+
+  @override
   String get marketSearchHint => 'Search symbol, company, index...';
 
   @override

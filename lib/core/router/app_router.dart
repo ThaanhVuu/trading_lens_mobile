@@ -1,3 +1,8 @@
+import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
+import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:byte_trading_mobile/feature/forecast/forecast_accuracy_screen.dart';
+import 'package:byte_trading_mobile/feature/crypto/crypto_detail_screen.dart';
+import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubit.dart';
@@ -178,8 +183,9 @@ GoRouter createRouter() {
       GoRoute(
         path: AppRouter.ranking,
         builder: (context, state) => BlocProvider(
-          create: (_) => getIt<RankingCubit>()
-            ..load(signedIn: authSession.state.isAuthenticated),
+          create: (_) =>
+              getIt<RankingCubit>()
+                ..load(signedIn: authSession.state.isAuthenticated),
           child: const RankingScreen(),
         ),
       ),
@@ -197,6 +203,22 @@ GoRouter createRouter() {
             child: StockDetailScreen(code: code),
           );
         },
+      ),
+      GoRoute(
+        path: '/crypto/:code',
+        builder: (context, state) => CryptoDetailScreen(
+          code: state.pathParameters['code'] ?? 'BTCUSDT',
+          repository: getIt<ForecastRepository>(),
+          charts: getIt<StockDetailRepository>(),
+          wsHub: getIt<MarketWsHub>(),
+        ),
+      ),
+      GoRoute(
+        path: '/forecast-accuracy',
+        builder: (context, state) => ForecastAccuracyScreen(
+          market: state.uri.queryParameters['market'] ?? 'stock',
+          repository: getIt<ForecastRepository>(),
+        ),
       ),
       GoRoute(
         path: '/stocks/:code/backtest',

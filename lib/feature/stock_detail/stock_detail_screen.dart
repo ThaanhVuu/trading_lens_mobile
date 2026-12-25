@@ -1,3 +1,6 @@
+import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:byte_trading_mobile/feature/forecast/forecast_card.dart';
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -98,11 +101,22 @@ class StockDetailScreen extends StatelessWidget {
             final price = state.livePrice ?? detail.close;
             final changePct = state.liveChangePct ?? detail.changePct;
             final session = detail.latestSession;
+            // Giá trực tiếp sang phiên mới hơn thì số liệu phiên đã lưu là của hôm trước.
+            final outdated =
+                session != null &&
+                (state.liveDate?.compareTo(session.tradingDate) ?? 0) > 0;
+            final reference = outdated
+                ? state.liveReference
+                : session?.reference;
+            final ceiling = outdated ? null : session?.ceiling;
+            final floor = outdated ? null : session?.floorPrice;
+            final storedVolume = outdated ? null : session?.volume;
+            final storedValue = outdated ? null : session?.value;
             final dir = MarketFormat.resolveDirection(
               close: price,
-              reference: session?.reference,
-              ceiling: session?.ceiling,
-              floor: session?.floorPrice,
+              reference: reference,
+              ceiling: ceiling,
+              floor: floor,
               changePct: changePct,
             );
 
@@ -143,7 +157,7 @@ class StockDetailScreen extends StatelessWidget {
                           const SizedBox(height: 2),
                           PriceFlashText(
                             price: price,
-                            volume: state.liveVolume ?? session?.volume,
+                            volume: state.liveVolume ?? storedVolume,
                             direction: dir,
                             withUnit: true,
                             style: AppTextStyles.displayPrice,
@@ -156,21 +170,13 @@ class StockDetailScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        _MiniRef(
-                          'Trần',
-                          session?.ceiling,
-                          context.market.ceiling,
-                        ),
+                        _MiniRef('Trần', ceiling, context.market.ceiling),
                         _MiniRef(
                           'Tham chiếu',
-                          session?.reference,
+                          reference,
                           context.market.reference,
                         ),
-                        _MiniRef(
-                          'Sàn',
-                          session?.floorPrice,
-                          context.market.floor,
-                        ),
+                        _MiniRef('Sàn', floor, context.market.floor),
                       ],
                     ),
                   ],
@@ -182,16 +188,14 @@ class StockDetailScreen extends StatelessWidget {
                       child: _Total(
                         'Tổng KL',
                         MarketFormat.compactVolume(
-                          state.liveVolume ?? session?.volume,
+                          state.liveVolume ?? storedVolume,
                         ),
                       ),
                     ),
                     Expanded(
                       child: _Total(
                         'Tổng giá trị',
-                        MarketFormat.compactVnd(
-                          state.liveValue ?? session?.value,
-                        ),
+                        MarketFormat.compactVnd(state.liveValue ?? storedValue),
                       ),
                     ),
                   ],
@@ -229,7 +233,7 @@ class StockDetailScreen extends StatelessWidget {
                             ),
                         child: CandleChart(
                           bars: chartBars,
-                          referencePrice: session?.reference,
+                          referencePrice: reference,
                           overlays: overlays,
                           oscillatorPane: oscPane,
                         ),
@@ -414,6 +418,12 @@ class StockDetailScreen extends StatelessWidget {
                   ),
                 ],
 
+                const SizedBox(height: AppSpacing.md),
+                ForecastCard(
+                  key: ValueKey('forecast-${detail.code}'),
+                  code: detail.code,
+                  repository: getIt<ForecastRepository>(),
+                ),
                 const SizedBox(height: AppSpacing.md),
                 NeuSegmentedGroove<int>(
                   items: const [0, 1, 2, 3],

@@ -19,6 +19,17 @@ abstract final class MarketFormat {
     return withUnit ? '$formatted đ' : formatted;
   }
 
+  static String usdt(num? value) {
+    if (value == null || !value.isFinite) return '—';
+    return '${_dec2Vi.format(value)} USDT';
+  }
+
+  /// Trục giá tiền số: không chia nghìn như cổ phiếu.
+  static String usdtAxis(num? value) {
+    if (value == null || !value.isFinite) return '—';
+    return value.abs() >= 1000 ? _intVi.format(value) : _dec2Vi.format(value);
+  }
+
   static String indexValue(num? value) {
     if (value == null || !value.isFinite) return '—';
     return _dec2Vi.format(value);

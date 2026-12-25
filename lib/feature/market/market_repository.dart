@@ -111,6 +111,8 @@ class IndexSummary {
     this.lastDay,
     required this.points,
     required this.candles,
+    this.close,
+    this.changePct,
   });
 
   final String symbol;
@@ -119,6 +121,19 @@ class IndexSummary {
   final String? lastDay;
   final int points;
   final int candles;
+  final double? close;
+  final double? changePct;
+
+  IndexSummary copyWithTick(PriceTick tick) => IndexSummary(
+    symbol: symbol,
+    name: name,
+    firstDay: firstDay,
+    lastDay: lastDay,
+    points: points,
+    candles: candles,
+    close: tick.close,
+    changePct: tick.changePct ?? changePct,
+  );
 
   factory IndexSummary.fromJson(Map<String, dynamic> json) => IndexSummary(
     symbol: json['symbol']?.toString() ?? '',
@@ -127,6 +142,8 @@ class IndexSummary {
     lastDay: json['lastDay']?.toString(),
     points: (json['points'] as num?)?.toInt() ?? 0,
     candles: (json['candles'] as num?)?.toInt() ?? 0,
+    close: (json['close'] as num?)?.toDouble(),
+    changePct: (json['changePct'] as num?)?.toDouble(),
   );
 }
 
@@ -227,6 +244,19 @@ class ScreenerRow {
   final int volume;
   final double? tradedValue;
   final double? rsi14;
+
+  ScreenerRow copyWithTick(PriceTick tick) => ScreenerRow(
+    code: code,
+    name: name,
+    exchange: exchange,
+    close: tick.close,
+    reference: tick.reference ?? reference,
+    change: tick.change ?? change,
+    changePct: tick.changePct ?? changePct,
+    volume: tick.volume > 0 ? tick.volume : volume,
+    tradedValue: tick.tradedValue ?? tradedValue,
+    rsi14: rsi14,
+  );
 
   factory ScreenerRow.fromJson(Map<String, dynamic> json) => ScreenerRow(
     code: json['code']?.toString() ?? '',

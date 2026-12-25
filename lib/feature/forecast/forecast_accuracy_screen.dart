@@ -1,0 +1,151 @@
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
+import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+/// Kết quả thử trên 2021–2025 so với baseline, và kết quả của dự báo đã công bố.
+class ForecastAccuracyScreen extends StatefulWidget {
+  const ForecastAccuracyScreen({
+    super.key,
+    required this.market,
+    required this.repository,
+  });
+
+  final String market;
+  final ForecastRepository repository;
+
+  @override
+  State<ForecastAccuracyScreen> createState() => _ForecastAccuracyScreenState();
+}
+
+class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
+  late Future<ForecastAccuracy> _accuracy = widget.repository.fetchAccuracy(
+    widget.market,
+  );
+
+  String get _unit => widget.market == 'crypto' ? 'ngày' : 'phiên';
+
+  static const _models = {
+    'lgbm': 'Mô hình',
+    'naive': 'Đoán đơn giản',
+    'ma': 'Trung bình 20',
+  };
+
+  static String _pct(double? v) =>
+      v == null ? '—' : '${(v * 100).toStringAsFixed(1).replaceAll('.', ',')}%';
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return CupertinoPageScaffold(
+      backgroundColor: palette.background,
+      navigationBar: CupertinoNavigationBar(
+        backgroundColor: palette.background,
+        border: null,
+        middle: const Text('Độ chính xác dự báo'),
+      ),
+      child: SafeArea(
+        child: FutureBuilder<ForecastAccuracy>(
+          future: _accuracy,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Padding(
+                padding: EdgeInsets.all(AppSpacing.screenH),
+                child: NeuSkeleton(height: 280),
+              );
+            }
+            if (snapshot.hasError) {
+              return NeuErrorView(
+                message: 'Không tải được số liệu',
+                onRetry: () => setState(() {
+                  _accuracy = widget.repository.fetchAccuracy(widget.market);
+                }),
+              );
+            }
+            return _content(context, snapshot.data!);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, ForecastAccuracy data) {
+    final text = AppTextStyles.caption.copyWith(
+      color: context.palette.textPrimary,
+    );
+    final secondary = text.copyWith(color: context.palette.textSecondary);
+    final keys = <(String, int)>{
+      for (final r in data.backtest) (r.group, r.horizon),
+    };
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.screenH),
+      children: [
+        Text(
+          'Thử trên dữ liệu 2021–2025. "Đúng hướng" càng cao càng tốt, '
+          '"sai số giá" càng thấp càng tốt. Đoán bừa ba hướng được khoảng 33%.',
+          style: secondary,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        NeuSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Dự báo đã công bố', style: text),
+              const SizedBox(height: AppSpacing.xs),
+              if (data.live.isEmpty)
+                Text('Chưa có dự báo nào đến hạn.', style: secondary),
+              for (final r in data.live)
+                Text(
+                  '${r.horizon} $_unit: đúng ${r.hitRate?.round() ?? '—'}% '
+                  'trên ${r.rows} dự báo',
+                  style: text,
+                ),
+            ],
+          ),
+        ),
+        for (final (group, horizon) in keys) ...[
+          const SizedBox(height: AppSpacing.md),
+          NeuSectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('$group · $horizon $_unit', style: text),
+                const SizedBox(height: AppSpacing.xs),
+                _line(
+                  '',
+                  horizon == 30 ? 'Giá nằm trong khoảng' : 'Đúng hướng',
+                  horizon == 30 ? '' : 'Sai số giá',
+                  secondary,
+                ),
+                for (final r in data.backtest.where(
+                  (r) => r.group == group && r.horizon == horizon,
+                ))
+                  _line(
+                    _models[r.model] ?? r.model,
+                    _pct(horizon == 30 ? r.coverage : r.directionAcc),
+                    horizon == 30 ? '' : _pct(r.mae),
+                    text,
+                  ),
+                if (horizon == 30)
+                  Text('Mục tiêu của khoảng giá là 80%.', style: secondary),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _line(String name, String first, String second, TextStyle style) =>
+      Row(
+        children: [
+          Expanded(flex: 4, child: Text(name, style: style)),
+          Expanded(flex: 4, child: Text(first, style: style)),
+          Expanded(flex: 3, child: Text(second, style: style)),
+        ],
+      );
+}

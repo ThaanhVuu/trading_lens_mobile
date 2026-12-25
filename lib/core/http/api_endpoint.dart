@@ -43,8 +43,7 @@ abstract final class ApiEndpoints {
       '/market/ranking/models/$id/performance';
   static String rankingJournal(String id) =>
       '/market/ranking/models/$id/journal';
-  static String rankingWatchlist(String id) =>
-      '/market/ranking/watchlists/$id';
+  static String rankingWatchlist(String id) => '/market/ranking/watchlists/$id';
   static const rankingSubscriptions = '/market/ranking/subscriptions';
   static String rankingSubscription(String id) =>
       '/market/ranking/subscriptions/$id';
@@ -75,6 +74,9 @@ abstract final class ApiEndpoints {
   static String stockEvents(String code) => '/market/symbols/$code/events';
   static String stockShares(String code) => '/market/symbols/$code/shares';
   static const backtest = '/market/backtest';
+  static String stockForecast(String code) => '/market/symbols/$code/forecast';
+  static const forecastAccuracy = '/market/forecast/accuracy';
+  static const crypto = '/market/crypto';
 
   // ── Market: Watchlists & Alerts ───────────────────────────────────────────
   static const watchlists = '/market/watchlists';

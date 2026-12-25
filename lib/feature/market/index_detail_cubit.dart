@@ -183,10 +183,22 @@ class IndexDetailCubit extends Cubit<IndexDetailState> {
     }
   }
 
+  List<CandlePoint> _withTick(PriceTick tick) {
+    final day = DateTime.tryParse(tick.tradingDate ?? '');
+    final candles = state.candles;
+    if (day == null || candles.isEmpty || day.isBefore(candles.last.date)) {
+      return candles;
+    }
+    return [
+      ...candles.where((c) => c.date.isBefore(day)),
+      CandlePoint(date: day, close: tick.close, volume: tick.volume),
+    ];
+  }
+
   void _onTick(PriceTick tick) {
     if (isClosed) return;
     if (tick.code == code) {
-      emit(state.copyWith(tick: tick));
+      emit(state.copyWith(tick: tick, candles: _withTick(tick)));
       return;
     }
     final i = state.rows.indexWhere((r) => r.code == tick.code);

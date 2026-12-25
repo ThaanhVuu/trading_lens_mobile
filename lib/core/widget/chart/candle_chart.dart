@@ -60,6 +60,7 @@ class CandleChart extends StatefulWidget {
     super.key,
     required this.bars,
     this.referencePrice,
+    this.axisFormat = MarketFormat.chartAxisPrice,
     this.overlays = const [],
     this.oscillatorPane,
     this.height = 220,
@@ -67,6 +68,7 @@ class CandleChart extends StatefulWidget {
 
   final List<ChartBar> bars;
   final double? referencePrice;
+  final String Function(num?) axisFormat;
   final List<IndicatorOverlaySeries> overlays;
   final IndicatorPaneSeries? oscillatorPane;
   final double height;
@@ -84,7 +86,17 @@ class _CandleChartState extends State<CandleChart> {
   @override
   void didUpdateWidget(covariant CandleChart oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.bars.length != widget.bars.length) {
+    final before = oldWidget.bars;
+    final after = widget.bars;
+    // Nến mới mở trong phiên: người đang xem lại quá khứ không bị kéo về cuối.
+    if (_endOffset > 0 &&
+        before.isNotEmpty &&
+        after.length == before.length + 1 &&
+        after.first.time == before.first.time) {
+      _endOffset++;
+      return;
+    }
+    if (before.length != after.length) {
       _endOffset = 0;
       _crosshairLocalIndex = null;
     }
@@ -156,10 +168,10 @@ class _CandleChartState extends State<CandleChart> {
             Expanded(
               child: Text(
                 '${MarketFormat.shortDate(activeBar.time)}  '
-                'O ${MarketFormat.chartAxisPrice(activeBar.open)} · '
-                'H ${MarketFormat.chartAxisPrice(activeBar.high)} · '
-                'L ${MarketFormat.chartAxisPrice(activeBar.low)} · '
-                'C ${MarketFormat.chartAxisPrice(activeBar.close)}',
+                'O ${widget.axisFormat(activeBar.open)} · '
+                'H ${widget.axisFormat(activeBar.high)} · '
+                'L ${widget.axisFormat(activeBar.low)} · '
+                'C ${widget.axisFormat(activeBar.close)}',
                 style: AppTextStyles.caption.copyWith(
                   color: palette.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -231,6 +243,7 @@ class _CandleChartState extends State<CandleChart> {
                           startIndex: startIndex,
                           axisWidth: axisWidth,
                           referencePrice: widget.referencePrice,
+                          axisFormat: widget.axisFormat,
                           overlays: widget.overlays,
                           palette: palette,
                           market: market,
@@ -312,6 +325,7 @@ class _CandleBasePainter extends CustomPainter {
     required this.startIndex,
     required this.axisWidth,
     required this.referencePrice,
+    required this.axisFormat,
     required this.overlays,
     required this.palette,
     required this.market,
@@ -321,6 +335,7 @@ class _CandleBasePainter extends CustomPainter {
   final int startIndex;
   final double axisWidth;
   final double? referencePrice;
+  final String Function(num?) axisFormat;
   final List<IndicatorOverlaySeries> overlays;
   final AppPalette palette;
   final MarketColors market;
@@ -361,7 +376,7 @@ class _CandleBasePainter extends CustomPainter {
       final priceVal = maxP - rangeP * (i / 3);
       final tp = TextPainter(
         text: TextSpan(
-          text: MarketFormat.chartAxisPrice(priceVal),
+          text: axisFormat(priceVal),
           style: AppTextStyles.caption.copyWith(
             color: palette.textSecondary,
             fontSize: 10,

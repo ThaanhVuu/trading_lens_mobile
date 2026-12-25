@@ -385,6 +385,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get marketTabScreener => 'Screener';
 
   @override
+  String get marketTabCrypto => 'Tiền số';
+
+  @override
   String get marketSearchHint => 'Tìm mã, tên công ty, chỉ số...';
 
   @override
