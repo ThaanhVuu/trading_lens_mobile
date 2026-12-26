@@ -88,7 +88,7 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
 
   Widget _segment(BuildContext context, T item) {
     final isActive = item == selected;
-    final label = Text(
+    final text = Text(
       isActive
           ? (activeLabelBuilder ?? labelBuilder)(item)
           : labelBuilder(item),
@@ -99,8 +99,9 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
+    // Nhãn dài hơn ô thì thu nhỏ chữ, không cắt bớt.
+    final label = FittedBox(fit: BoxFit.scaleDown, child: text);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

@@ -34,43 +34,45 @@ class InvestorShellScreen extends StatelessWidget {
       child: Stack(
         children: [
           navigationShell,
-          Positioned(
-            left: AppSpacing.screenH,
-            right: AppSpacing.screenH,
-            bottom: bottomInset + AppSpacing.sm,
-            child: LiquidTabBar(
-              currentIndex: currentIndex,
-              onTap: _onTap,
-              items: [
-                LiquidTabItem(
-                  icon: CupertinoIcons.house,
-                  activeIcon: CupertinoIcons.house_fill,
-                  label: l10n.tabHome,
-                ),
-                LiquidTabItem(
-                  icon: CupertinoIcons.chart_bar,
-                  activeIcon: CupertinoIcons.chart_bar_fill,
-                  label: l10n.tabMarket,
-                ),
-                LiquidTabItem(
-                  icon: CupertinoIcons.doc_text,
-                  activeIcon: CupertinoIcons.doc_text_fill,
-                  label: l10n.overviewNews,
-                ),
-                LiquidTabItem(
-                  icon: CupertinoIcons.star,
-                  activeIcon: CupertinoIcons.star_fill,
-                  label: l10n.tabWatchlist,
-                ),
-                LiquidTabItem(
-                  icon: CupertinoIcons.person_crop_circle,
-                  activeIcon: CupertinoIcons.person_crop_circle_fill,
-                  label: l10n.profileTitle,
-                  avatarText: initial,
-                ),
-              ],
+          // Bàn phím mở thì ẩn thanh tab, không thì nó đè lên kết quả tìm.
+          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+            Positioned(
+              left: AppSpacing.screenH,
+              right: AppSpacing.screenH,
+              bottom: bottomInset + AppSpacing.sm,
+              child: LiquidTabBar(
+                currentIndex: currentIndex,
+                onTap: _onTap,
+                items: [
+                  LiquidTabItem(
+                    icon: CupertinoIcons.house,
+                    activeIcon: CupertinoIcons.house_fill,
+                    label: l10n.tabHome,
+                  ),
+                  LiquidTabItem(
+                    icon: CupertinoIcons.chart_bar,
+                    activeIcon: CupertinoIcons.chart_bar_fill,
+                    label: l10n.tabMarket,
+                  ),
+                  LiquidTabItem(
+                    icon: CupertinoIcons.doc_text,
+                    activeIcon: CupertinoIcons.doc_text_fill,
+                    label: l10n.overviewNews,
+                  ),
+                  LiquidTabItem(
+                    icon: CupertinoIcons.star,
+                    activeIcon: CupertinoIcons.star_fill,
+                    label: l10n.tabWatchlist,
+                  ),
+                  LiquidTabItem(
+                    icon: CupertinoIcons.person_crop_circle,
+                    activeIcon: CupertinoIcons.person_crop_circle_fill,
+                    label: l10n.profileTitle,
+                    avatarText: initial,
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

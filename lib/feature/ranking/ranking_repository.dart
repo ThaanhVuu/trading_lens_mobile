@@ -48,8 +48,12 @@ class RankingModel {
       name: json['name']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       primary: json['primary'] == true,
-      backtest: ModelMetrics.fromJson(metrics is Map ? metrics['backtest'] : null),
-      test2026: ModelMetrics.fromJson(metrics is Map ? metrics['test2026'] : null),
+      backtest: ModelMetrics.fromJson(
+        metrics is Map ? metrics['backtest'] : null,
+      ),
+      test2026: ModelMetrics.fromJson(
+        metrics is Map ? metrics['test2026'] : null,
+      ),
     );
   }
 }
@@ -117,7 +121,8 @@ class RankingPicks {
       bearish: regime is Map && regime['bearish'] == true,
       picks: [
         for (final item in (json['picks'] as List?) ?? const [])
-          if (item is Map) RankingPick.fromJson(Map<String, dynamic>.from(item)),
+          if (item is Map)
+            RankingPick.fromJson(Map<String, dynamic>.from(item)),
       ],
     );
   }

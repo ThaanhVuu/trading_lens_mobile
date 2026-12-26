@@ -100,7 +100,9 @@ class _SymbolTileState extends State<SymbolTile> {
                       if (widget.volume != null) ...[
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          'KL ${MarketFormat.compactVolume(widget.volume)}',
+                          context.l10n.volumeShort(
+                            MarketFormat.compactVolume(widget.volume),
+                          ),
                           style: AppTextStyles.labelNumber.copyWith(
                             color: palette.textSecondary,
                           ),

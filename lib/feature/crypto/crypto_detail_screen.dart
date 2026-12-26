@@ -129,7 +129,9 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
           padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             Text(
-              _price == null ? 'Đang chờ giá…' : MarketFormat.usdt(_price),
+              _price == null
+                  ? context.l10n.cryptoWaiting
+                  : MarketFormat.usdt(_price),
               style: AppTextStyles.displayPrice.copyWith(
                 color: palette.textPrimary,
               ),
@@ -155,7 +157,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   if (_failed)
                     NeuErrorView(
-                      message: 'Không tải được biểu đồ',
+                      message: context.l10n.chartLoadFailed,
                       onRetry: () => _select(_timeframe),
                     )
                   else if (_bars == null)
@@ -166,7 +168,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                       axisFormat: MarketFormat.usdtAxis,
                     ),
                   Text(
-                    'Ngày tính theo giờ UTC (đổi nến lúc 7:00 sáng).',
+                    context.l10n.cryptoUtc,
                     style: AppTextStyles.caption.copyWith(
                       color: palette.textSecondary,
                     ),

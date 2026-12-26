@@ -382,7 +382,92 @@ class AppLocalizationsVi extends AppLocalizations {
   String get marketTabIndexes => 'Chỉ số & Ngành';
 
   @override
-  String get marketTabScreener => 'Screener';
+  String get marketTabScreener => 'Bộ lọc';
+
+  @override
+  String get passwordChange => 'Đổi mật khẩu';
+
+  @override
+  String get passwordHint => 'Mã 6 số sẽ được gửi vào email của tài khoản.';
+
+  @override
+  String get passwordSentHint =>
+      'Nếu tài khoản tồn tại, mã đã được gửi vào email. Mã có hiệu lực 5 phút.';
+
+  @override
+  String get passwordSentOwnHint =>
+      'Mã đã được gửi vào email của bạn. Mã có hiệu lực 5 phút.';
+
+  @override
+  String get passwordCurrent => 'Mật khẩu hiện tại';
+
+  @override
+  String get passwordNew => 'Mật khẩu mới';
+
+  @override
+  String get passwordConfirm => 'Nhập lại mật khẩu mới';
+
+  @override
+  String get passwordSendCode => 'Gửi mã';
+
+  @override
+  String get passwordResend => 'Gửi lại mã';
+
+  @override
+  String get passwordSubmit => 'Đặt mật khẩu mới';
+
+  @override
+  String get passwordFillAll => 'Nhập đủ các ô.';
+
+  @override
+  String get passwordMismatch => 'Hai mật khẩu mới không khớp.';
+
+  @override
+  String get passwordDone => 'Đã đổi mật khẩu. Hãy đăng nhập lại.';
+
+  @override
+  String get mlTitle => 'Xếp hạng & dự báo';
+
+  @override
+  String get mlSchedule =>
+      'Tự chạy: cả bộ 19:30 thứ 2 đến thứ 6, tiền số 07:15 mỗi ngày.';
+
+  @override
+  String get mlDaily => 'Cập nhật cả bộ';
+
+  @override
+  String get mlCrypto => 'Riêng tiền số';
+
+  @override
+  String get mlRunNow => 'Chạy ngay';
+
+  @override
+  String get mlCancel => 'Hủy';
+
+  @override
+  String get mlReload => 'Tải lại';
+
+  @override
+  String get mlConfirmDaily =>
+      'Mất nhiều phút và có thể gửi thông báo thật cho người theo dõi xếp hạng.';
+
+  @override
+  String get mlConfirmCrypto => 'Tải giá tiền số và cập nhật dự báo.';
+
+  @override
+  String get mlSuccess => 'Xong';
+
+  @override
+  String get mlFailed => 'Lỗi';
+
+  @override
+  String get mlNeverRun => 'Chưa chạy lần nào';
+
+  @override
+  String get mlManual => 'chạy tay';
+
+  @override
+  String get mlScheduled => 'theo lịch';
 
   @override
   String get marketTabCrypto => 'Tiền số';
@@ -415,7 +500,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stockDetailBacktest => 'Backtest';
 
   @override
-  String get stockDetailReplay => 'Bar Replay';
+  String get stockDetailReplay => 'Phát lại';
 
   @override
   String get stockDetailWatch => 'Theo dõi';
@@ -428,6 +513,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get watchlistCreate => 'Tạo danh sách';
+
+  @override
+  String get watchlistRename => 'Đổi tên danh sách';
 
   @override
   String get watchlistNameHint => 'Tên danh sách';
@@ -516,6 +604,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'user_username_invalid': 'Tên đăng nhập cần 3–50 chữ cái không dấu, chữ số, dấu chấm, gạch dưới hoặc gạch ngang.',
       'user_username_existed': 'Tên đăng nhập này đã được sử dụng.',
       'user_password_invalid': 'Mật khẩu cần 8–72 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.',
+      'user_current_password_invalid': 'Mật khẩu hiện tại không đúng.',
+      'ml_job_running': 'Đang có một lần chạy khác.',
+      'ml_unavailable': 'Dịch vụ ML không phản hồi.',
       'auth_otp_format': 'Vui lòng nhập đủ 6 chữ số của mã OTP.',
       'auth_otp_invalid': 'Mã OTP không đúng. Vui lòng thử lại.',
       'auth_otp_expired':
@@ -622,4 +713,493 @@ class AppLocalizationsVi extends AppLocalizations {
   String rankingPosition(String rank, String total) {
     return 'Hạng $rank/$total';
   }
+
+  @override
+  String sessionOn(Object date) {
+    return 'Phiên $date';
+  }
+
+  @override
+  String volumeShort(Object value) {
+    return 'KL $value';
+  }
+
+  @override
+  String tradedSymbols(Object count) {
+    return '$count mã khớp';
+  }
+
+  @override
+  String ceilingCount(Object count) {
+    return ' ($count Trần)';
+  }
+
+  @override
+  String floorCount(Object count) {
+    return ' ($count Sàn)';
+  }
+
+  @override
+  String unchangedCount(Object count) {
+    return '$count Tham chiếu';
+  }
+
+  @override
+  String netFlow(Object value) {
+    return 'Ròng $value';
+  }
+
+  @override
+  String get kindIndustry => 'Ngành';
+
+  @override
+  String get kindTheme => 'Chủ đề';
+
+  @override
+  String get chartNoData => 'Không có dữ liệu nến';
+
+  @override
+  String get sortValue => 'GTGD';
+
+  @override
+  String get sortChange => '% Đổi';
+
+  @override
+  String get sortCode => 'Mã';
+
+  @override
+  String get loadMore => 'Tải thêm';
+
+  @override
+  String get presetBreakout => 'Tăng > 3%';
+
+  @override
+  String get presetLiquidity => 'KL > 1M';
+
+  @override
+  String get screenerEmpty => 'Không có cổ phiếu thỏa điều kiện lọc.';
+
+  @override
+  String get screenerAdvanced => 'Bộ lọc nâng cao';
+
+  @override
+  String get screenerMinRsi => 'RSI tối thiểu (vd: 30)';
+
+  @override
+  String get screenerMaxRsi => 'RSI tối đa (vd: 70)';
+
+  @override
+  String get screenerMinChange => '% tăng tối thiểu (vd: 2)';
+
+  @override
+  String get screenerMinVolume => 'Khối lượng tối thiểu (vd: 500000)';
+
+  @override
+  String get screenerApply => 'Áp dụng bộ lọc';
+
+  @override
+  String get volumeLabel => 'KL';
+
+  @override
+  String get allLabel => 'Tất cả';
+
+  @override
+  String searchNotFound(Object query) {
+    return 'Không tìm thấy mã \"$query\"';
+  }
+
+  @override
+  String symbolCount(Object count) {
+    return '$count mã';
+  }
+
+  @override
+  String resultCount(Object count) {
+    return 'Hiển thị $count kết quả';
+  }
+
+  @override
+  String constituents(Object count) {
+    return 'Thành phần ($count mã)';
+  }
+
+  @override
+  String groupTitle(Object name, Object count) {
+    return '$name ($count mã)';
+  }
+
+  @override
+  String updatedOn(Object date) {
+    return 'Cập nhật: $date';
+  }
+
+  @override
+  String get watchlistNone => 'Chưa có danh sách theo dõi nào.';
+
+  @override
+  String get watchlistAddHint => 'Thêm mã (vd: FPT)';
+
+  @override
+  String watchlistEmptyList(Object name) {
+    return 'Danh sách \"$name\" chưa có mã nào.';
+  }
+
+  @override
+  String watchlistDelete(Object name) {
+    return 'Xóa danh sách \"$name\"';
+  }
+
+  @override
+  String get alertsNone => 'Chưa có cảnh báo giá nào.';
+
+  @override
+  String get actualValue => 'thực tế';
+
+  @override
+  String pickerTitle(Object code) {
+    return 'Thêm $code vào danh sách';
+  }
+
+  @override
+  String get pickerNewList => 'Hoặc tạo danh sách mới...';
+
+  @override
+  String pickerCreate(Object code) {
+    return 'Tạo & thêm $code';
+  }
+
+  @override
+  String get alertSymbolHint => 'Mã cổ phiếu (vd: FPT)';
+
+  @override
+  String get alertThresholdHint => 'Ngưỡng kích hoạt';
+
+  @override
+  String get alertNoteHint => 'Ghi chú (tùy chọn)';
+
+  @override
+  String get cryptoWaiting => 'Đang chờ giá…';
+
+  @override
+  String get chartLoadFailed => 'Không tải được biểu đồ';
+
+  @override
+  String get cryptoUtc => 'Ngày tính theo giờ UTC (đổi nến lúc 7:00 sáng).';
+
+  @override
+  String get cryptoLoadFailed => 'Không tải được giá tiền số';
+
+  @override
+  String get cryptoNote =>
+      'Giá USDT theo Binance, thay đổi so với giá đóng cửa hôm trước (UTC).';
+
+  @override
+  String get unitDay => 'ngày';
+
+  @override
+  String get unitSession => 'phiên';
+
+  @override
+  String get forecastRetry => 'Không tải được dự báo. Thử lại';
+
+  @override
+  String get forecastNone => 'Chưa có dự báo cho mã này.';
+
+  @override
+  String get forecastTitle => 'Dự báo giá';
+
+  @override
+  String get forecastStale => 'Dự báo cũ: đã có giá mới hơn ngày dự báo.';
+
+  @override
+  String forecastMeta(Object model, Object base, Object created) {
+    return '$model · từ giá đóng cửa $base · tạo $created';
+  }
+
+  @override
+  String get forecastDisclaimer =>
+      'Chỉ để tham khảo, không phải khuyến nghị đầu tư. Giá ước tính sai số ngang với việc đoán giá giữ nguyên.';
+
+  @override
+  String get forecastHistory => 'Độ chính xác lịch sử';
+
+  @override
+  String get forecastUp => '▲ Tăng';
+
+  @override
+  String get forecastDown => '▼ Giảm';
+
+  @override
+  String get forecastFlat => 'Đi ngang';
+
+  @override
+  String forecastEstimate(Object price) {
+    return 'ước tính $price ';
+  }
+
+  @override
+  String forecastConfidence(Object value) {
+    return 'tin cậy $value%';
+  }
+
+  @override
+  String forecastRange(Object low, Object high) {
+    return 'khoảng $low – $high';
+  }
+
+  @override
+  String get methodModel => 'Mô hình';
+
+  @override
+  String get methodNaive => 'Đoán đơn giản';
+
+  @override
+  String get methodMa => 'Trung bình 20';
+
+  @override
+  String get accuracyTitle => 'Độ chính xác dự báo';
+
+  @override
+  String get accuracyLoadFailed => 'Không tải được số liệu';
+
+  @override
+  String get accuracyIntro =>
+      'Thử trên dữ liệu 2021–2025. \"Đúng hướng\" càng cao càng tốt, \"sai số giá\" càng thấp càng tốt. Đoán bừa ba hướng được khoảng 33%.';
+
+  @override
+  String get accuracyPublished => 'Dự báo đã công bố';
+
+  @override
+  String get accuracyNone => 'Chưa có dự báo nào đến hạn.';
+
+  @override
+  String accuracyLine(Object horizon, Object unit, Object rate, Object rows) {
+    return '$horizon $unit: đúng $rate% trên $rows dự báo';
+  }
+
+  @override
+  String get accuracyInRange => 'Giá nằm trong khoảng';
+
+  @override
+  String get accuracyHit => 'Đúng hướng';
+
+  @override
+  String get accuracyError => 'Sai số giá';
+
+  @override
+  String get accuracyTarget => 'Mục tiêu của khoảng giá là 80%.';
+
+  @override
+  String get finIncome => 'Kết quả KD';
+
+  @override
+  String get finBalance => 'Cân đối KT';
+
+  @override
+  String get finCashflow => 'Lưu chuyển TT';
+
+  @override
+  String get finNone => 'Chưa có báo cáo này.';
+
+  @override
+  String get finUnit => 'Tỷ đồng';
+
+  @override
+  String get priceCeiling => 'Trần';
+
+  @override
+  String get priceReference => 'Tham chiếu';
+
+  @override
+  String get priceFloor => 'Sàn';
+
+  @override
+  String get totalVolume => 'Tổng KL';
+
+  @override
+  String get totalValue => 'Tổng giá trị';
+
+  @override
+  String indicatorFailed(Object name) {
+    return 'Không tải được chỉ báo $name.';
+  }
+
+  @override
+  String get guideTitle => 'Ý nghĩa các chỉ báo';
+
+  @override
+  String get replayOff => 'Tắt phát lại';
+
+  @override
+  String get technicalSignal => 'Tín hiệu kỹ thuật';
+
+  @override
+  String get valuationNone => 'Chưa có dữ liệu định giá.';
+
+  @override
+  String get marketCap => 'Vốn hóa';
+
+  @override
+  String get byQuarter => 'Theo quý';
+
+  @override
+  String get byYear => 'Theo năm';
+
+  @override
+  String get statementsNone => 'Chưa có báo cáo tài chính.';
+
+  @override
+  String get eventsNone => 'Chưa có sự kiện doanh nghiệp.';
+
+  @override
+  String get sharesHistory => 'Lịch sử cổ phiếu lưu hành';
+
+  @override
+  String get sessionsNone => 'Chưa có dữ liệu phiên.';
+
+  @override
+  String get signalBullish => 'Xu hướng tăng';
+
+  @override
+  String get signalBearish => 'Xu hướng giảm';
+
+  @override
+  String get signalOverbought => 'Quá mua';
+
+  @override
+  String get signalOversold => 'Quá bán';
+
+  @override
+  String get signalNeutral => 'Trung tính';
+
+  @override
+  String get btRsiRule =>
+      'Mua khi RSI giảm xuống 30 (đã bán quá nhiều), bán khi RSI lên 70 (đã mua quá nhiều). Không dùng hai ô chu kỳ.';
+
+  @override
+  String btCrossRule(Object fast, Object slow) {
+    return 'Mua khi đường trung bình ngắn ($fast nến) cắt lên đường dài ($slow nến), bán khi cắt xuống.';
+  }
+
+  @override
+  String get btEmaNote => ' EMA coi trọng giá mới hơn SMA.';
+
+  @override
+  String get btIntro =>
+      'Backtest là thử một cách mua bán trên giá trong quá khứ: nếu trước đây bạn làm đúng theo luật bên dưới thì lời hay lỗ bao nhiêu. Không có lệnh thật nào được đặt, và kết quả quá khứ không bảo đảm cho tương lai.';
+
+  @override
+  String get btSma => 'Cắt SMA';
+
+  @override
+  String get btEma => 'Cắt EMA';
+
+  @override
+  String get btRsi => 'RSI đảo chiều';
+
+  @override
+  String get btCapital => 'Vốn ban đầu (đồng)';
+
+  @override
+  String get btFast => 'Ngắn (10)';
+
+  @override
+  String get btSlow => 'Dài (30)';
+
+  @override
+  String get btRun => 'Chạy kiểm thử';
+
+  @override
+  String get btReturn => 'Lợi nhuận';
+
+  @override
+  String get btHold => 'Nếu mua rồi giữ';
+
+  @override
+  String get btWinRate => 'Tỷ lệ lần có lãi';
+
+  @override
+  String get btDrawdown => 'Lúc lỗ sâu nhất';
+
+  @override
+  String get btTrades => 'Lịch sử lệnh';
+
+  @override
+  String btResult(Object count) {
+    return 'Kết quả ($count lệnh)';
+  }
+
+  @override
+  String get guideSmaTitle => 'SMA · Trung bình giá';
+
+  @override
+  String get guideSmaBody =>
+      'Giá đóng cửa trung bình của 14 nến gần nhất, giúp nhìn xu hướng bớt nhiễu. Giá nằm trên đường thường là đang tăng, nằm dưới là đang giảm.';
+
+  @override
+  String get guideEmaTitle => 'EMA · Trung bình ưu tiên giá mới';
+
+  @override
+  String get guideEmaBody =>
+      'Giống SMA nhưng coi trọng các phiên gần đây hơn, nên đổi hướng nhanh hơn.';
+
+  @override
+  String get guideBollingerTitle => 'BOLLINGER · Dải dao động';
+
+  @override
+  String get guideBollingerBody =>
+      'Ba đường: đường giữa là giá trung bình, hai đường ngoài là vùng giá thường dao động. Dải rộng là giá biến động mạnh. Giá chạm mép trên là đang cao so với gần đây, chạm mép dưới là đang thấp.';
+
+  @override
+  String get guideVwapTitle => 'VWAP · Giá mua bán trung bình';
+
+  @override
+  String get guideVwapBody =>
+      'Giá trung bình của 14 nến, phiên nào nhiều cổ phiếu được mua bán thì tính nặng hơn. Giá trên đường nghĩa là đang đắt hơn mức đa số đã mua.';
+
+  @override
+  String get guideRsiTitle => 'RSI · Mua quá nhiều hay bán quá nhiều';
+
+  @override
+  String get guideRsiBody =>
+      'Chạy từ 0 đến 100. Trên 70: đã tăng nóng, dễ điều chỉnh. Dưới 30: đã giảm sâu, có thể hồi.';
+
+  @override
+  String get guideMacdTitle => 'MACD · Đà xu hướng';
+
+  @override
+  String get guideMacdBody =>
+      'Chênh lệch giữa trung bình giá ngắn hạn và dài hạn. Lớn hơn 0 và đang đi lên là đà tăng mạnh dần; nhỏ hơn 0 và đi xuống là đà giảm.';
+
+  @override
+  String get guideStochasticTitle =>
+      'STOCHASTIC · Vị trí giá trong khoảng gần đây';
+
+  @override
+  String get guideStochasticBody =>
+      'Chạy từ 0 đến 100, cho biết giá đóng cửa nằm gần đỉnh hay gần đáy của 14 nến. Trên 80 là sát đỉnh, dưới 20 là sát đáy.';
+
+  @override
+  String get guideAtrTitle => 'ATR · Biên độ dao động';
+
+  @override
+  String get guideAtrBody =>
+      'Mỗi nến giá thường chạy bao nhiêu đồng. Càng cao thì rủi ro càng lớn. Chỉ báo này không cho biết tăng hay giảm.';
+
+  @override
+  String get guideMomentumTitle => 'MOMENTUM · Đà giá';
+
+  @override
+  String get guideMomentumBody =>
+      'Giá hiện tại hơn hay kém giá 14 nến trước bao nhiêu. Lớn hơn 0 là đang tăng so với lúc đó.';
+
+  @override
+  String get guideOnPrice => 'Vẽ đè lên biểu đồ giá (bật nhiều cái được)';
+
+  @override
+  String get guideBelow => 'Vẽ ở khung phía dưới (mỗi lúc một cái)';
+
+  @override
+  String get guideFooter =>
+      'Nến là một khoảng thời gian đang chọn: 1D là một ngày, 1W là một tuần. Không chỉ báo nào đoán chắc được giá.';
 }

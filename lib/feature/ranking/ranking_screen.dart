@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -116,7 +117,9 @@ class RankingScreen extends StatelessWidget {
         final picks = state.picks;
         if (picks == null) return const [];
         return [
-          _Caption(text: l10n.rankingSession(picks.tradingDate)),
+          _Caption(
+            text: l10n.rankingSession(MarketFormat.isoDate(picks.tradingDate)),
+          ),
           for (final pick in picks.picks) _PickCard(pick: pick),
         ];
       case RankingTab.journal:
@@ -128,8 +131,8 @@ class RankingScreen extends StatelessWidget {
                 ? l10n.rankingJournalPending
                 : l10n.rankingJournalSummary(
                     '${journal.settled}',
-                    journal.avgReturnPct?.toStringAsFixed(2) ?? '-',
-                    journal.avgIndexPct?.toStringAsFixed(2) ?? '-',
+                    MarketFormat.decimal(journal.avgReturnPct),
+                    MarketFormat.decimal(journal.avgIndexPct),
                   ),
           ),
           for (final entry in journal.entries) _JournalRow(entry: entry),
@@ -176,9 +179,7 @@ class _Note extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: AppTextStyles.caption.copyWith(
-        color: context.palette.textPrimary,
-      ),
+      style: AppTextStyles.caption.copyWith(color: context.palette.textPrimary),
     ),
   );
 }
@@ -209,7 +210,7 @@ class _ModelCard extends StatelessWidget {
                 ),
                 Text(
                   '${l10n.rankingReturn} ${pct(m.cagr)}  ·  '
-                  '${l10n.rankingSharpe} ${m.sharpe.toStringAsFixed(2)}  ·  '
+                  '${l10n.rankingSharpe} ${MarketFormat.decimal(m.sharpe)}  ·  '
                   '${l10n.rankingDrawdown} ${pct(m.maxDrawdown)}',
                   style: AppTextStyles.labelNumber.copyWith(
                     color: palette.textSecondary,
@@ -353,7 +354,7 @@ class _JournalRow extends StatelessWidget {
           Text(
             result == null
                 ? AppLocalizations.of(context).rankingPending
-                : '${result >= 0 ? '+' : ''}${result.toStringAsFixed(2)}%',
+                : '${result >= 0 ? '+' : ''}${MarketFormat.decimal(result)}%',
             style: AppTextStyles.bodyNumber.copyWith(
               color: result == null
                   ? palette.textSecondary

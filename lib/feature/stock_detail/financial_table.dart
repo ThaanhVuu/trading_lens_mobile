@@ -123,16 +123,16 @@ class _FinancialTableState extends State<FinancialTable> {
             selected: _kind,
             onChanged: (k) => setState(() => _kind = k),
             labelBuilder: (k) => switch (k) {
-              StatementKind.income => 'Kết quả KD',
-              StatementKind.balance => 'Cân đối KT',
-              StatementKind.cashflow => 'Lưu chuyển TT',
+              StatementKind.income => context.l10n.finIncome,
+              StatementKind.balance => context.l10n.finBalance,
+              StatementKind.cashflow => context.l10n.finCashflow,
             },
           ),
         ),
         if (table.lines.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(AppSpacing.lg),
-            child: Text('Chưa có báo cáo này.'),
+            child: Text(context.l10n.finNone),
           )
         else
           Row(
@@ -144,7 +144,7 @@ class _FinancialTableState extends State<FinancialTable> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     cell(
-                      Text('Tỷ đồng', style: header),
+                      Text(context.l10n.finUnit, style: header),
                       align: Alignment.centerLeft,
                     ),
                     for (final line in table.lines)

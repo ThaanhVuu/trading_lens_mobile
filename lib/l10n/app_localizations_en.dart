@@ -384,6 +384,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketTabScreener => 'Screener';
 
   @override
+  String get passwordChange => 'Change password';
+
+  @override
+  String get passwordHint => 'We will email you a 6-digit code.';
+
+  @override
+  String get passwordSentHint =>
+      'If the account exists, a code has been sent to its email. It expires in 5 minutes.';
+
+  @override
+  String get passwordSentOwnHint =>
+      'A code has been sent to your email. It expires in 5 minutes.';
+
+  @override
+  String get passwordCurrent => 'Current password';
+
+  @override
+  String get passwordNew => 'New password';
+
+  @override
+  String get passwordConfirm => 'Repeat new password';
+
+  @override
+  String get passwordSendCode => 'Send code';
+
+  @override
+  String get passwordResend => 'Send a new code';
+
+  @override
+  String get passwordSubmit => 'Set new password';
+
+  @override
+  String get passwordFillAll => 'Fill in all fields.';
+
+  @override
+  String get passwordMismatch => 'The two new passwords do not match.';
+
+  @override
+  String get passwordDone => 'Password updated. Please sign in again.';
+
+  @override
+  String get mlTitle => 'Ranking & forecast';
+
+  @override
+  String get mlSchedule =>
+      'Automatic: full update 19:30 Mon–Fri, crypto 07:15 daily.';
+
+  @override
+  String get mlDaily => 'Full daily update';
+
+  @override
+  String get mlCrypto => 'Crypto only';
+
+  @override
+  String get mlRunNow => 'Run now';
+
+  @override
+  String get mlCancel => 'Cancel';
+
+  @override
+  String get mlReload => 'Reload';
+
+  @override
+  String get mlConfirmDaily =>
+      'Takes several minutes and may send real notifications to ranking subscribers.';
+
+  @override
+  String get mlConfirmCrypto =>
+      'Fetches crypto prices and refreshes forecasts.';
+
+  @override
+  String get mlSuccess => 'Done';
+
+  @override
+  String get mlFailed => 'Failed';
+
+  @override
+  String get mlNeverRun => 'Never run';
+
+  @override
+  String get mlManual => 'manual';
+
+  @override
+  String get mlScheduled => 'scheduled';
+
+  @override
   String get marketTabCrypto => 'Crypto';
 
   @override
@@ -427,6 +513,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get watchlistCreate => 'New watchlist';
+
+  @override
+  String get watchlistRename => 'Rename list';
 
   @override
   String get watchlistNameHint => 'Watchlist name';
@@ -516,6 +605,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'user_username_invalid': 'Use 3–50 letters, digits, dots, underscores or hyphens for your username.',
       'user_username_existed': 'This username is already taken.',
       'user_password_invalid': 'Use 8–72 characters including uppercase and lowercase letters, a number and a special character.',
+      'user_current_password_invalid': 'The current password is incorrect.',
+      'ml_job_running': 'A job is already running.',
+      'ml_unavailable': 'The ML service is not responding.',
       'auth_otp_format': 'Enter the six-digit code.',
       'auth_otp_invalid': 'Incorrect code. Please try again.',
       'auth_otp_expired':
@@ -622,4 +714,494 @@ class AppLocalizationsEn extends AppLocalizations {
   String rankingPosition(String rank, String total) {
     return 'Rank $rank/$total';
   }
+
+  @override
+  String sessionOn(Object date) {
+    return 'Session $date';
+  }
+
+  @override
+  String volumeShort(Object value) {
+    return 'Vol $value';
+  }
+
+  @override
+  String tradedSymbols(Object count) {
+    return '$count traded';
+  }
+
+  @override
+  String ceilingCount(Object count) {
+    return ' ($count ceiling)';
+  }
+
+  @override
+  String floorCount(Object count) {
+    return ' ($count floor)';
+  }
+
+  @override
+  String unchangedCount(Object count) {
+    return '$count unchanged';
+  }
+
+  @override
+  String netFlow(Object value) {
+    return 'Net $value';
+  }
+
+  @override
+  String get kindIndustry => 'Industry';
+
+  @override
+  String get kindTheme => 'Theme';
+
+  @override
+  String get chartNoData => 'No candle data';
+
+  @override
+  String get sortValue => 'Value';
+
+  @override
+  String get sortChange => '% Chg';
+
+  @override
+  String get sortCode => 'Symbol';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get presetBreakout => 'Up > 3%';
+
+  @override
+  String get presetLiquidity => 'Vol > 1M';
+
+  @override
+  String get screenerEmpty => 'No stocks match the filters.';
+
+  @override
+  String get screenerAdvanced => 'Advanced filters';
+
+  @override
+  String get screenerMinRsi => 'Min RSI (e.g. 30)';
+
+  @override
+  String get screenerMaxRsi => 'Max RSI (e.g. 70)';
+
+  @override
+  String get screenerMinChange => 'Min % change (e.g. 2)';
+
+  @override
+  String get screenerMinVolume => 'Min volume (e.g. 500000)';
+
+  @override
+  String get screenerApply => 'Apply filters';
+
+  @override
+  String get volumeLabel => 'Volume';
+
+  @override
+  String get allLabel => 'All';
+
+  @override
+  String searchNotFound(Object query) {
+    return 'No symbol found for \"$query\"';
+  }
+
+  @override
+  String symbolCount(Object count) {
+    return '$count symbols';
+  }
+
+  @override
+  String resultCount(Object count) {
+    return '$count results';
+  }
+
+  @override
+  String constituents(Object count) {
+    return 'Constituents ($count)';
+  }
+
+  @override
+  String groupTitle(Object name, Object count) {
+    return '$name ($count)';
+  }
+
+  @override
+  String updatedOn(Object date) {
+    return 'Updated: $date';
+  }
+
+  @override
+  String get watchlistNone => 'No watchlists yet.';
+
+  @override
+  String get watchlistAddHint => 'Add symbol (e.g. FPT)';
+
+  @override
+  String watchlistEmptyList(Object name) {
+    return '\"$name\" has no symbols yet.';
+  }
+
+  @override
+  String watchlistDelete(Object name) {
+    return 'Delete \"$name\"';
+  }
+
+  @override
+  String get alertsNone => 'No price alerts yet.';
+
+  @override
+  String get actualValue => 'actual';
+
+  @override
+  String pickerTitle(Object code) {
+    return 'Add $code to a list';
+  }
+
+  @override
+  String get pickerNewList => 'Or create a new list...';
+
+  @override
+  String pickerCreate(Object code) {
+    return 'Create & add $code';
+  }
+
+  @override
+  String get alertSymbolHint => 'Stock symbol (e.g. FPT)';
+
+  @override
+  String get alertThresholdHint => 'Trigger threshold';
+
+  @override
+  String get alertNoteHint => 'Note (optional)';
+
+  @override
+  String get cryptoWaiting => 'Waiting for price…';
+
+  @override
+  String get chartLoadFailed => 'Could not load the chart';
+
+  @override
+  String get cryptoUtc =>
+      'Days follow UTC (a new candle starts at 7:00 Vietnam time).';
+
+  @override
+  String get cryptoLoadFailed => 'Could not load crypto prices';
+
+  @override
+  String get cryptoNote =>
+      'USDT prices from Binance, change against the previous close (UTC).';
+
+  @override
+  String get unitDay => 'days';
+
+  @override
+  String get unitSession => 'sess.';
+
+  @override
+  String get forecastRetry => 'Could not load the forecast. Retry';
+
+  @override
+  String get forecastNone => 'No forecast for this symbol yet.';
+
+  @override
+  String get forecastTitle => 'Price forecast';
+
+  @override
+  String get forecastStale => 'Old forecast: newer prices exist.';
+
+  @override
+  String forecastMeta(Object model, Object base, Object created) {
+    return '$model · from the close of $base · made $created';
+  }
+
+  @override
+  String get forecastDisclaimer =>
+      'For reference only, not investment advice. The price estimate is no more accurate than assuming the price stays put.';
+
+  @override
+  String get forecastHistory => 'Track record';
+
+  @override
+  String get forecastUp => '▲ Up';
+
+  @override
+  String get forecastDown => '▼ Down';
+
+  @override
+  String get forecastFlat => 'Sideways';
+
+  @override
+  String forecastEstimate(Object price) {
+    return 'estimate $price ';
+  }
+
+  @override
+  String forecastConfidence(Object value) {
+    return 'confidence $value%';
+  }
+
+  @override
+  String forecastRange(Object low, Object high) {
+    return 'range $low – $high';
+  }
+
+  @override
+  String get methodModel => 'Model';
+
+  @override
+  String get methodNaive => 'Naive guess';
+
+  @override
+  String get methodMa => '20 average';
+
+  @override
+  String get accuracyTitle => 'Forecast accuracy';
+
+  @override
+  String get accuracyLoadFailed => 'Could not load the figures';
+
+  @override
+  String get accuracyIntro =>
+      'Tested on 2021–2025 data. Higher \"direction hit\" and lower \"price error\" are better. Guessing among three directions gets about 33%.';
+
+  @override
+  String get accuracyPublished => 'Published forecasts';
+
+  @override
+  String get accuracyNone => 'No forecast has come due yet.';
+
+  @override
+  String accuracyLine(Object horizon, Object unit, Object rate, Object rows) {
+    return '$horizon $unit: $rate% right of $rows forecasts';
+  }
+
+  @override
+  String get accuracyInRange => 'Price within range';
+
+  @override
+  String get accuracyHit => 'Direction hit';
+
+  @override
+  String get accuracyError => 'Price error';
+
+  @override
+  String get accuracyTarget => 'The price range aims for 80%.';
+
+  @override
+  String get finIncome => 'Income';
+
+  @override
+  String get finBalance => 'Balance sheet';
+
+  @override
+  String get finCashflow => 'Cash flow';
+
+  @override
+  String get finNone => 'No such statement yet.';
+
+  @override
+  String get finUnit => 'VND billion';
+
+  @override
+  String get priceCeiling => 'Ceiling';
+
+  @override
+  String get priceReference => 'Reference';
+
+  @override
+  String get priceFloor => 'Floor';
+
+  @override
+  String get totalVolume => 'Total volume';
+
+  @override
+  String get totalValue => 'Total value';
+
+  @override
+  String indicatorFailed(Object name) {
+    return 'Could not load $name.';
+  }
+
+  @override
+  String get guideTitle => 'What the indicators mean';
+
+  @override
+  String get replayOff => 'Stop replay';
+
+  @override
+  String get technicalSignal => 'Technical signal';
+
+  @override
+  String get valuationNone => 'No valuation data yet.';
+
+  @override
+  String get marketCap => 'Market cap';
+
+  @override
+  String get byQuarter => 'Quarterly';
+
+  @override
+  String get byYear => 'Yearly';
+
+  @override
+  String get statementsNone => 'No financial statements yet.';
+
+  @override
+  String get eventsNone => 'No corporate events yet.';
+
+  @override
+  String get sharesHistory => 'Outstanding share history';
+
+  @override
+  String get sessionsNone => 'No session data yet.';
+
+  @override
+  String get signalBullish => 'Bullish';
+
+  @override
+  String get signalBearish => 'Bearish';
+
+  @override
+  String get signalOverbought => 'Overbought';
+
+  @override
+  String get signalOversold => 'Oversold';
+
+  @override
+  String get signalNeutral => 'Neutral';
+
+  @override
+  String get btRsiRule =>
+      'Buy when RSI drops to 30 (oversold), sell when it reaches 70 (overbought). The two period fields are not used.';
+
+  @override
+  String btCrossRule(Object fast, Object slow) {
+    return 'Buy when the short average ($fast candles) crosses above the long one ($slow candles), sell when it crosses below.';
+  }
+
+  @override
+  String get btEmaNote => ' EMA weighs recent prices more than SMA.';
+
+  @override
+  String get btIntro =>
+      'A backtest replays a trading rule on past prices: what you would have gained or lost by following it. No real order is placed, and past results do not guarantee future ones.';
+
+  @override
+  String get btSma => 'SMA cross';
+
+  @override
+  String get btEma => 'EMA cross';
+
+  @override
+  String get btRsi => 'RSI reversal';
+
+  @override
+  String get btCapital => 'Starting capital (VND)';
+
+  @override
+  String get btFast => 'Short (10)';
+
+  @override
+  String get btSlow => 'Long (30)';
+
+  @override
+  String get btRun => 'Run backtest';
+
+  @override
+  String get btReturn => 'Return';
+
+  @override
+  String get btHold => 'Buy and hold';
+
+  @override
+  String get btWinRate => 'Win rate';
+
+  @override
+  String get btDrawdown => 'Max drawdown';
+
+  @override
+  String get btTrades => 'Trades';
+
+  @override
+  String btResult(Object count) {
+    return 'Result ($count trades)';
+  }
+
+  @override
+  String get guideSmaTitle => 'SMA · Price average';
+
+  @override
+  String get guideSmaBody =>
+      'Average close of the last 14 candles, to see the trend with less noise. Price above the line usually means rising, below means falling.';
+
+  @override
+  String get guideEmaTitle => 'EMA · Weighted to recent prices';
+
+  @override
+  String get guideEmaBody =>
+      'Like SMA but recent sessions count more, so it turns sooner.';
+
+  @override
+  String get guideBollingerTitle => 'BOLLINGER · Range bands';
+
+  @override
+  String get guideBollingerBody =>
+      'Three lines: the middle is the average price, the outer two mark its usual range. Wide bands mean big swings. Touching the upper edge is high for recent times, the lower edge is low.';
+
+  @override
+  String get guideVwapTitle => 'VWAP · Average traded price';
+
+  @override
+  String get guideVwapBody =>
+      'Average price over 14 candles, weighted by how many shares traded. Price above it is dearer than what most buyers paid.';
+
+  @override
+  String get guideRsiTitle => 'RSI · Overbought or oversold';
+
+  @override
+  String get guideRsiBody =>
+      'Runs from 0 to 100. Above 70: rose fast, may pull back. Below 30: fell hard, may rebound.';
+
+  @override
+  String get guideMacdTitle => 'MACD · Trend momentum';
+
+  @override
+  String get guideMacdBody =>
+      'Gap between the short and long price averages. Above 0 and rising means a strengthening rise; below 0 and falling means a decline.';
+
+  @override
+  String get guideStochasticTitle =>
+      'STOCHASTIC · Position in the recent range';
+
+  @override
+  String get guideStochasticBody =>
+      'Runs from 0 to 100: whether the close is near the 14-candle high or low. Above 80 is near the high, below 20 near the low.';
+
+  @override
+  String get guideAtrTitle => 'ATR · Range of movement';
+
+  @override
+  String get guideAtrBody =>
+      'How much price typically moves per candle. Higher means more risk. It does not say up or down.';
+
+  @override
+  String get guideMomentumTitle => 'MOMENTUM · Price momentum';
+
+  @override
+  String get guideMomentumBody =>
+      'How far the price is above or below 14 candles ago. Above 0 means it is up since then.';
+
+  @override
+  String get guideOnPrice => 'Drawn on the price chart (several at once)';
+
+  @override
+  String get guideBelow => 'Drawn in the lower pane (one at a time)';
+
+  @override
+  String get guideFooter =>
+      'A candle is one period of the chosen frame: 1D is a day, 1W a week. No indicator predicts prices for certain.';
 }

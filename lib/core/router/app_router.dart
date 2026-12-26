@@ -38,6 +38,8 @@ abstract final class AppRouter {
   static const onboarding = '/onboarding';
   static const login = '/login';
   static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+  static const changePassword = '/change-password';
   static const selectAccount = '/auth/select-account';
 
   static const news = '/news';

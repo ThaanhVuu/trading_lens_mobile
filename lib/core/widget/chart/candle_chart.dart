@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+
 import 'dart:math' as math;
 
 import 'package:byte_trading_mobile/core/theme/app_colors.dart';
@@ -139,7 +141,7 @@ class _CandleChartState extends State<CandleChart> {
         height: widget.height,
         child: Center(
           child: Text(
-            'Không có dữ liệu nến',
+            context.l10n.chartNoData,
             style: AppTextStyles.label.copyWith(color: palette.textSecondary),
           ),
         ),
@@ -315,7 +317,7 @@ class _CandleChartState extends State<CandleChart> {
   String _lastOscValue(IndicatorPaneSeries pane, int lastIdx) {
     final v = pane.valuesByIndex[lastIdx];
     if (v == null || !v.isFinite) return '—';
-    return v.toStringAsFixed(2);
+    return MarketFormat.decimal(v);
   }
 }
 

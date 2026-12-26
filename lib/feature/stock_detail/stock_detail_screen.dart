@@ -170,13 +170,21 @@ class StockDetailScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        _MiniRef('Trần', ceiling, context.market.ceiling),
                         _MiniRef(
-                          'Tham chiếu',
+                          context.l10n.priceCeiling,
+                          ceiling,
+                          context.market.ceiling,
+                        ),
+                        _MiniRef(
+                          context.l10n.priceReference,
                           reference,
                           context.market.reference,
                         ),
-                        _MiniRef('Sàn', floor, context.market.floor),
+                        _MiniRef(
+                          context.l10n.priceFloor,
+                          floor,
+                          context.market.floor,
+                        ),
                       ],
                     ),
                   ],
@@ -186,7 +194,7 @@ class StockDetailScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Total(
-                        'Tổng KL',
+                        context.l10n.totalVolume,
                         MarketFormat.compactVolume(
                           state.liveVolume ?? storedVolume,
                         ),
@@ -194,7 +202,7 @@ class StockDetailScreen extends StatelessWidget {
                     ),
                     Expanded(
                       child: _Total(
-                        'Tổng giá trị',
+                        context.l10n.totalValue,
                         MarketFormat.compactVnd(state.liveValue ?? storedValue),
                       ),
                     ),
@@ -307,7 +315,9 @@ class StockDetailScreen extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xs),
                           child: Text(
-                            'Không tải được chỉ báo ${state.failedIndicator}.',
+                            context.l10n.indicatorFailed(
+                              state.failedIndicator!,
+                            ),
                             style: AppTextStyles.caption.copyWith(
                               color: palette.danger,
                             ),
@@ -328,7 +338,7 @@ class StockDetailScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: AppSpacing.xs),
                               Text(
-                                'Ý nghĩa các chỉ báo',
+                                context.l10n.guideTitle,
                                 style: AppTextStyles.label.copyWith(
                                   color: palette.accent,
                                 ),
@@ -346,7 +356,7 @@ class StockDetailScreen extends StatelessWidget {
                               onPressed: cubit.toggleReplay,
                               child: Text(
                                 state.replayActive
-                                    ? 'Tắt Replay'
+                                    ? context.l10n.replayOff
                                     : '▶ ${l10n.stockDetailReplay}',
                                 style: AppTextStyles.label.copyWith(
                                   color: palette.accent,
@@ -390,13 +400,13 @@ class StockDetailScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Tín hiệu kỹ thuật',
+                                context.l10n.technicalSignal,
                                 style: AppTextStyles.caption.copyWith(
                                   color: palette.textSecondary,
                                 ),
                               ),
                               Text(
-                                'RSI14: ${detail.indicators?.rsi14?.toStringAsFixed(1) ?? '—'} · '
+                                'RSI14: ${MarketFormat.decimal(detail.indicators?.rsi14, 1)} · '
                                 'SMA20: ${MarketFormat.price(detail.indicators?.sma20)}',
                                 style: AppTextStyles.labelNumber.copyWith(
                                   color: palette.textPrimary,
@@ -406,12 +416,18 @@ class StockDetailScreen extends StatelessWidget {
                           ),
                         ),
                         StatusBadge(
-                          label: detail.indicators!.signal!,
-                          tone: detail.indicators!.signal!.contains('BUY')
-                              ? StatusTone.success
-                              : detail.indicators!.signal!.contains('SELL')
-                              ? StatusTone.danger
-                              : StatusTone.neutral,
+                          label: switch (detail.indicators!.signal!) {
+                            'BULLISH' => context.l10n.signalBullish,
+                            'BEARISH' => context.l10n.signalBearish,
+                            'OVERBOUGHT' => context.l10n.signalOverbought,
+                            'OVERSOLD' => context.l10n.signalOversold,
+                            _ => context.l10n.signalNeutral,
+                          },
+                          tone: switch (detail.indicators!.signal!) {
+                            'BULLISH' => StatusTone.success,
+                            'BEARISH' => StatusTone.danger,
+                            _ => StatusTone.neutral,
+                          },
                         ),
                       ],
                     ),
@@ -597,18 +613,21 @@ class _ValuationTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = valuation;
     if (v == null) {
-      return const NeuEmptyView(
+      return NeuEmptyView(
         icon: CupertinoIcons.doc_chart,
-        message: 'Chưa có dữ liệu định giá.',
+        message: context.l10n.valuationNone,
       );
     }
     final items = [
-      ('P/E (TTM)', v.pe?.toStringAsFixed(2) ?? '—'),
-      ('P/B', v.pb?.toStringAsFixed(2) ?? '—'),
-      ('ROE', v.roePct != null ? '${v.roePct!.toStringAsFixed(1)} %' : '—'),
+      ('P/E (TTM)', MarketFormat.decimal(v.pe)),
+      ('P/B', MarketFormat.decimal(v.pb)),
+      (
+        'ROE',
+        v.roePct != null ? '${MarketFormat.decimal(v.roePct, 1)} %' : '—',
+      ),
       ('EPS', MarketFormat.price(v.eps)),
       ('BVPS', MarketFormat.price(v.bvps)),
-      ('Vốn hóa', MarketFormat.compactVnd(v.marketCap)),
+      (context.l10n.marketCap, MarketFormat.compactVnd(v.marketCap)),
     ];
 
     return NeuSectionCard(
@@ -674,13 +693,14 @@ class _StatementsTab extends StatelessWidget {
               items: const ['QUARTER', 'ANNUAL'],
               selected: period,
               onChanged: onPeriodChanged,
-              labelBuilder: (p) => p == 'QUARTER' ? 'Theo quý' : 'Theo năm',
+              labelBuilder: (p) =>
+                  p == 'QUARTER' ? context.l10n.byQuarter : context.l10n.byYear,
             ),
           ),
           if (rows.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
-              child: Text('Chưa có báo cáo tài chính.'),
+              child: Text(context.l10n.statementsNone),
             )
           else
             FinancialTable(rows: rows, quarterly: period == 'QUARTER'),
@@ -704,9 +724,9 @@ class _EventsTab extends StatelessWidget {
         NeuSectionCard(
           padding: EdgeInsets.zero,
           child: events.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Text('Chưa có sự kiện doanh nghiệp.'),
+                  child: Text(context.l10n.eventsNone),
                 )
               : Column(
                   children: [
@@ -761,7 +781,7 @@ class _EventsTab extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Text(
-                    'Lịch sử cổ phiếu lưu hành',
+                    context.l10n.sharesHistory,
                     style: AppTextStyles.headline.copyWith(
                       color: palette.textPrimary,
                       fontSize: 15,
@@ -814,9 +834,9 @@ class _SessionsTab extends StatelessWidget {
     final palette = context.palette;
     final market = context.market;
     if (sessions.isEmpty) {
-      return const NeuEmptyView(
+      return NeuEmptyView(
         icon: CupertinoIcons.calendar,
-        message: 'Chưa có dữ liệu phiên.',
+        message: context.l10n.sessionsNone,
       );
     }
     return NeuSectionCard(

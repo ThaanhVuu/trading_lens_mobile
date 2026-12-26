@@ -178,7 +178,22 @@ class LoginScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: CupertinoButton(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        onPressed: () => context.push(AppRouter.forgotPassword),
+                        child: Text(
+                          l10n.authForgetPassword,
+                          style: AppTextStyles.body.copyWith(
+                            color: palette.accent,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     NeuPressable(
                       padding: EdgeInsets.zero,
                       height: AppSizes.inputHeight,

@@ -35,7 +35,8 @@ class _ForecastCardState extends State<ForecastCard>
     widget.code,
   );
 
-  String get _unit => widget.crypto ? 'ngày' : 'phiên';
+  String get _unit =>
+      widget.crypto ? context.l10n.unitDay : context.l10n.unitSession;
 
   String _price(double? v) =>
       widget.crypto ? MarketFormat.usdt(v) : MarketFormat.price(v);
@@ -60,10 +61,10 @@ class _ForecastCardState extends State<ForecastCard>
               onPressed: () => setState(() {
                 _forecast = widget.repository.fetchForecast(widget.code);
               }),
-              child: const Text('Không tải được dự báo. Thử lại'),
+              child: Text(context.l10n.forecastRetry),
             );
           } else if (snapshot.data!.items.isEmpty) {
-            body = Text('Chưa có dự báo cho mã này.', style: secondary);
+            body = Text(context.l10n.forecastNone, style: secondary);
           } else {
             body = _content(context, snapshot.data!, secondary);
           }
@@ -71,7 +72,7 @@ class _ForecastCardState extends State<ForecastCard>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Dự báo giá',
+                context.l10n.forecastTitle,
                 style: AppTextStyles.label.copyWith(color: palette.textPrimary),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -92,7 +93,7 @@ class _ForecastCardState extends State<ForecastCard>
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
-              'Dự báo cũ: đã có giá mới hơn ngày dự báo.',
+              context.l10n.forecastStale,
               style: AppTextStyles.caption.copyWith(color: palette.accent),
             ),
           ),
@@ -104,22 +105,21 @@ class _ForecastCardState extends State<ForecastCard>
                 : _direction(context, item, secondary),
           ),
         Text(
-          '${f.model} · từ giá đóng cửa ${MarketFormat.date(f.baseDate)}'
-          ' · tạo ${MarketFormat.dateTime(f.createdAt)}',
+          context.l10n.forecastMeta(
+            f.model ?? '',
+            MarketFormat.date(f.baseDate),
+            MarketFormat.dateTime(f.createdAt),
+          ),
           style: secondary,
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Chỉ để tham khảo, không phải khuyến nghị đầu tư. Giá ước tính sai '
-          'số ngang với việc đoán giá giữ nguyên.',
-          style: secondary,
-        ),
+        Text(context.l10n.forecastDisclaimer, style: secondary),
         CupertinoButton(
           padding: const EdgeInsets.only(top: AppSpacing.sm),
           onPressed: () => context.push(
             '/forecast-accuracy?market=${widget.crypto ? 'crypto' : 'stock'}',
           ),
-          child: const Text('Độ chính xác lịch sử'),
+          child: Text(context.l10n.forecastHistory),
         ),
       ],
     );
@@ -131,9 +131,9 @@ class _ForecastCardState extends State<ForecastCard>
     TextStyle secondary,
   ) {
     final (label, direction) = switch (item.direction) {
-      'UP' => ('▲ Tăng', PriceDirection.up),
-      'DOWN' => ('▼ Giảm', PriceDirection.down),
-      _ => ('Đi ngang', PriceDirection.ref),
+      'UP' => (context.l10n.forecastUp, PriceDirection.up),
+      'DOWN' => (context.l10n.forecastDown, PriceDirection.down),
+      _ => (context.l10n.forecastFlat, PriceDirection.ref),
     };
     return Row(
       children: [
@@ -152,7 +152,7 @@ class _ForecastCardState extends State<ForecastCard>
                 ),
               ),
               Text(
-                'ước tính ${_price(item.price)} '
+                '${context.l10n.forecastEstimate(_price(item.price))}'
                 '(${MarketFormat.signedPct(item.changePct)})',
                 style: secondary,
               ),
@@ -160,7 +160,7 @@ class _ForecastCardState extends State<ForecastCard>
           ),
         ),
         Text(
-          'tin cậy ${item.confidence?.round() ?? '—'}%',
+          context.l10n.forecastConfidence('${item.confidence?.round() ?? '—'}'),
           style: AppTextStyles.labelNumber.copyWith(
             color: context.palette.textPrimary,
           ),
@@ -177,7 +177,7 @@ class _ForecastCardState extends State<ForecastCard>
       ),
       Expanded(
         child: Text(
-          'khoảng ${_price(item.low)} – ${_price(item.high)}',
+          context.l10n.forecastRange(_price(item.low), _price(item.high)),
           style: AppTextStyles.labelNumber.copyWith(
             color: context.palette.textPrimary,
           ),

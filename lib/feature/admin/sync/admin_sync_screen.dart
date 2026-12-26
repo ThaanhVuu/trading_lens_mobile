@@ -13,6 +13,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
+import 'package:byte_trading_mobile/feature/admin/sync/ml_jobs_card.dart';
 import 'package:byte_trading_mobile/feature/admin/sync/sync_cubit.dart';
 import 'package:byte_trading_mobile/feature/admin/sync/sync_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -106,6 +107,11 @@ class _AdminSyncView extends StatelessWidget {
                         )
                       else ...[
                         _SummaryCard(status: state.status, jwks: state.jwks),
+                        const SizedBox(height: AppSpacing.lg),
+                        MlJobsCard(
+                          repository: MlJobsRepository(getIt<Dio>()),
+                          canExecute: canExecute,
+                        ),
                         if (canExecute) ...[
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(

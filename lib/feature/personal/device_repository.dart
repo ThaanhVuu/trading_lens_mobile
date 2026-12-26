@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/http/api_endpoint.dart';
 import 'package:dio/dio.dart';
 
@@ -32,7 +33,9 @@ class LoginDevice {
     final parts = [
       if (os.toLowerCase() != 'unknown') os,
       if (browser.toLowerCase() != 'unknown')
-        browser == 'ByteTrading' ? 'ứng dụng' : browser,
+        browser == 'ByteTrading'
+            ? (MarketFormat.english ? 'app' : 'ứng dụng')
+            : browser,
     ];
     return parts.join(' · ');
   }

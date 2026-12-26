@@ -26,12 +26,14 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
     widget.market,
   );
 
-  String get _unit => widget.market == 'crypto' ? 'ngày' : 'phiên';
+  String get _unit => widget.market == 'crypto'
+      ? context.l10n.unitDay
+      : context.l10n.unitSession;
 
-  static const _models = {
-    'lgbm': 'Mô hình',
-    'naive': 'Đoán đơn giản',
-    'ma': 'Trung bình 20',
+  Map<String, String> get _models => {
+    'lgbm': context.l10n.methodModel,
+    'naive': context.l10n.methodNaive,
+    'ma': context.l10n.methodMa,
   };
 
   static String _pct(double? v) =>
@@ -45,7 +47,7 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,
         border: null,
-        middle: const Text('Độ chính xác dự báo'),
+        middle: Text(context.l10n.accuracyTitle),
       ),
       child: SafeArea(
         child: FutureBuilder<ForecastAccuracy>(
@@ -59,7 +61,7 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
             }
             if (snapshot.hasError) {
               return NeuErrorView(
-                message: 'Không tải được số liệu',
+                message: context.l10n.accuracyLoadFailed,
                 onRetry: () => setState(() {
                   _accuracy = widget.repository.fetchAccuracy(widget.market);
                 }),
@@ -84,24 +86,24 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
-        Text(
-          'Thử trên dữ liệu 2021–2025. "Đúng hướng" càng cao càng tốt, '
-          '"sai số giá" càng thấp càng tốt. Đoán bừa ba hướng được khoảng 33%.',
-          style: secondary,
-        ),
+        Text(context.l10n.accuracyIntro, style: secondary),
         const SizedBox(height: AppSpacing.md),
         NeuSectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Dự báo đã công bố', style: text),
+              Text(context.l10n.accuracyPublished, style: text),
               const SizedBox(height: AppSpacing.xs),
               if (data.live.isEmpty)
-                Text('Chưa có dự báo nào đến hạn.', style: secondary),
+                Text(context.l10n.accuracyNone, style: secondary),
               for (final r in data.live)
                 Text(
-                  '${r.horizon} $_unit: đúng ${r.hitRate?.round() ?? '—'}% '
-                  'trên ${r.rows} dự báo',
+                  context.l10n.accuracyLine(
+                    r.horizon,
+                    _unit,
+                    '${r.hitRate?.round() ?? '—'}',
+                    r.rows,
+                  ),
                   style: text,
                 ),
             ],
@@ -117,8 +119,10 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 _line(
                   '',
-                  horizon == 30 ? 'Giá nằm trong khoảng' : 'Đúng hướng',
-                  horizon == 30 ? '' : 'Sai số giá',
+                  horizon == 30
+                      ? context.l10n.accuracyInRange
+                      : context.l10n.accuracyHit,
+                  horizon == 30 ? '' : context.l10n.accuracyError,
                   secondary,
                 ),
                 for (final r in data.backtest.where(
@@ -131,7 +135,7 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
                     text,
                   ),
                 if (horizon == 30)
-                  Text('Mục tiêu của khoảng giá là 80%.', style: secondary),
+                  Text(context.l10n.accuracyTarget, style: secondary),
               ],
             ),
           ),

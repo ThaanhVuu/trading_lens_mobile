@@ -1,6 +1,7 @@
 import 'package:byte_trading_mobile/core/theme/app_theme.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_card.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,9 @@ void main() {
     await tester.pumpWidget(
       CupertinoApp(
         theme: AppTheme.theme(),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: ForecastCard(code: 'HPG', repository: _Repo(json)),
       ),
     );

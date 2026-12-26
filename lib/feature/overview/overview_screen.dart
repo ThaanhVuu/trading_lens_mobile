@@ -151,7 +151,7 @@ class _HeaderRow extends StatelessWidget {
               ),
               if (tradingDate != null)
                 Text(
-                  'Phiên $tradingDate',
+                  context.l10n.sessionOn(MarketFormat.isoDate(tradingDate)),
                   style: AppTextStyles.labelNumber.copyWith(
                     color: palette.textSecondary,
                   ),
@@ -217,8 +217,11 @@ class _IndexStrip extends StatelessWidget {
     final items = indices.take(6).toList();
     if (items.isEmpty) return const SizedBox.shrink();
 
+    // Thẻ cao và rộng theo cỡ chữ của máy, không thì chữ to bị tràn.
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
     return SizedBox(
-      height: 92,
+      height: 96 * scale.clamp(1, 2),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
@@ -231,7 +234,7 @@ class _IndexStrip extends StatelessWidget {
           return GestureDetector(
             onTap: () => context.push('/indexes/${idx.code}'),
             child: SizedBox(
-              width: 156,
+              width: 160 * scale.clamp(1, 2),
               child: NeuSectionCard(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
@@ -271,7 +274,9 @@ class _IndexStrip extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'KL ${MarketFormat.compactVolume(idx.volume)}',
+                      context.l10n.volumeShort(
+                        MarketFormat.compactVolume(idx.volume),
+                      ),
                       style: AppTextStyles.caption.copyWith(
                         color: palette.textSecondary,
                       ),
@@ -307,8 +312,10 @@ class _BreadthCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
             children: [
               Text(
                 l10n.overviewBreadth,
@@ -318,7 +325,7 @@ class _BreadthCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${b.tradedSymbols} mã khớp',
+                context.l10n.tradedSymbols(b.tradedSymbols),
                 style: AppTextStyles.labelNumber.copyWith(
                   color: palette.textSecondary,
                 ),
@@ -355,21 +362,22 @@ class _BreadthCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.sm,
             children: [
               Text(
-                '▲ ${b.advancing}${b.ceiling != null ? ' (${b.ceiling} Trần)' : ''}',
+                '▲ ${b.advancing}${b.ceiling != null ? context.l10n.ceilingCount(b.ceiling!) : ''}',
                 style: AppTextStyles.labelNumber.copyWith(color: market.up),
               ),
               Text(
-                '${b.unchanged} Tham chiếu',
+                context.l10n.unchangedCount(b.unchanged),
                 style: AppTextStyles.labelNumber.copyWith(
                   color: market.reference,
                 ),
               ),
               Text(
-                '▼ ${b.declining}${b.floor != null ? ' (${b.floor} Sàn)' : ''}',
+                '▼ ${b.declining}${b.floor != null ? context.l10n.floorCount(b.floor!) : ''}',
                 style: AppTextStyles.labelNumber.copyWith(color: market.down),
               ),
             ],
@@ -408,7 +416,11 @@ class _BreadthCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Ròng ${MarketFormat.compactVolume(overview.foreignFlow.netVolume)}',
+                    context.l10n.netFlow(
+                      MarketFormat.compactVolume(
+                        overview.foreignFlow.netVolume,
+                      ),
+                    ),
                     style: AppTextStyles.labelNumber.copyWith(
                       color: (overview.foreignFlow.netVolume ?? 0) >= 0
                           ? market.up
@@ -520,7 +532,9 @@ class _HeatmapCard extends StatelessWidget {
             items: const ['INDUSTRY', 'THEME'],
             selected: heatmap.kind,
             onChanged: onKindChanged,
-            labelBuilder: (k) => k == 'INDUSTRY' ? 'Ngành' : 'Chủ đề',
+            labelBuilder: (k) => k == 'INDUSTRY'
+                ? context.l10n.kindIndustry
+                : context.l10n.kindTheme,
           ),
           const SizedBox(height: AppSpacing.sm),
           LoadingOverlay(

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -40,9 +41,8 @@ class GroupMembersScreen extends StatelessWidget {
           child: SafeArea(
             child: switch (state.status) {
               RequestStatus.failure => NeuErrorView(
-                message: AppLocalizations.of(
-                  context,
-                ).apiError(state.errorKey ?? 'unknown'),
+                message: AppLocalizations.of(context)
+                    .apiError(state.errorKey ?? 'unknown'),
                 onRetry: () => context.read<GroupMembersCubit>().load(),
               ),
               RequestStatus.success => _MemberList(state: state),
@@ -81,7 +81,10 @@ class _MemberList extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${state.label} (${state.rows.length} mã)',
+                      context.l10n.groupTitle(
+                        state.label ?? '',
+                        state.rows.length,
+                      ),
                       style: AppTextStyles.headline.copyWith(
                         color: palette.textPrimary,
                         fontSize: 15,
@@ -90,7 +93,9 @@ class _MemberList extends StatelessWidget {
                     if (state.observedOn != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Cập nhật: ${state.observedOn}',
+                        context.l10n.updatedOn(
+                          MarketFormat.isoDate(state.observedOn),
+                        ),
                         style: AppTextStyles.caption.copyWith(
                           color: palette.textSecondary,
                         ),

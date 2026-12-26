@@ -804,6 +804,168 @@ abstract class AppLocalizations {
   /// **'Screener'**
   String get marketTabScreener;
 
+  /// No description provided for @passwordChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get passwordChange;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We will email you a 6-digit code.'**
+  String get passwordHint;
+
+  /// No description provided for @passwordSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If the account exists, a code has been sent to its email. It expires in 5 minutes.'**
+  String get passwordSentHint;
+
+  /// No description provided for @passwordSentOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A code has been sent to your email. It expires in 5 minutes.'**
+  String get passwordSentOwnHint;
+
+  /// No description provided for @passwordCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get passwordCurrent;
+
+  /// No description provided for @passwordNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get passwordNew;
+
+  /// No description provided for @passwordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat new password'**
+  String get passwordConfirm;
+
+  /// No description provided for @passwordSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get passwordSendCode;
+
+  /// No description provided for @passwordResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get passwordResend;
+
+  /// No description provided for @passwordSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set new password'**
+  String get passwordSubmit;
+
+  /// No description provided for @passwordFillAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in all fields.'**
+  String get passwordFillAll;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two new passwords do not match.'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated. Please sign in again.'**
+  String get passwordDone;
+
+  /// No description provided for @mlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking & forecast'**
+  String get mlTitle;
+
+  /// No description provided for @mlSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: full update 19:30 Mon–Fri, crypto 07:15 daily.'**
+  String get mlSchedule;
+
+  /// No description provided for @mlDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Full daily update'**
+  String get mlDaily;
+
+  /// No description provided for @mlCrypto.
+  ///
+  /// In en, this message translates to:
+  /// **'Crypto only'**
+  String get mlCrypto;
+
+  /// No description provided for @mlRunNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Run now'**
+  String get mlRunNow;
+
+  /// No description provided for @mlCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get mlCancel;
+
+  /// No description provided for @mlReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get mlReload;
+
+  /// No description provided for @mlConfirmDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes several minutes and may send real notifications to ranking subscribers.'**
+  String get mlConfirmDaily;
+
+  /// No description provided for @mlConfirmCrypto.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetches crypto prices and refreshes forecasts.'**
+  String get mlConfirmCrypto;
+
+  /// No description provided for @mlSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mlSuccess;
+
+  /// No description provided for @mlFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get mlFailed;
+
+  /// No description provided for @mlNeverRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Never run'**
+  String get mlNeverRun;
+
+  /// No description provided for @mlManual.
+  ///
+  /// In en, this message translates to:
+  /// **'manual'**
+  String get mlManual;
+
+  /// No description provided for @mlScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'scheduled'**
+  String get mlScheduled;
+
   /// No description provided for @marketTabCrypto.
   ///
   /// In en, this message translates to:
@@ -893,6 +1055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New watchlist'**
   String get watchlistCreate;
+
+  /// No description provided for @watchlistRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename list'**
+  String get watchlistRename;
 
   /// No description provided for @watchlistNameHint.
   ///
@@ -1005,7 +1173,7 @@ abstract class AppLocalizations {
   /// Translated error messages keyed by backend error code.
   ///
   /// In en, this message translates to:
-  /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} other{Something went wrong. Please try again.}}'**
+  /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} other{Something went wrong. Please try again.}}'**
   String apiError(String code);
 
   /// No description provided for @rankingTitle.
@@ -1157,6 +1325,852 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rank {rank}/{total}'**
   String rankingPosition(String rank, String total);
+
+  /// No description provided for @sessionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {date}'**
+  String sessionOn(Object date);
+
+  /// No description provided for @volumeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Vol {value}'**
+  String volumeShort(Object value);
+
+  /// No description provided for @tradedSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} traded'**
+  String tradedSymbols(Object count);
+
+  /// No description provided for @ceilingCount.
+  ///
+  /// In en, this message translates to:
+  /// **' ({count} ceiling)'**
+  String ceilingCount(Object count);
+
+  /// No description provided for @floorCount.
+  ///
+  /// In en, this message translates to:
+  /// **' ({count} floor)'**
+  String floorCount(Object count);
+
+  /// No description provided for @unchangedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unchanged'**
+  String unchangedCount(Object count);
+
+  /// No description provided for @netFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Net {value}'**
+  String netFlow(Object value);
+
+  /// No description provided for @kindIndustry.
+  ///
+  /// In en, this message translates to:
+  /// **'Industry'**
+  String get kindIndustry;
+
+  /// No description provided for @kindTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get kindTheme;
+
+  /// No description provided for @chartNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No candle data'**
+  String get chartNoData;
+
+  /// No description provided for @sortValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get sortValue;
+
+  /// No description provided for @sortChange.
+  ///
+  /// In en, this message translates to:
+  /// **'% Chg'**
+  String get sortChange;
+
+  /// No description provided for @sortCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol'**
+  String get sortCode;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @presetBreakout.
+  ///
+  /// In en, this message translates to:
+  /// **'Up > 3%'**
+  String get presetBreakout;
+
+  /// No description provided for @presetLiquidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Vol > 1M'**
+  String get presetLiquidity;
+
+  /// No description provided for @screenerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stocks match the filters.'**
+  String get screenerEmpty;
+
+  /// No description provided for @screenerAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced filters'**
+  String get screenerAdvanced;
+
+  /// No description provided for @screenerMinRsi.
+  ///
+  /// In en, this message translates to:
+  /// **'Min RSI (e.g. 30)'**
+  String get screenerMinRsi;
+
+  /// No description provided for @screenerMaxRsi.
+  ///
+  /// In en, this message translates to:
+  /// **'Max RSI (e.g. 70)'**
+  String get screenerMaxRsi;
+
+  /// No description provided for @screenerMinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Min % change (e.g. 2)'**
+  String get screenerMinChange;
+
+  /// No description provided for @screenerMinVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Min volume (e.g. 500000)'**
+  String get screenerMinVolume;
+
+  /// No description provided for @screenerApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get screenerApply;
+
+  /// No description provided for @volumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volumeLabel;
+
+  /// No description provided for @allLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allLabel;
+
+  /// No description provided for @searchNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No symbol found for \"{query}\"'**
+  String searchNotFound(Object query);
+
+  /// No description provided for @symbolCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} symbols'**
+  String symbolCount(Object count);
+
+  /// No description provided for @resultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String resultCount(Object count);
+
+  /// No description provided for @constituents.
+  ///
+  /// In en, this message translates to:
+  /// **'Constituents ({count})'**
+  String constituents(Object count);
+
+  /// No description provided for @groupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({count})'**
+  String groupTitle(Object name, Object count);
+
+  /// No description provided for @updatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated: {date}'**
+  String updatedOn(Object date);
+
+  /// No description provided for @watchlistNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No watchlists yet.'**
+  String get watchlistNone;
+
+  /// No description provided for @watchlistAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add symbol (e.g. FPT)'**
+  String get watchlistAddHint;
+
+  /// No description provided for @watchlistEmptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" has no symbols yet.'**
+  String watchlistEmptyList(Object name);
+
+  /// No description provided for @watchlistDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"'**
+  String watchlistDelete(Object name);
+
+  /// No description provided for @alertsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No price alerts yet.'**
+  String get alertsNone;
+
+  /// No description provided for @actualValue.
+  ///
+  /// In en, this message translates to:
+  /// **'actual'**
+  String get actualValue;
+
+  /// No description provided for @pickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {code} to a list'**
+  String pickerTitle(Object code);
+
+  /// No description provided for @pickerNewList.
+  ///
+  /// In en, this message translates to:
+  /// **'Or create a new list...'**
+  String get pickerNewList;
+
+  /// No description provided for @pickerCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & add {code}'**
+  String pickerCreate(Object code);
+
+  /// No description provided for @alertSymbolHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock symbol (e.g. FPT)'**
+  String get alertSymbolHint;
+
+  /// No description provided for @alertThresholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger threshold'**
+  String get alertThresholdHint;
+
+  /// No description provided for @alertNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get alertNoteHint;
+
+  /// No description provided for @cryptoWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for price…'**
+  String get cryptoWaiting;
+
+  /// No description provided for @chartLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the chart'**
+  String get chartLoadFailed;
+
+  /// No description provided for @cryptoUtc.
+  ///
+  /// In en, this message translates to:
+  /// **'Days follow UTC (a new candle starts at 7:00 Vietnam time).'**
+  String get cryptoUtc;
+
+  /// No description provided for @cryptoLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load crypto prices'**
+  String get cryptoLoadFailed;
+
+  /// No description provided for @cryptoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'USDT prices from Binance, change against the previous close (UTC).'**
+  String get cryptoNote;
+
+  /// No description provided for @unitDay.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get unitDay;
+
+  /// No description provided for @unitSession.
+  ///
+  /// In en, this message translates to:
+  /// **'sess.'**
+  String get unitSession;
+
+  /// No description provided for @forecastRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the forecast. Retry'**
+  String get forecastRetry;
+
+  /// No description provided for @forecastNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No forecast for this symbol yet.'**
+  String get forecastNone;
+
+  /// No description provided for @forecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price forecast'**
+  String get forecastTitle;
+
+  /// No description provided for @forecastStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Old forecast: newer prices exist.'**
+  String get forecastStale;
+
+  /// No description provided for @forecastMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · from the close of {base} · made {created}'**
+  String forecastMeta(Object model, Object base, Object created);
+
+  /// No description provided for @forecastDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'For reference only, not investment advice. The price estimate is no more accurate than assuming the price stays put.'**
+  String get forecastDisclaimer;
+
+  /// No description provided for @forecastHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Track record'**
+  String get forecastHistory;
+
+  /// No description provided for @forecastUp.
+  ///
+  /// In en, this message translates to:
+  /// **'▲ Up'**
+  String get forecastUp;
+
+  /// No description provided for @forecastDown.
+  ///
+  /// In en, this message translates to:
+  /// **'▼ Down'**
+  String get forecastDown;
+
+  /// No description provided for @forecastFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sideways'**
+  String get forecastFlat;
+
+  /// No description provided for @forecastEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'estimate {price} '**
+  String forecastEstimate(Object price);
+
+  /// No description provided for @forecastConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'confidence {value}%'**
+  String forecastConfidence(Object value);
+
+  /// No description provided for @forecastRange.
+  ///
+  /// In en, this message translates to:
+  /// **'range {low} – {high}'**
+  String forecastRange(Object low, Object high);
+
+  /// No description provided for @methodModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get methodModel;
+
+  /// No description provided for @methodNaive.
+  ///
+  /// In en, this message translates to:
+  /// **'Naive guess'**
+  String get methodNaive;
+
+  /// No description provided for @methodMa.
+  ///
+  /// In en, this message translates to:
+  /// **'20 average'**
+  String get methodMa;
+
+  /// No description provided for @accuracyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast accuracy'**
+  String get accuracyTitle;
+
+  /// No description provided for @accuracyLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the figures'**
+  String get accuracyLoadFailed;
+
+  /// No description provided for @accuracyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tested on 2021–2025 data. Higher \"direction hit\" and lower \"price error\" are better. Guessing among three directions gets about 33%.'**
+  String get accuracyIntro;
+
+  /// No description provided for @accuracyPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published forecasts'**
+  String get accuracyPublished;
+
+  /// No description provided for @accuracyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No forecast has come due yet.'**
+  String get accuracyNone;
+
+  /// No description provided for @accuracyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{horizon} {unit}: {rate}% right of {rows} forecasts'**
+  String accuracyLine(Object horizon, Object unit, Object rate, Object rows);
+
+  /// No description provided for @accuracyInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Price within range'**
+  String get accuracyInRange;
+
+  /// No description provided for @accuracyHit.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction hit'**
+  String get accuracyHit;
+
+  /// No description provided for @accuracyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Price error'**
+  String get accuracyError;
+
+  /// No description provided for @accuracyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'The price range aims for 80%.'**
+  String get accuracyTarget;
+
+  /// No description provided for @finIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get finIncome;
+
+  /// No description provided for @finBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance sheet'**
+  String get finBalance;
+
+  /// No description provided for @finCashflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get finCashflow;
+
+  /// No description provided for @finNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No such statement yet.'**
+  String get finNone;
+
+  /// No description provided for @finUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'VND billion'**
+  String get finUnit;
+
+  /// No description provided for @priceCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Ceiling'**
+  String get priceCeiling;
+
+  /// No description provided for @priceReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get priceReference;
+
+  /// No description provided for @priceFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get priceFloor;
+
+  /// No description provided for @totalVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Total volume'**
+  String get totalVolume;
+
+  /// No description provided for @totalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total value'**
+  String get totalValue;
+
+  /// No description provided for @indicatorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load {name}.'**
+  String indicatorFailed(Object name);
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the indicators mean'**
+  String get guideTitle;
+
+  /// No description provided for @replayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop replay'**
+  String get replayOff;
+
+  /// No description provided for @technicalSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical signal'**
+  String get technicalSignal;
+
+  /// No description provided for @valuationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No valuation data yet.'**
+  String get valuationNone;
+
+  /// No description provided for @marketCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Market cap'**
+  String get marketCap;
+
+  /// No description provided for @byQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get byQuarter;
+
+  /// No description provided for @byYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get byYear;
+
+  /// No description provided for @statementsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No financial statements yet.'**
+  String get statementsNone;
+
+  /// No description provided for @eventsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No corporate events yet.'**
+  String get eventsNone;
+
+  /// No description provided for @sharesHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding share history'**
+  String get sharesHistory;
+
+  /// No description provided for @sessionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No session data yet.'**
+  String get sessionsNone;
+
+  /// No description provided for @signalBullish.
+  ///
+  /// In en, this message translates to:
+  /// **'Bullish'**
+  String get signalBullish;
+
+  /// No description provided for @signalBearish.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearish'**
+  String get signalBearish;
+
+  /// No description provided for @signalOverbought.
+  ///
+  /// In en, this message translates to:
+  /// **'Overbought'**
+  String get signalOverbought;
+
+  /// No description provided for @signalOversold.
+  ///
+  /// In en, this message translates to:
+  /// **'Oversold'**
+  String get signalOversold;
+
+  /// No description provided for @signalNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get signalNeutral;
+
+  /// No description provided for @btRsiRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy when RSI drops to 30 (oversold), sell when it reaches 70 (overbought). The two period fields are not used.'**
+  String get btRsiRule;
+
+  /// No description provided for @btCrossRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy when the short average ({fast} candles) crosses above the long one ({slow} candles), sell when it crosses below.'**
+  String btCrossRule(Object fast, Object slow);
+
+  /// No description provided for @btEmaNote.
+  ///
+  /// In en, this message translates to:
+  /// **' EMA weighs recent prices more than SMA.'**
+  String get btEmaNote;
+
+  /// No description provided for @btIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A backtest replays a trading rule on past prices: what you would have gained or lost by following it. No real order is placed, and past results do not guarantee future ones.'**
+  String get btIntro;
+
+  /// No description provided for @btSma.
+  ///
+  /// In en, this message translates to:
+  /// **'SMA cross'**
+  String get btSma;
+
+  /// No description provided for @btEma.
+  ///
+  /// In en, this message translates to:
+  /// **'EMA cross'**
+  String get btEma;
+
+  /// No description provided for @btRsi.
+  ///
+  /// In en, this message translates to:
+  /// **'RSI reversal'**
+  String get btRsi;
+
+  /// No description provided for @btCapital.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting capital (VND)'**
+  String get btCapital;
+
+  /// No description provided for @btFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Short (10)'**
+  String get btFast;
+
+  /// No description provided for @btSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Long (30)'**
+  String get btSlow;
+
+  /// No description provided for @btRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run backtest'**
+  String get btRun;
+
+  /// No description provided for @btReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get btReturn;
+
+  /// No description provided for @btHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy and hold'**
+  String get btHold;
+
+  /// No description provided for @btWinRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Win rate'**
+  String get btWinRate;
+
+  /// No description provided for @btDrawdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Max drawdown'**
+  String get btDrawdown;
+
+  /// No description provided for @btTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Trades'**
+  String get btTrades;
+
+  /// No description provided for @btResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result ({count} trades)'**
+  String btResult(Object count);
+
+  /// No description provided for @guideSmaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMA · Price average'**
+  String get guideSmaTitle;
+
+  /// No description provided for @guideSmaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Average close of the last 14 candles, to see the trend with less noise. Price above the line usually means rising, below means falling.'**
+  String get guideSmaBody;
+
+  /// No description provided for @guideEmaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'EMA · Weighted to recent prices'**
+  String get guideEmaTitle;
+
+  /// No description provided for @guideEmaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Like SMA but recent sessions count more, so it turns sooner.'**
+  String get guideEmaBody;
+
+  /// No description provided for @guideBollingerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BOLLINGER · Range bands'**
+  String get guideBollingerTitle;
+
+  /// No description provided for @guideBollingerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Three lines: the middle is the average price, the outer two mark its usual range. Wide bands mean big swings. Touching the upper edge is high for recent times, the lower edge is low.'**
+  String get guideBollingerBody;
+
+  /// No description provided for @guideVwapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'VWAP · Average traded price'**
+  String get guideVwapTitle;
+
+  /// No description provided for @guideVwapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Average price over 14 candles, weighted by how many shares traded. Price above it is dearer than what most buyers paid.'**
+  String get guideVwapBody;
+
+  /// No description provided for @guideRsiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RSI · Overbought or oversold'**
+  String get guideRsiTitle;
+
+  /// No description provided for @guideRsiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs from 0 to 100. Above 70: rose fast, may pull back. Below 30: fell hard, may rebound.'**
+  String get guideRsiBody;
+
+  /// No description provided for @guideMacdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MACD · Trend momentum'**
+  String get guideMacdTitle;
+
+  /// No description provided for @guideMacdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap between the short and long price averages. Above 0 and rising means a strengthening rise; below 0 and falling means a decline.'**
+  String get guideMacdBody;
+
+  /// No description provided for @guideStochasticTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'STOCHASTIC · Position in the recent range'**
+  String get guideStochasticTitle;
+
+  /// No description provided for @guideStochasticBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs from 0 to 100: whether the close is near the 14-candle high or low. Above 80 is near the high, below 20 near the low.'**
+  String get guideStochasticBody;
+
+  /// No description provided for @guideAtrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ATR · Range of movement'**
+  String get guideAtrTitle;
+
+  /// No description provided for @guideAtrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How much price typically moves per candle. Higher means more risk. It does not say up or down.'**
+  String get guideAtrBody;
+
+  /// No description provided for @guideMomentumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MOMENTUM · Price momentum'**
+  String get guideMomentumTitle;
+
+  /// No description provided for @guideMomentumBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How far the price is above or below 14 candles ago. Above 0 means it is up since then.'**
+  String get guideMomentumBody;
+
+  /// No description provided for @guideOnPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn on the price chart (several at once)'**
+  String get guideOnPrice;
+
+  /// No description provided for @guideBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn in the lower pane (one at a time)'**
+  String get guideBelow;
+
+  /// No description provided for @guideFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'A candle is one period of the chosen frame: 1D is a day, 1W a week. No indicator predicts prices for certain.'**
+  String get guideFooter;
 }
 
 class _AppLocalizationsDelegate

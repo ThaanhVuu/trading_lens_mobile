@@ -72,7 +72,7 @@ class _CryptoSectionState extends State<CryptoSection> {
     final palette = context.palette;
     if (_failed) {
       return NeuErrorView(
-        message: 'Không tải được giá tiền số',
+        message: context.l10n.cryptoLoadFailed,
         onRetry: _load,
       );
     }
@@ -124,7 +124,7 @@ class _CryptoSectionState extends State<CryptoSection> {
           const SizedBox(height: AppSpacing.sm),
         ],
         Text(
-          'Giá USDT theo Binance, thay đổi so với giá đóng cửa hôm trước (UTC).',
+          context.l10n.cryptoNote,
           style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
         ),
       ],

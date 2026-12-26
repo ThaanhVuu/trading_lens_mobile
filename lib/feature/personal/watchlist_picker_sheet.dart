@@ -52,7 +52,7 @@ Future<void> showAddToWatchlistSheet(
   String newName = '';
   await showNeuBottomSheet<void>(
     context: context,
-    title: 'Thêm $symbolCode vào danh sách',
+    title: context.l10n.pickerTitle(symbolCode),
     builder: (ctx) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -77,7 +77,7 @@ Future<void> showAddToWatchlistSheet(
                   ),
                 ),
                 Text(
-                  '${w.symbolCount} mã',
+                  context.l10n.symbolCount(w.symbolCount),
                   style: AppTextStyles.caption.copyWith(
                     color: ctx.palette.textSecondary,
                   ),
@@ -89,7 +89,7 @@ Future<void> showAddToWatchlistSheet(
         ],
         const SizedBox(height: AppSpacing.sm),
         InputField(
-          placeholder: 'Hoặc tạo danh sách mới...',
+          placeholder: context.l10n.pickerNewList,
           icon: CupertinoIcons.add,
           onChanged: (v) => newName = v,
         ),
@@ -105,7 +105,7 @@ Future<void> showAddToWatchlistSheet(
             });
           },
           child: Text(
-            'Tạo & thêm $symbolCode',
+            context.l10n.pickerCreate(symbolCode),
             style: AppTextStyles.headline.copyWith(
               color: ctx.palette.accent,
               fontSize: 15,
@@ -168,7 +168,7 @@ Future<void> showCreateAlertSheet(
             SymbolSearchField(
               controller: symbol,
               search: getIt<MarketRepository>().searchSymbols,
-              placeholder: 'Mã cổ phiếu (vd: FPT)',
+              placeholder: context.l10n.alertSymbolHint,
               icon: CupertinoIcons.tag,
               onCodeChanged: (v) => code = v,
             ),
@@ -212,14 +212,14 @@ Future<void> showCreateAlertSheet(
             ),
             const SizedBox(height: AppSpacing.sm),
             InputField(
-              placeholder: 'Ngưỡng kích hoạt',
+              placeholder: context.l10n.alertThresholdHint,
               icon: CupertinoIcons.slider_horizontal_3,
               keyboardType: TextInputType.number,
               onChanged: (v) => threshold = v,
             ),
             const SizedBox(height: AppSpacing.sm),
             InputField(
-              placeholder: 'Ghi chú (tùy chọn)',
+              placeholder: context.l10n.alertNoteHint,
               icon: CupertinoIcons.text_alignleft,
               onChanged: (v) => note = v,
             ),

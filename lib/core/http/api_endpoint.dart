@@ -9,6 +9,10 @@ abstract final class ApiEndpoints {
   static const logout = '/identity/auth/logout';
   static const logoutAll = '/identity/auth/logout-all';
   static const devices = '/identity/devices';
+  static const passwordForgot = '/identity/auth/password/forgot';
+  static const passwordReset = '/identity/auth/password/reset';
+  static const passwordChangeOtp = '/identity/users/me/password/otp';
+  static const passwordChange = '/identity/users/me/password';
   static const jwks = '/identity/.well-known/jwks.json';
 
   // ── Identity: Users & IAM ─────────────────────────────────────────────────
@@ -96,6 +100,9 @@ abstract final class ApiEndpoints {
   // ── Market: Realtime & Admin Sync ─────────────────────────────────────────
   static const realtimeSnapshot = '/market/realtime/snapshot';
   static const system = '/market/admin/system';
+  static const mlStatus = '/market/admin/ml/status';
+  static String mlRun(String pipeline) =>
+      '/market/admin/ml/run/${pipeline.toUpperCase()}';
   static const syncStatus = '/market/sync/status';
   static const syncRuns = '/market/sync/runs';
   static const syncRun = '/market/sync/run';

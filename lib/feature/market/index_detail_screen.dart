@@ -119,7 +119,7 @@ class _IndexDetailBody extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(
-                  'Thành phần (${state.memberCount} mã)',
+                  context.l10n.constituents(state.memberCount),
                   style: AppTextStyles.headline.copyWith(
                     color: palette.textPrimary,
                     fontSize: 15,
@@ -153,7 +153,7 @@ class _IndexDetailBody extends StatelessWidget {
             child: state.loadingMore
                 ? CupertinoActivityIndicator(color: palette.accent)
                 : Text(
-                    'Tải thêm',
+                    context.l10n.loadMore,
                     style: AppTextStyles.label.copyWith(
                       color: palette.accent,
                       fontWeight: FontWeight.w700,

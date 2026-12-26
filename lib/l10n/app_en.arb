@@ -45,21 +45,48 @@
   "authResendOtp": "Resend code",
   "authResendOtpIn": "Resend code in {seconds}s",
   "authOtpResent": "A new code has been sent.",
-  "@authResendOtpIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@authResendOtpIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "newsOpenOriginal": "View original page",
   "symbolSearchEmpty": "No matching symbol.",
   "calendarDaysLeft": "{days} days left",
-  "@calendarDaysLeft": {"placeholders": {"days": {"type": "int"}}},
+  "@calendarDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "calendarToday": "today",
   "calendarReleased": "released",
   "calendarItemCount": "{count} releases on this day",
-  "@calendarItemCount": {"placeholders": {"count": {"type": "int"}}},
+  "@calendarItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "calendarNoItems": "Could not extract the release list for this day.",
   "calendarOpenSource": "Open source document (PDF)",
   "adminSystemTitle": "Server",
   "adminSystemDisk": "Disk",
   "adminSystemUptime": "Up {days}d {hours}h",
-  "@adminSystemUptime": {"placeholders": {"days": {"type": "int"}, "hours": {"type": "int"}}},
+  "@adminSystemUptime": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "newsEmpty": "Nothing here yet.",
   "newsLoadMoreRetry": "Could not load, tap to retry",
   "authConfirmOtp": "Confirm OTP",
@@ -77,7 +104,13 @@
   "devicesRetry": "Retry",
   "devicesLoadFailed": "Could not load your devices.",
   "devicesRevokeFailed": "Could not sign out the device.",
-  "@devicesLastSeen": {"placeholders": {"time": {"type": "String"}}},
+  "@devicesLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "authLogout": "Sign out",
   "authLogoutAll": "Sign out all devices",
   "authGuestPrompt": "Sign in to save watchlists and price alerts.",
@@ -123,6 +156,33 @@
   "marketTabBoard": "Board",
   "marketTabIndexes": "Indexes & Groups",
   "marketTabScreener": "Screener",
+  "passwordChange": "Change password",
+  "passwordHint": "We will email you a 6-digit code.",
+  "passwordSentHint": "If the account exists, a code has been sent to its email. It expires in 5 minutes.",
+  "passwordSentOwnHint": "A code has been sent to your email. It expires in 5 minutes.",
+  "passwordCurrent": "Current password",
+  "passwordNew": "New password",
+  "passwordConfirm": "Repeat new password",
+  "passwordSendCode": "Send code",
+  "passwordResend": "Send a new code",
+  "passwordSubmit": "Set new password",
+  "passwordFillAll": "Fill in all fields.",
+  "passwordMismatch": "The two new passwords do not match.",
+  "passwordDone": "Password updated. Please sign in again.",
+  "mlTitle": "Ranking & forecast",
+  "mlSchedule": "Automatic: full update 19:30 Mon–Fri, crypto 07:15 daily.",
+  "mlDaily": "Full daily update",
+  "mlCrypto": "Crypto only",
+  "mlRunNow": "Run now",
+  "mlCancel": "Cancel",
+  "mlReload": "Reload",
+  "mlConfirmDaily": "Takes several minutes and may send real notifications to ranking subscribers.",
+  "mlConfirmCrypto": "Fetches crypto prices and refreshes forecasts.",
+  "mlSuccess": "Done",
+  "mlFailed": "Failed",
+  "mlNeverRun": "Never run",
+  "mlManual": "manual",
+  "mlScheduled": "scheduled",
   "marketTabCrypto": "Crypto",
   "marketSearchHint": "Search symbol, company, index...",
   "marketFilter": "Filter",
@@ -138,6 +198,7 @@
   "stockDetailAlert": "Alert",
   "watchlistTitle": "Watchlists",
   "watchlistCreate": "New watchlist",
+  "watchlistRename": "Rename list",
   "watchlistNameHint": "Watchlist name",
   "watchlistAlerts": "Price alerts",
   "alertCreate": "New alert",
@@ -156,7 +217,7 @@
   "adminIamUsersTab": "Managed users",
   "adminIamYourGroup": "Your group",
   "adminIamAddChild": "Add child",
-  "apiError": "{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} other{Something went wrong. Please try again.}}",
+  "apiError": "{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} other{Something went wrong. Please try again.}}",
   "@apiError": {
     "description": "Translated error messages keyed by backend error code.",
     "placeholders": {
@@ -218,6 +279,180 @@
       "total": {
         "type": "String"
       }
+    }
+  },
+  "sessionOn": "Session {date}",
+  "volumeShort": "Vol {value}",
+  "tradedSymbols": "{count} traded",
+  "ceilingCount": " ({count} ceiling)",
+  "floorCount": " ({count} floor)",
+  "unchangedCount": "{count} unchanged",
+  "netFlow": "Net {value}",
+  "kindIndustry": "Industry",
+  "kindTheme": "Theme",
+  "chartNoData": "No candle data",
+  "sortValue": "Value",
+  "sortChange": "% Chg",
+  "sortCode": "Symbol",
+  "loadMore": "Load more",
+  "presetBreakout": "Up > 3%",
+  "presetLiquidity": "Vol > 1M",
+  "screenerEmpty": "No stocks match the filters.",
+  "screenerAdvanced": "Advanced filters",
+  "screenerMinRsi": "Min RSI (e.g. 30)",
+  "screenerMaxRsi": "Max RSI (e.g. 70)",
+  "screenerMinChange": "Min % change (e.g. 2)",
+  "screenerMinVolume": "Min volume (e.g. 500000)",
+  "screenerApply": "Apply filters",
+  "volumeLabel": "Volume",
+  "allLabel": "All",
+  "searchNotFound": "No symbol found for \"{query}\"",
+  "symbolCount": "{count} symbols",
+  "resultCount": "{count} results",
+  "constituents": "Constituents ({count})",
+  "groupTitle": "{name} ({count})",
+  "updatedOn": "Updated: {date}",
+  "watchlistNone": "No watchlists yet.",
+  "watchlistAddHint": "Add symbol (e.g. FPT)",
+  "watchlistEmptyList": "\"{name}\" has no symbols yet.",
+  "watchlistDelete": "Delete \"{name}\"",
+  "alertsNone": "No price alerts yet.",
+  "actualValue": "actual",
+  "pickerTitle": "Add {code} to a list",
+  "pickerNewList": "Or create a new list...",
+  "pickerCreate": "Create & add {code}",
+  "alertSymbolHint": "Stock symbol (e.g. FPT)",
+  "alertThresholdHint": "Trigger threshold",
+  "alertNoteHint": "Note (optional)",
+  "cryptoWaiting": "Waiting for price…",
+  "chartLoadFailed": "Could not load the chart",
+  "cryptoUtc": "Days follow UTC (a new candle starts at 7:00 Vietnam time).",
+  "cryptoLoadFailed": "Could not load crypto prices",
+  "cryptoNote": "USDT prices from Binance, change against the previous close (UTC).",
+  "unitDay": "days",
+  "unitSession": "sess.",
+  "forecastRetry": "Could not load the forecast. Retry",
+  "forecastNone": "No forecast for this symbol yet.",
+  "forecastTitle": "Price forecast",
+  "forecastStale": "Old forecast: newer prices exist.",
+  "forecastMeta": "{model} · from the close of {base} · made {created}",
+  "forecastDisclaimer": "For reference only, not investment advice. The price estimate is no more accurate than assuming the price stays put.",
+  "forecastHistory": "Track record",
+  "forecastUp": "▲ Up",
+  "forecastDown": "▼ Down",
+  "forecastFlat": "Sideways",
+  "forecastEstimate": "estimate {price} ",
+  "forecastConfidence": "confidence {value}%",
+  "forecastRange": "range {low} – {high}",
+  "methodModel": "Model",
+  "methodNaive": "Naive guess",
+  "methodMa": "20 average",
+  "accuracyTitle": "Forecast accuracy",
+  "accuracyLoadFailed": "Could not load the figures",
+  "accuracyIntro": "Tested on 2021–2025 data. Higher \"direction hit\" and lower \"price error\" are better. Guessing among three directions gets about 33%.",
+  "accuracyPublished": "Published forecasts",
+  "accuracyNone": "No forecast has come due yet.",
+  "accuracyLine": "{horizon} {unit}: {rate}% right of {rows} forecasts",
+  "accuracyInRange": "Price within range",
+  "accuracyHit": "Direction hit",
+  "accuracyError": "Price error",
+  "accuracyTarget": "The price range aims for 80%.",
+  "finIncome": "Income",
+  "finBalance": "Balance sheet",
+  "finCashflow": "Cash flow",
+  "finNone": "No such statement yet.",
+  "finUnit": "VND billion",
+  "priceCeiling": "Ceiling",
+  "priceReference": "Reference",
+  "priceFloor": "Floor",
+  "totalVolume": "Total volume",
+  "totalValue": "Total value",
+  "indicatorFailed": "Could not load {name}.",
+  "guideTitle": "What the indicators mean",
+  "replayOff": "Stop replay",
+  "technicalSignal": "Technical signal",
+  "valuationNone": "No valuation data yet.",
+  "marketCap": "Market cap",
+  "byQuarter": "Quarterly",
+  "byYear": "Yearly",
+  "statementsNone": "No financial statements yet.",
+  "eventsNone": "No corporate events yet.",
+  "sharesHistory": "Outstanding share history",
+  "sessionsNone": "No session data yet.",
+  "signalBullish": "Bullish",
+  "signalBearish": "Bearish",
+  "signalOverbought": "Overbought",
+  "signalOversold": "Oversold",
+  "signalNeutral": "Neutral",
+  "btRsiRule": "Buy when RSI drops to 30 (oversold), sell when it reaches 70 (overbought). The two period fields are not used.",
+  "btCrossRule": "Buy when the short average ({fast} candles) crosses above the long one ({slow} candles), sell when it crosses below.",
+  "btEmaNote": " EMA weighs recent prices more than SMA.",
+  "btIntro": "A backtest replays a trading rule on past prices: what you would have gained or lost by following it. No real order is placed, and past results do not guarantee future ones.",
+  "btSma": "SMA cross",
+  "btEma": "EMA cross",
+  "btRsi": "RSI reversal",
+  "btCapital": "Starting capital (VND)",
+  "btFast": "Short (10)",
+  "btSlow": "Long (30)",
+  "btRun": "Run backtest",
+  "btReturn": "Return",
+  "btHold": "Buy and hold",
+  "btWinRate": "Win rate",
+  "btDrawdown": "Max drawdown",
+  "btTrades": "Trades",
+  "btResult": "Result ({count} trades)",
+  "guideSmaTitle": "SMA · Price average",
+  "guideSmaBody": "Average close of the last 14 candles, to see the trend with less noise. Price above the line usually means rising, below means falling.",
+  "guideEmaTitle": "EMA · Weighted to recent prices",
+  "guideEmaBody": "Like SMA but recent sessions count more, so it turns sooner.",
+  "guideBollingerTitle": "BOLLINGER · Range bands",
+  "guideBollingerBody": "Three lines: the middle is the average price, the outer two mark its usual range. Wide bands mean big swings. Touching the upper edge is high for recent times, the lower edge is low.",
+  "guideVwapTitle": "VWAP · Average traded price",
+  "guideVwapBody": "Average price over 14 candles, weighted by how many shares traded. Price above it is dearer than what most buyers paid.",
+  "guideRsiTitle": "RSI · Overbought or oversold",
+  "guideRsiBody": "Runs from 0 to 100. Above 70: rose fast, may pull back. Below 30: fell hard, may rebound.",
+  "guideMacdTitle": "MACD · Trend momentum",
+  "guideMacdBody": "Gap between the short and long price averages. Above 0 and rising means a strengthening rise; below 0 and falling means a decline.",
+  "guideStochasticTitle": "STOCHASTIC · Position in the recent range",
+  "guideStochasticBody": "Runs from 0 to 100: whether the close is near the 14-candle high or low. Above 80 is near the high, below 20 near the low.",
+  "guideAtrTitle": "ATR · Range of movement",
+  "guideAtrBody": "How much price typically moves per candle. Higher means more risk. It does not say up or down.",
+  "guideMomentumTitle": "MOMENTUM · Price momentum",
+  "guideMomentumBody": "How far the price is above or below 14 candles ago. Above 0 means it is up since then.",
+  "guideOnPrice": "Drawn on the price chart (several at once)",
+  "guideBelow": "Drawn in the lower pane (one at a time)",
+  "guideFooter": "A candle is one period of the chosen frame: 1D is a day, 1W a week. No indicator predicts prices for certain.",
+  "@forecastMeta": {
+    "placeholders": {
+      "model": {},
+      "base": {},
+      "created": {}
+    }
+  },
+  "@forecastRange": {
+    "placeholders": {
+      "low": {},
+      "high": {}
+    }
+  },
+  "@accuracyLine": {
+    "placeholders": {
+      "horizon": {},
+      "unit": {},
+      "rate": {},
+      "rows": {}
+    }
+  },
+  "@btCrossRule": {
+    "placeholders": {
+      "fast": {},
+      "slow": {}
+    }
+  },
+  "@groupTitle": {
+    "placeholders": {
+      "name": {},
+      "count": {}
     }
   }
 }

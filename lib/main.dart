@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
@@ -28,6 +29,7 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
         builder: (context, settings) {
+          MarketFormat.english = settings.locale.languageCode == 'en';
           return CupertinoApp.router(
             debugShowCheckedModeBanner: false,
             title: 'Byte Trading',

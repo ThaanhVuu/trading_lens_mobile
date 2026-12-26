@@ -13,6 +13,25 @@ abstract final class MarketFormat {
   static final _shortDateVi = DateFormat('dd/MM');
   static final _timeVi = DateFormat('HH:mm');
 
+  /// Theo ngôn ngữ đang chọn; chỉ đổi đơn vị chữ, cách viết số giữ nguyên.
+  static bool english = false;
+
+  static String decimal(num? value, [int digits = 2]) {
+    if (value == null || !value.isFinite) return '—';
+    final format = NumberFormat.decimalPatternDigits(
+      locale: 'vi_VN',
+      decimalDigits: digits,
+    );
+    return format.format(value).replaceFirst('-', '−');
+  }
+
+  /// `yyyy-MM-dd` của máy chủ thành `dd/MM/yyyy`.
+  static String isoDate(String? value) {
+    if (value == null) return '—';
+    final parsed = DateTime.tryParse(value);
+    return parsed == null ? value : _dateVi.format(parsed);
+  }
+
   static String price(num? value, {bool withUnit = false}) {
     if (value == null || !value.isFinite) return '—';
     final formatted = _intVi.format(value.round());
@@ -74,9 +93,14 @@ abstract final class MarketFormat {
     if (value == null || !value.isFinite) return '—';
     final abs = value.abs();
     final sign = value < 0 ? '−' : '';
-    if (abs >= 1e12) return '$sign${_dec1Vi.format(abs / 1e12)} nghìn tỷ';
-    if (abs >= 1e9) return '$sign${_intVi.format((abs / 1e9).round())} tỷ';
-    if (abs >= 1e6) return '$sign${_dec1Vi.format(abs / 1e6)} triệu';
+    final (amount, unit) = abs >= 1e12
+        ? (_dec1Vi.format(abs / 1e12), english ? 'tn' : 'nghìn tỷ')
+        : abs >= 1e9
+        ? (_intVi.format((abs / 1e9).round()), english ? 'bn' : 'tỷ')
+        : abs >= 1e6
+        ? (_dec1Vi.format(abs / 1e6), english ? 'm' : 'triệu')
+        : (null, null);
+    if (amount != null) return '$sign$amount $unit';
     return '$sign${_intVi.format(abs.round())}';
   }
 

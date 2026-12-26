@@ -221,7 +221,7 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
         if (active == null)
           NeuEmptyView(
             icon: CupertinoIcons.star,
-            message: 'Chưa có danh sách theo dõi nào.',
+            message: context.l10n.watchlistNone,
             actionLabel: l10n.watchlistCreate,
             onAction: () => _openCreateListSheet(context, cubit),
           )
@@ -229,7 +229,7 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
           SymbolSearchField(
             controller: _symbol,
             search: getIt<MarketRepository>().searchSymbols,
-            placeholder: 'Thêm mã (vd: FPT)',
+            placeholder: context.l10n.watchlistAddHint,
             icon: CupertinoIcons.add,
             onSelected: cubit.addSymbol,
           ),
@@ -237,7 +237,7 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
           if (active.items.isEmpty)
             NeuEmptyView(
               icon: CupertinoIcons.tray,
-              message: 'Danh sách "${active.name}" chưa có mã nào.',
+              message: context.l10n.watchlistEmptyList(active.name),
             )
           else
             NeuSectionCard(
@@ -276,15 +276,36 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
               ),
             ),
           const SizedBox(height: AppSpacing.sm),
-          Align(
-            alignment: Alignment.centerRight,
-            child: CupertinoButton(
-              onPressed: () => cubit.deleteWatchlist(active.id),
-              child: Text(
-                'Xóa danh sách "${active.name}"',
-                style: AppTextStyles.caption.copyWith(color: palette.danger),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              CupertinoButton(
+                onPressed: () => _openNameSheet(
+                  context,
+                  title: l10n.watchlistRename,
+                  action: l10n.watchlistRename,
+                  initial: active.name,
+                  onSubmit: (name) => cubit.renameWatchlist(active.id, name),
+                ),
+                child: Text(
+                  l10n.watchlistRename,
+                  style: AppTextStyles.caption.copyWith(color: palette.accent),
+                ),
               ),
-            ),
+              Flexible(
+                child: CupertinoButton(
+                  onPressed: () => cubit.deleteWatchlist(active.id),
+                  child: Text(
+                    context.l10n.watchlistDelete(active.name),
+                    style: AppTextStyles.caption.copyWith(
+                      color: palette.danger,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ],
@@ -292,31 +313,47 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
   }
 
   void _openCreateListSheet(BuildContext context, WatchlistAlertCubit cubit) {
-    String name = '';
     final l10n = AppLocalizations.of(context);
+    _openNameSheet(
+      context,
+      title: l10n.watchlistCreate,
+      action: l10n.commonCreate,
+      onSubmit: cubit.createWatchlist,
+    );
+  }
+
+  void _openNameSheet(
+    BuildContext context, {
+    required String title,
+    required String action,
+    required ValueChanged<String> onSubmit,
+    String initial = '',
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final name = TextEditingController(text: initial);
     showNeuBottomSheet<void>(
       context: context,
-      title: l10n.watchlistCreate,
+      title: title,
       builder: (ctx) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InputField(
+            controller: name,
             placeholder: l10n.watchlistNameHint,
             icon: CupertinoIcons.star,
-            onChanged: (v) => name = v,
           ),
           const SizedBox(height: AppSpacing.md),
           NeuPressable(
             height: AppSizes.buttonHeight,
             radius: AppRadius.pill,
             onPressed: () {
-              if (name.trim().isNotEmpty) {
-                cubit.createWatchlist(name.trim());
+              if (name.text.trim().isNotEmpty) {
+                onSubmit(name.text.trim());
                 Navigator.of(ctx).pop();
               }
             },
             child: Text(
-              l10n.commonCreate,
+              action,
               style: AppTextStyles.headline.copyWith(
                 color: ctx.palette.accent,
                 fontSize: 15,
@@ -392,9 +429,9 @@ class _AlertsTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         if (state.alerts.isEmpty)
-          const NeuEmptyView(
+          NeuEmptyView(
             icon: CupertinoIcons.bell,
-            message: 'Chưa có cảnh báo giá nào.',
+            message: context.l10n.alertsNone,
           )
         else
           NeuSectionCard(
@@ -441,7 +478,7 @@ class _AlertsTab extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${ev.symbol} · ${ev.metric} ${alertOperatorSymbol(ev.operator)} ${ev.threshold} (thực tế: ${ev.observedValue})',
+                            '${ev.symbol} · ${ev.metric} ${alertOperatorSymbol(ev.operator)} ${ev.threshold} (${context.l10n.actualValue}: ${ev.observedValue})',
                             style: AppTextStyles.labelNumber.copyWith(
                               color: palette.textPrimary,
                             ),

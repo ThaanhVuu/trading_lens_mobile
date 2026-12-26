@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/util/market_format.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -152,6 +154,16 @@ class WatchlistAlertCubit extends Cubit<WatchlistAlertState> {
     }
   }
 
+  Future<void> renameWatchlist(String id, String name) async {
+    if (name.trim().isEmpty) return;
+    try {
+      final updated = await _repo.renameWatchlist(id, name);
+      if (!isClosed) _replaceWatchlist(updated);
+    } on ApiException catch (e) {
+      if (!isClosed) emit(state.copyWith(errorKey: e.l10nKey));
+    }
+  }
+
   Future<void> deleteWatchlist(String id) async {
     try {
       await _repo.deleteWatchlist(id);
@@ -252,7 +264,9 @@ class WatchlistAlertCubit extends Cubit<WatchlistAlertState> {
       emit(
         state.copyWith(
           events: events,
-          message: 'Đã kiểm tra: $triggered cảnh báo kích hoạt',
+          message: MarketFormat.english
+              ? 'Checked: $triggered alerts triggered'
+              : 'Đã kiểm tra: $triggered cảnh báo kích hoạt',
         ),
       );
     } on ApiException catch (e) {

@@ -211,11 +211,11 @@ class _BoardSection extends StatelessWidget {
     final cubit = context.read<MarketCubit>();
     final l10n = AppLocalizations.of(context);
     final exchanges = <String?>[null, 'HOSE', 'HNX', 'UPCOM'];
-    final sorts = const [
-      ('value', 'GTGD'),
-      ('volume', 'KL'),
-      ('changePct', '% Đổi'),
-      ('code', 'Mã'),
+    final sorts = [
+      ('value', context.l10n.sortValue),
+      ('volume', context.l10n.volumeLabel),
+      ('changePct', context.l10n.sortChange),
+      ('code', context.l10n.sortCode),
     ];
 
     return Column(
@@ -261,7 +261,7 @@ class _BoardSection extends StatelessWidget {
             state.status == RequestStatus.success)
           NeuEmptyView(
             icon: CupertinoIcons.search,
-            message: 'Không tìm thấy mã "${state.searchQuery}"',
+            message: context.l10n.searchNotFound(state.searchQuery),
           )
         else ...[
           LoadingOverlay(
@@ -297,7 +297,7 @@ class _BoardSection extends StatelessWidget {
               child: state.loadingMore
                   ? CupertinoActivityIndicator(color: palette.accent)
                   : Text(
-                      'Tải thêm',
+                      context.l10n.loadMore,
                       style: AppTextStyles.label.copyWith(
                         color: palette.accent,
                         fontWeight: FontWeight.w700,
@@ -439,7 +439,7 @@ class _IndexesGroupsSection extends StatelessWidget {
                           ),
                         ),
                         StatusBadge(
-                          label: '${g.symbolCount} mã',
+                          label: context.l10n.symbolCount(g.symbolCount),
                           tone: StatusTone.neutral,
                         ),
                       ],
@@ -464,12 +464,12 @@ class _ScreenerSection extends StatelessWidget {
     final palette = context.palette;
     final cubit = context.read<MarketCubit>();
     final l10n = AppLocalizations.of(context);
-    final presets = const [
-      ('all', 'Tất cả'),
+    final presets = [
+      ('all', context.l10n.allLabel),
       ('oversold', 'RSI < 30'),
       ('overbought', 'RSI > 70'),
-      ('breakout', 'Tăng > 3%'),
-      ('liquidity', 'KL > 1M'),
+      ('breakout', context.l10n.presetBreakout),
+      ('liquidity', context.l10n.presetLiquidity),
     ];
 
     return Column(
@@ -502,7 +502,7 @@ class _ScreenerSection extends StatelessWidget {
         else if (state.screenerRows.isEmpty)
           NeuEmptyView(
             icon: CupertinoIcons.slider_horizontal_3,
-            message: 'Không có cổ phiếu thỏa điều kiện lọc.',
+            message: context.l10n.screenerEmpty,
           )
         else
           LoadingOverlay(
@@ -544,7 +544,7 @@ class _ScreenerSection extends StatelessWidget {
         const DisclaimerFooter(),
         if (state.screenerRows.isNotEmpty)
           Text(
-            'Hiển thị ${state.screenerRows.length} kết quả',
+            context.l10n.resultCount(state.screenerRows.length),
             style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
       ],
@@ -564,7 +564,7 @@ class _ScreenerSection extends StatelessWidget {
 
     showNeuBottomSheet<void>(
       context: context,
-      title: 'Bộ lọc nâng cao',
+      title: context.l10n.screenerAdvanced,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) {
           final palette = ctx.palette;
@@ -578,7 +578,7 @@ class _ScreenerSection extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(right: AppSpacing.xs),
                         child: NeuChip(
-                          label: ex ?? 'Tất cả',
+                          label: ex ?? context.l10n.allLabel,
                           selected: exchange == ex,
                           onTap: () => setState(() => exchange = ex),
                         ),
@@ -589,28 +589,28 @@ class _ScreenerSection extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               InputField(
-                placeholder: 'RSI tối thiểu (vd: 30)',
+                placeholder: context.l10n.screenerMinRsi,
                 icon: CupertinoIcons.waveform_path,
                 keyboardType: TextInputType.number,
                 onChanged: (v) => minRsi = v,
               ),
               const SizedBox(height: AppSpacing.sm),
               InputField(
-                placeholder: 'RSI tối đa (vd: 70)',
+                placeholder: context.l10n.screenerMaxRsi,
                 icon: CupertinoIcons.waveform_path,
                 keyboardType: TextInputType.number,
                 onChanged: (v) => maxRsi = v,
               ),
               const SizedBox(height: AppSpacing.sm),
               InputField(
-                placeholder: '% tăng tối thiểu (vd: 2)',
+                placeholder: context.l10n.screenerMinChange,
                 icon: CupertinoIcons.arrow_up_right,
                 keyboardType: TextInputType.number,
                 onChanged: (v) => minChange = v,
               ),
               const SizedBox(height: AppSpacing.sm),
               InputField(
-                placeholder: 'Khối lượng tối thiểu (vd: 500000)',
+                placeholder: context.l10n.screenerMinVolume,
                 icon: CupertinoIcons.chart_bar,
                 keyboardType: TextInputType.number,
                 onChanged: (v) => minVol = v,
@@ -633,7 +633,7 @@ class _ScreenerSection extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  'Áp dụng bộ lọc',
+                  context.l10n.screenerApply,
                   style: AppTextStyles.headline.copyWith(
                     color: palette.accent,
                     fontSize: 15,

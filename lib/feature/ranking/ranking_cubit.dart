@@ -82,9 +82,7 @@ class RankingCubit extends Cubit<RankingState> {
     emit(state.copyWith(status: RequestStatus.loading, signedIn: signedIn));
     try {
       final models = await _repo.models();
-      final subscriptions = signedIn
-          ? await _repo.subscriptions()
-          : <String>{};
+      final subscriptions = signedIn ? await _repo.subscriptions() : <String>{};
       if (isClosed) return;
       if (models.isEmpty) {
         emit(state.copyWith(status: RequestStatus.success, models: models));

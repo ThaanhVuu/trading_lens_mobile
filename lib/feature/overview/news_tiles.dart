@@ -67,6 +67,21 @@ class CalendarTile extends StatelessWidget {
     );
   }
 
+  String? _countdown(BuildContext context) {
+    final date = DateTime.tryParse(event.releaseDate ?? '');
+    if (date == null) return null;
+    final now = DateTime.now();
+    final days = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    if (days > 0) return context.l10n.calendarDaysLeft(days);
+    return days == 0
+        ? context.l10n.calendarToday
+        : context.l10n.calendarReleased;
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -78,20 +93,35 @@ class CalendarTile extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 84,
+              width: 92,
               child: Text(
-                event.releaseDate ?? '—',
+                MarketFormat.isoDate(event.releaseDate),
                 style: AppTextStyles.labelNumber.copyWith(
                   color: palette.accent,
                 ),
               ),
             ),
             Expanded(
-              child: Text(
-                event.title,
-                style: AppTextStyles.label.copyWith(color: palette.textPrimary),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event.title,
+                    style: AppTextStyles.label.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  // Các kỳ công bố trùng tên nhau, số ngày còn lại giúp phân biệt.
+                  if (_countdown(context) case final text?)
+                    Text(
+                      text,
+                      style: AppTextStyles.caption.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

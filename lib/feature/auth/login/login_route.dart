@@ -1,6 +1,8 @@
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/feature/auth/auth_models.dart';
+import 'package:byte_trading_mobile/feature/auth/auth_repository.dart';
+import 'package:byte_trading_mobile/feature/auth/password_screen.dart';
 import 'package:byte_trading_mobile/feature/auth/login/login_cubit.dart';
 import 'package:byte_trading_mobile/feature/auth/login/login_screen.dart';
 import 'package:byte_trading_mobile/feature/auth/register/register_screen.dart';
@@ -19,6 +21,16 @@ final List<RouteBase> loginRoute = [
   GoRoute(
     path: AppRouter.register,
     builder: (context, state) => const RegisterScreen(),
+  ),
+  GoRoute(
+    path: AppRouter.forgotPassword,
+    builder: (context, state) =>
+        PasswordScreen(repository: getIt<AuthRepository>()),
+  ),
+  GoRoute(
+    path: AppRouter.changePassword,
+    builder: (context, state) =>
+        PasswordScreen(repository: getIt<AuthRepository>(), change: true),
   ),
   GoRoute(
     path: AppRouter.selectAccount,

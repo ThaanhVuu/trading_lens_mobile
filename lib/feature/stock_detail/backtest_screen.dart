@@ -43,13 +43,13 @@ class _BacktestScreenState extends State<BacktestScreen> {
   }
 
   String get _rule => switch (_strategy) {
-    'RSI_MEAN_REVERSION' =>
-      'Mua khi RSI giảm xuống 30 (đã bán quá nhiều), bán khi RSI lên 70 '
-          '(đã mua quá nhiều). Không dùng hai ô chu kỳ.',
+    'RSI_MEAN_REVERSION' => context.l10n.btRsiRule,
     _ =>
-      'Mua khi đường trung bình ngắn (${_fast.isEmpty ? '10' : _fast} nến) cắt '
-          'lên đường dài (${_slow.isEmpty ? '30' : _slow} nến), bán khi cắt '
-          'xuống. ${_strategy == 'EMA_CROSS' ? 'EMA coi trọng giá mới hơn SMA.' : ''}',
+      context.l10n.btCrossRule(
+            _fast.isEmpty ? '10' : _fast,
+            _slow.isEmpty ? '30' : _slow,
+          ) +
+          (_strategy == 'EMA_CROSS' ? context.l10n.btEmaNote : ''),
   };
 
   Future<void> _run() async {
@@ -100,10 +100,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
           children: [
             NeuSectionCard(
               child: Text(
-                'Backtest là thử một cách mua bán trên giá trong quá khứ: nếu trước '
-                'đây bạn làm đúng theo luật bên dưới thì lời hay lỗ bao nhiêu. '
-                'Không có lệnh thật nào được đặt, và kết quả quá khứ không bảo đảm '
-                'cho tương lai.',
+                context.l10n.btIntro,
                 style: AppTextStyles.label.copyWith(
                   color: palette.textSecondary,
                 ),
@@ -120,10 +117,10 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     child: Row(
                       children: [
                         // Khoá là tên chiến lược máy chủ nhận.
-                        for (final s in const {
-                          'SMA_CROSS': 'Cắt SMA',
-                          'EMA_CROSS': 'Cắt EMA',
-                          'RSI_MEAN_REVERSION': 'RSI đảo chiều',
+                        for (final s in {
+                          'SMA_CROSS': context.l10n.btSma,
+                          'EMA_CROSS': context.l10n.btEma,
+                          'RSI_MEAN_REVERSION': context.l10n.btRsi,
                         }.entries) ...[
                           NeuChip(
                             label: s.value,
@@ -157,7 +154,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Vốn ban đầu (đồng)',
+                    context.l10n.btCapital,
                     style: AppTextStyles.caption.copyWith(
                       color: palette.textSecondary,
                     ),
@@ -175,7 +172,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     children: [
                       Expanded(
                         child: InputField(
-                          placeholder: 'Ngắn (10)',
+                          placeholder: context.l10n.btFast,
                           icon: CupertinoIcons.arrow_right,
                           keyboardType: TextInputType.number,
                           onChanged: (v) => setState(() => _fast = v),
@@ -184,7 +181,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: InputField(
-                          placeholder: 'Dài (30)',
+                          placeholder: context.l10n.btSlow,
                           icon: CupertinoIcons.arrow_right_circle,
                           keyboardType: TextInputType.number,
                           onChanged: (v) => setState(() => _slow = v),
@@ -200,7 +197,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     child: _loading
                         ? CupertinoActivityIndicator(color: palette.accent)
                         : Text(
-                            'Chạy kiểm thử',
+                            context.l10n.btRun,
                             style: AppTextStyles.headline.copyWith(
                               color: palette.accent,
                               fontSize: 15,
@@ -221,7 +218,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Kết quả (${_result!.totalTrades} lệnh)',
+                      context.l10n.btResult(_result!.totalTrades),
                       style: AppTextStyles.headline.copyWith(
                         color: palette.textPrimary,
                         fontSize: 15,
@@ -233,7 +230,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                       runSpacing: AppSpacing.sm,
                       children: [
                         _MetricTile(
-                          label: 'Lợi nhuận',
+                          label: context.l10n.btReturn,
                           value: MarketFormat.signedPct(
                             _result!.totalReturnPct,
                           ),
@@ -242,7 +239,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                               : market.down,
                         ),
                         _MetricTile(
-                          label: 'Nếu mua rồi giữ',
+                          label: context.l10n.btHold,
                           value: MarketFormat.signedPct(
                             _result!.benchmarkBuyAndHoldReturnPct,
                           ),
@@ -251,14 +248,16 @@ class _BacktestScreenState extends State<BacktestScreen> {
                               : market.down,
                         ),
                         _MetricTile(
-                          label: 'Tỷ lệ lần có lãi',
-                          value: '${_result!.winRatePct.toStringAsFixed(1)} %',
+                          label: context.l10n.btWinRate,
+                          value:
+                              '${MarketFormat.decimal(_result!.winRatePct, 1)} %',
                           color: palette.textPrimary,
                         ),
                         _MetricTile(
-                          label: 'Lúc lỗ sâu nhất',
-                          value:
-                              '${_result!.maxDrawdownPct.toStringAsFixed(2)} %',
+                          label: context.l10n.btDrawdown,
+                          value: MarketFormat.signedPct(
+                            -_result!.maxDrawdownPct.abs(),
+                          ),
                           color: palette.danger,
                         ),
                       ],
@@ -287,7 +286,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: Text(
-                          'Lịch sử lệnh',
+                          context.l10n.btTrades,
                           style: AppTextStyles.headline.copyWith(
                             color: palette.textPrimary,
                             fontSize: 15,
@@ -308,11 +307,22 @@ class _BacktestScreenState extends State<BacktestScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  '${MarketFormat.price(t.entryPrice)} → ${MarketFormat.price(t.exitPrice)}',
-                                  style: AppTextStyles.labelNumber.copyWith(
-                                    color: palette.textPrimary,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${MarketFormat.price(t.entryPrice)} → ${MarketFormat.price(t.exitPrice)}',
+                                      style: AppTextStyles.labelNumber.copyWith(
+                                        color: palette.textPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${_tradeTime(t.entryTime)} → ${_tradeTime(t.exitTime)}',
+                                      style: AppTextStyles.caption.copyWith(
+                                        color: palette.textSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               Text(
@@ -341,6 +351,15 @@ class _BacktestScreenState extends State<BacktestScreen> {
       ),
     );
   }
+}
+
+/// Khung 1h có giờ trong ngày, các khung còn lại chỉ cần ngày.
+String _tradeTime(String value) {
+  final time = DateTime.tryParse(value);
+  if (time == null) return value;
+  return time.hour == 0 && time.minute == 0
+      ? MarketFormat.isoDate(value)
+      : MarketFormat.dateTime(time);
 }
 
 class _MetricTile extends StatelessWidget {

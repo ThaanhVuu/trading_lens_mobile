@@ -197,4 +197,38 @@ class AuthRepository {
       parsed?.messages ?? const [],
     );
   }
+
+  /// Gửi OTP đặt lại mật khẩu vào email của tài khoản.
+  Future<void> forgotPassword(String username) =>
+      _post(ApiEndpoints.passwordForgot, {'username': username});
+
+  Future<void> resetPassword({
+    required String username,
+    required String otp,
+    required String newPassword,
+  }) => _post(ApiEndpoints.passwordReset, {
+    'username': username,
+    'otp': otp,
+    'newPassword': newPassword,
+  });
+
+  Future<void> requestPasswordChange() => _post(ApiEndpoints.passwordChangeOtp);
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String otp,
+    required String newPassword,
+  }) => _post(ApiEndpoints.passwordChange, {
+    'currentPassword': currentPassword,
+    'otp': otp,
+    'newPassword': newPassword,
+  });
+
+  Future<void> _post(String path, [Map<String, dynamic>? data]) async {
+    try {
+      await _dio.post<void>(path, data: data);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
 }
