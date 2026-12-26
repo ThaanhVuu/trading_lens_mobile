@@ -24,6 +24,7 @@ class _Hub extends MarketWsHub {
 class _Repo implements MarketRepository {
   @override
   Future<BoardPage> fetchBoard({
+    String? date,
     String? exchange,
     String? index,
     String? group,
@@ -45,7 +46,7 @@ class _Repo implements MarketRepository {
   });
 
   @override
-  Future<List<CandlePoint>> fetchCandles(String code) async => [
+  Future<List<CandlePoint>> fetchCandles(String code, {String? to}) async => [
     CandlePoint(date: DateTime(2026, 1, 1), close: 1000),
     CandlePoint(date: DateTime(2026, 1, 2), close: 1100),
   ];

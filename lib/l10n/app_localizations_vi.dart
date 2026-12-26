@@ -1017,9 +1017,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get totalVolume => 'Tổng KL';
 
   @override
-  String get totalValue => 'Tổng giá trị';
-
-  @override
   String indicatorFailed(Object name) {
     return 'Không tải được chỉ báo $name.';
   }
@@ -1073,8 +1070,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signalNeutral => 'Trung tính';
 
   @override
-  String get btRsiRule =>
-      'Mua khi RSI giảm xuống 30 (đã bán quá nhiều), bán khi RSI lên 70 (đã mua quá nhiều). Không dùng hai ô chu kỳ.';
+  String btRsiRule(String low, String high) {
+    return 'Mua khi RSI giảm xuống $low (bán quá nhiều), bán khi RSI lên $high (mua quá nhiều).';
+  }
 
   @override
   String btCrossRule(Object fast, Object slow) {
@@ -1202,4 +1200,219 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get guideFooter =>
       'Nến là một khoảng thời gian đang chọn: 1D là một ngày, 1W là một tuần. Không chỉ báo nào đoán chắc được giá.';
+
+  @override
+  String get dateLatest => 'Mới nhất';
+
+  @override
+  String get pickDate => 'Chọn ngày xem';
+
+  @override
+  String get dateView => 'Xem';
+
+  @override
+  String get holidayHint => 'Ngày nghỉ sẽ hiện phiên gần nhất trước đó.';
+
+  @override
+  String tfMinutes(int n) {
+    return '$n phút';
+  }
+
+  @override
+  String get tfHour => '1 giờ';
+
+  @override
+  String get tfDay => 'Ngày';
+
+  @override
+  String get tfWeek => 'Tuần';
+
+  @override
+  String get tfMonth => 'Tháng';
+
+  @override
+  String get btMacdRule =>
+      'Mua khi đường MACD (12, 26) cắt lên đường tín hiệu (9), bán khi cắt xuống.';
+
+  @override
+  String get btHelpTitle => 'Giải thích';
+
+  @override
+  String get btHelpSma =>
+      'Trung bình cộng giá đóng cửa. Đường ngắn vượt lên đường dài nghĩa là giá gần đây đang mạnh lên.';
+
+  @override
+  String get btHelpEma =>
+      'Giống SMA nhưng coi trọng phiên gần đây hơn, nên phản ứng nhanh hơn và cũng dễ báo nhầm hơn.';
+
+  @override
+  String get btHelpRsi =>
+      'Đo đà tăng giảm từ 0 đến 100. Thấp là bị bán nhiều, cao là được mua nhiều.';
+
+  @override
+  String get btHelpMacd =>
+      'Chênh lệch giữa hai đường EMA, so với trung bình của chính nó để bắt lúc đà đổi chiều.';
+
+  @override
+  String get btHelpReturn =>
+      'Lãi lỗ của vốn nếu làm đúng theo luật, đã trừ phí.';
+
+  @override
+  String get btHelpHold =>
+      'Lãi lỗ nếu mua ở đầu kỳ rồi giữ nguyên. Chiến lược nên hơn mức này mới đáng làm.';
+
+  @override
+  String get btHelpWinRate =>
+      'Phần trăm số lệnh có lãi. Tỷ lệ cao vẫn có thể lỗ nếu lệnh thua quá lớn.';
+
+  @override
+  String get btHelpDrawdown =>
+      'Lần vốn giảm sâu nhất tính từ đỉnh. Càng lớn càng khó chịu đựng.';
+
+  @override
+  String get btFee => 'Phí giao dịch';
+
+  @override
+  String get btHelpFee =>
+      'Phí mỗi chiều mua hoặc bán, tính theo %. Mặc định 0,15%.';
+
+  @override
+  String get btFeeHint => 'Phí mỗi chiều % (0.15)';
+
+  @override
+  String get btHelpTimeframe =>
+      'Mỗi nến là một khung thời gian này. Khung giờ chỉ có vài tháng dữ liệu gần đây.';
+
+  @override
+  String get btFrom => 'Từ';
+
+  @override
+  String get btTo => 'đến';
+
+  @override
+  String get btDefaultStart => 'Mặc định';
+
+  @override
+  String get btPeriodHint =>
+      'Số nến để tính đường ngắn và đường dài. Số nhỏ phản ứng nhanh, mua bán nhiều hơn.';
+
+  @override
+  String get btOversold => 'Mua dưới (30)';
+
+  @override
+  String get btOverbought => 'Bán trên (70)';
+
+  @override
+  String get btRsiHint =>
+      'Nới hai ngưỡng ra (20 và 80) thì ít lệnh hơn nhưng tín hiệu mạnh hơn.';
+
+  @override
+  String get btResultHint =>
+      'So \"Lợi nhuận\" với \"Mua và giữ\": cao hơn mới là chiến lược có ích trong giai đoạn này.';
+
+  @override
+  String get simTitle => 'Đầu tư thử';
+
+  @override
+  String get simIntro =>
+      'Quay về một ngày trong quá khứ, \"mua\" mã này ở giá đóng cửa hôm đó rồi đi tiếp từng phiên xem lãi hay lỗ. Tín hiệu bên dưới chỉ dùng dữ liệu tính tới ngày mua.';
+
+  @override
+  String get simBuyDate => 'Ngày mua';
+
+  @override
+  String get simToday => 'Hôm nay';
+
+  @override
+  String get simAgoWeek => '1 tuần trước';
+
+  @override
+  String get simAgoMonth => '1 tháng trước';
+
+  @override
+  String get simAgoQuarter => '3 tháng trước';
+
+  @override
+  String get simAgoYear => '1 năm trước';
+
+  @override
+  String simBought(String date, String price) {
+    return 'Mua ngày $date giá $price';
+  }
+
+  @override
+  String simSoldAt(int n, String date, String price) {
+    return 'Sau $n phiên, ngày $date, giá $price';
+  }
+
+  @override
+  String simValueNow(String value) {
+    return 'Vốn còn $value';
+  }
+
+  @override
+  String get simNoFuture =>
+      'Chưa có phiên nào sau ngày mua. Hãy chọn ngày cũ hơn.';
+
+  @override
+  String get simPrev => '◀ Phiên trước';
+
+  @override
+  String get simNext => 'Phiên sau ▶';
+
+  @override
+  String simSessions(int n) {
+    return '$n phiên';
+  }
+
+  @override
+  String get simRules =>
+      'Giá đã điều chỉnh, trừ phí 0,15% mỗi chiều, không làm tròn lô. Thực tế cổ phiếu mua xong phải chờ khoảng 2 phiên mới bán được.';
+
+  @override
+  String get simSignals => 'Nếu nghe theo tín hiệu';
+
+  @override
+  String get simBuy => 'Nên mua';
+
+  @override
+  String get simStayOut => 'Đứng ngoài';
+
+  @override
+  String get simNoCall => 'Không rõ';
+
+  @override
+  String get simRight => 'Đúng';
+
+  @override
+  String get simWrong => 'Sai';
+
+  @override
+  String simRank(int rank, int total) {
+    return 'Hạng $rank/$total, mua nếu vào top 10';
+  }
+
+  @override
+  String simForecast(String pct, int n) {
+    return 'Dự báo $pct sau $n phiên';
+  }
+
+  @override
+  String simAtSession(int n) {
+    return 'tại phiên $n';
+  }
+
+  @override
+  String simNotDue(int n) {
+    return 'Chưa tới phiên $n';
+  }
+
+  @override
+  String simMlName(String name) {
+    return '$name · xếp hạng';
+  }
+
+  @override
+  String get simNoMl =>
+      'Không có tín hiệu ML/DL cho mã này ở ngày đã chọn. Xếp hạng có từ 2021, dự báo giá từ 2026, và chỉ chấm mã thanh khoản đủ lớn.';
 }

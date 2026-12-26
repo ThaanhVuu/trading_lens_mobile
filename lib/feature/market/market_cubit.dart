@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -31,6 +33,7 @@ class MarketState extends Equatable {
     this.screenerPreset = 'all',
     this.criteria = const ScreenerCriteria(),
     this.screenerHasMore = false,
+    this.date,
   });
 
   final MarketTab tab;
@@ -56,6 +59,9 @@ class MarketState extends Equatable {
   final ScreenerCriteria criteria;
   final bool screenerHasMore;
 
+  /// Ngày xem lại của bảng giá; null là mới nhất.
+  final DateTime? date;
+
   MarketState copyWith({
     MarketTab? tab,
     RequestStatus? status,
@@ -78,7 +84,10 @@ class MarketState extends Equatable {
     ScreenerCriteria? criteria,
     bool? screenerHasMore,
     bool clearError = false,
+    DateTime? date,
+    bool clearDate = false,
   }) => MarketState(
+    date: clearDate ? null : (date ?? this.date),
     tab: tab ?? this.tab,
     status: status ?? this.status,
     errorKey: clearError ? null : (errorKey ?? this.errorKey),
@@ -121,6 +130,7 @@ class MarketState extends Equatable {
     screenerPreset,
     criteria,
     screenerHasMore,
+    date,
   ];
 }
 
@@ -204,6 +214,19 @@ class MarketCubit extends Cubit<MarketState> {
     loadBoard(reset: true);
   }
 
+  void setDate(DateTime? date) {
+    emit(
+      state.copyWith(
+        date: date,
+        clearDate: date == null,
+        boardRows: const [],
+        boardHasMore: false,
+      ),
+    );
+    _syncWsSubscriptions();
+    loadBoard(reset: true);
+  }
+
   Future<void> loadBoard({bool reset = false}) async {
     if (reset) {
       _boardGeneration++;
@@ -230,13 +253,16 @@ class MarketCubit extends Cubit<MarketState> {
         q: state.searchQuery,
         page: pageToLoad,
         size: 50,
+        date: apiDate(state.date),
       );
       if (isClosed || generation != _boardGeneration) return;
-      final fetched = _withLatest(
-        res.page.items,
-        (r) => r.code,
-        (r, tick) => r.copyWithTick(tick),
-      );
+      final fetched = state.date != null
+          ? res.page.items
+          : _withLatest(
+              res.page.items,
+              (r) => r.code,
+              (r, tick) => r.copyWithTick(tick),
+            );
       // Thứ hạng đổi giữa hai lần tải nên trang sau có thể lặp lại mã đã có.
       final known = {if (!reset) ...state.boardRows.map((r) => r.code)};
       final merged = [
@@ -399,6 +425,7 @@ class MarketCubit extends Cubit<MarketState> {
     }
     try {
       if (state.tab == MarketTab.board &&
+          state.date == null &&
           state.sort != 'code' &&
           state.boardRows.isNotEmpty &&
           state.boardRows.length <= _maxRefreshRows) {
@@ -445,7 +472,8 @@ class MarketCubit extends Cubit<MarketState> {
 
   void _syncWsSubscriptions() {
     final next = {
-      ...state.boardRows.map((r) => r.code.toUpperCase()),
+      if (state.date == null)
+        ...state.boardRows.map((r) => r.code.toUpperCase()),
       ...state.indexes.map((i) => i.symbol.toUpperCase()),
       ...state.screenerRows.map((r) => r.code.toUpperCase()),
     };
@@ -465,11 +493,13 @@ class MarketCubit extends Cubit<MarketState> {
     if (isClosed || !_subscribedSymbols.contains(tick.code)) return;
     emit(
       state.copyWith(
-        boardRows: _replace(
-          state.boardRows,
-          (r) => r.code == tick.code,
-          (r) => r.copyWithTick(tick),
-        ),
+        boardRows: state.date != null
+            ? null
+            : _replace(
+                state.boardRows,
+                (r) => r.code == tick.code,
+                (r) => r.copyWithTick(tick),
+              ),
         indexes: _replace(
           state.indexes,
           (i) => i.symbol == tick.code,

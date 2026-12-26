@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/util/timeframe_label.dart';
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_card.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -32,7 +34,7 @@ class StockDetailScreen extends StatelessWidget {
 
   final String code;
 
-  static const _timeframes = ['1m', '5m', '15m', '30m', '1h', '1D', '1W', '1M'];
+  static const _timeframes = ['1m', '5m', '15m', '1h', '1D', '1W', '1M'];
   static const _overlayIndicators = ['SMA', 'EMA', 'BOLLINGER', 'VWAP'];
   static const _oscIndicators = [
     'RSI',
@@ -111,7 +113,6 @@ class StockDetailScreen extends StatelessWidget {
             final ceiling = outdated ? null : session?.ceiling;
             final floor = outdated ? null : session?.floorPrice;
             final storedVolume = outdated ? null : session?.volume;
-            final storedValue = outdated ? null : session?.value;
             final dir = MarketFormat.resolveDirection(
               close: price,
               reference: reference,
@@ -185,26 +186,14 @@ class StockDetailScreen extends StatelessWidget {
                           floor,
                           context.market.floor,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _Total(
-                        context.l10n.totalVolume,
-                        MarketFormat.compactVolume(
-                          state.liveVolume ?? storedVolume,
+                        Text(
+                          '${context.l10n.totalVolume} ${MarketFormat.compactVolume(state.liveVolume ?? storedVolume)}',
+                          style: AppTextStyles.caption.copyWith(
+                            color: palette.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: _Total(
-                        context.l10n.totalValue,
-                        MarketFormat.compactVnd(state.liveValue ?? storedValue),
-                      ),
+                      ],
                     ),
                   ],
                 ),
@@ -215,22 +204,24 @@ class StockDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        clipBehavior: Clip.none,
-                        child: Row(
-                          children: [
-                            for (final tf in _timeframes) ...[
-                              NeuChip(
-                                label: tf,
-                                height: 28,
-                                selected: state.timeframe == tf,
-                                onTap: () => cubit.selectTimeframe(tf),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                            ],
-                          ],
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: AsOfDateChip(
+                          date: state.chartTo,
+                          onChanged: cubit.setChartDate,
                         ),
+                      ),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        children: [
+                          for (final tf in _timeframes)
+                            NeuChip(
+                              label: timeframeLabel(l10n, tf),
+                              height: 28,
+                              selected: state.timeframe == tf,
+                              onTap: () => cubit.selectTimeframe(tf),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       LoadingOverlay(
@@ -241,7 +232,10 @@ class StockDetailScreen extends StatelessWidget {
                             ),
                         child: CandleChart(
                           bars: chartBars,
-                          referencePrice: reference,
+                          // Giá tham chiếu hôm nay không thuộc đoạn quá khứ.
+                          referencePrice: state.chartTo == null
+                              ? reference
+                              : null,
                           overlays: overlays,
                           oscillatorPane: oscPane,
                         ),
@@ -291,25 +285,20 @@ class StockDetailScreen extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: AppSpacing.sm),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        clipBehavior: Clip.none,
-                        child: Row(
-                          children: [
-                            for (final name in [
-                              ..._overlayIndicators,
-                              ..._oscIndicators,
-                            ]) ...[
-                              NeuChip(
-                                label: name,
-                                height: 28,
-                                selected: state.activeIndicators.contains(name),
-                                onTap: () => cubit.toggleIndicator(name),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                            ],
-                          ],
-                        ),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        children: [
+                          for (final name in [
+                            ..._overlayIndicators,
+                            ..._oscIndicators,
+                          ])
+                            NeuChip(
+                              label: name,
+                              height: 28,
+                              selected: state.activeIndicators.contains(name),
+                              onTap: () => cubit.toggleIndicator(name),
+                            ),
+                        ],
                       ),
                       if (state.failedIndicator != null)
                         Padding(
@@ -353,7 +342,10 @@ class StockDetailScreen extends StatelessWidget {
                             child: NeuPressable(
                               height: 36,
                               radius: AppRadius.pill,
-                              onPressed: cubit.toggleReplay,
+                              // Phát lại chỉ có cho đoạn mới nhất.
+                              onPressed: state.chartTo == null
+                                  ? cubit.toggleReplay
+                                  : null,
                               child: Text(
                                 state.replayActive
                                     ? context.l10n.replayOff
@@ -383,6 +375,26 @@ class StockDetailScreen extends StatelessWidget {
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      NeuPressable(
+                        height: AppSizes.buttonHeight,
+                        radius: AppRadius.pill,
+                        onPressed: () => context.push(
+                          Uri(
+                            path: '/stocks/${detail.code}/simulate',
+                            queryParameters: state.chartTo == null
+                                ? null
+                                : {'date': apiDate(state.chartTo)},
+                          ).toString(),
+                        ),
+                        child: Text(
+                          '${l10n.simTitle} ▸',
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       const DisclaimerFooter(),
@@ -575,31 +587,6 @@ class _MiniRef extends StatelessWidget {
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
-    );
-  }
-}
-
-class _Total extends StatelessWidget {
-  const _Total(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
-        ),
-        Text(
-          value,
-          style: AppTextStyles.labelNumber.copyWith(color: palette.textPrimary),
-        ),
-      ],
     );
   }
 }

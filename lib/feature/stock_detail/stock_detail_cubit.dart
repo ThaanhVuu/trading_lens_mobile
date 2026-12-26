@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -37,6 +39,7 @@ class StockDetailState extends Equatable {
     this.replayData,
     this.replayIndex = 0,
     this.replayPlaying = false,
+    this.chartTo,
   });
 
   final RequestStatus status;
@@ -70,6 +73,9 @@ class StockDetailState extends Equatable {
   final int replayIndex;
   final bool replayPlaying;
 
+  /// Xem biểu đồ tới ngày này; null là tới hiện tại.
+  final DateTime? chartTo;
+
   StockDetailState copyWith({
     RequestStatus? status,
     String? errorKey,
@@ -99,7 +105,10 @@ class StockDetailState extends Equatable {
     int? replayIndex,
     bool? replayPlaying,
     bool clearError = false,
+    DateTime? chartTo,
+    bool clearChartTo = false,
   }) => StockDetailState(
+    chartTo: clearChartTo ? null : (chartTo ?? this.chartTo),
     status: status ?? this.status,
     errorKey: clearError ? null : (errorKey ?? this.errorKey),
     detail: detail ?? this.detail,
@@ -158,6 +167,7 @@ class StockDetailState extends Equatable {
     replayData,
     replayIndex,
     replayPlaying,
+    chartTo,
   ];
 }
 
@@ -173,13 +183,16 @@ class StockDetailCubit extends Cubit<StockDetailState> {
         final added = previous == null ? 0 : tick.volume - previous;
         emit(
           state.copyWith(
-            bars: applyTickToBars(
-              state.bars,
-              tick,
-              // Đang đổi khung thì nến trên màn hình vẫn là của khung cũ.
-              _barsTimeframe,
-              addedVolume: added > 0 ? added : 0,
-            ),
+            // Đang xem quá khứ thì giá hôm nay không thuộc biểu đồ này.
+            bars: state.chartTo != null
+                ? null
+                : applyTickToBars(
+                    state.bars,
+                    tick,
+                    // Đang đổi khung thì nến trên màn hình vẫn là của khung cũ.
+                    _barsTimeframe,
+                    addedVolume: added > 0 ? added : 0,
+                  ),
             livePrice: tick.close,
             liveChangePct: tick.changePct,
             liveVolume: tick.volume,
@@ -212,6 +225,7 @@ class StockDetailCubit extends Cubit<StockDetailState> {
 
   Future<void> _reloadLive() async {
     if (state.chartLoading ||
+        state.chartTo != null ||
         state.replayActive ||
         state.bars.isEmpty ||
         DateTime.now().isBefore(_reloadAt)) {
@@ -219,7 +233,11 @@ class StockDetailCubit extends Cubit<StockDetailState> {
     }
     _reloadAt = DateTime.now().add(liveReload);
     final tf = state.timeframe;
-    bool current() => !isClosed && !state.chartLoading && state.timeframe == tf;
+    bool current() =>
+        !isClosed &&
+        !state.chartLoading &&
+        state.chartTo == null &&
+        state.timeframe == tf;
     try {
       final bars = await _repo.fetchChart(code, timeframe: tf);
       if (!current()) return;
@@ -248,21 +266,31 @@ class StockDetailCubit extends Cubit<StockDetailState> {
   }
 
   /// Mã ngừng giao dịch lâu không còn nến: vẫn mở trang, chỉ để trống biểu đồ.
-  Future<List<ChartBar>> _fetchBarsOrEmpty() async {
+  Future<List<ChartBar>> _fetchBarsOrEmpty(String timeframe) async {
     try {
-      return await _repo.fetchChart(code, timeframe: state.timeframe);
+      return await _repo.fetchChart(
+        code,
+        timeframe: timeframe,
+        to: apiDate(state.chartTo),
+      );
     } on ApiException catch (e) {
       if (e.code == 'market.symbol_data_not_found') return const [];
       rethrow;
     }
   }
 
-  Future<void> loadInitial() async {
-    emit(state.copyWith(status: RequestStatus.loading, clearError: true));
+  Future<void> loadInitial([DateTime? to]) async {
+    emit(
+      state.copyWith(
+        status: RequestStatus.loading,
+        chartTo: to,
+        clearError: true,
+      ),
+    );
     try {
       final results = await Future.wait([
         _repo.fetchDetail(code),
-        _fetchBarsOrEmpty(),
+        _fetchBarsOrEmpty(state.timeframe),
       ]);
       if (isClosed) return;
       emit(
@@ -292,19 +320,37 @@ class StockDetailCubit extends Cubit<StockDetailState> {
 
   Future<void> selectTimeframe(String tf) async {
     if (state.timeframe == tf) return;
+    await _reloadChart(timeframe: tf);
+  }
+
+  Future<void> setChartDate(DateTime? to) async {
+    if (state.chartTo == to) return;
+    await _reloadChart(timeframe: state.timeframe, to: to, setDate: true);
+  }
+
+  /// Bấm khung hay ngày khác trong lúc tải thì bỏ kết quả cũ.
+  int _chartGeneration = 0;
+
+  Future<void> _reloadChart({
+    required String timeframe,
+    DateTime? to,
+    bool setDate = false,
+  }) async {
+    final generation = ++_chartGeneration;
     _stopReplayTimer();
     emit(
       state.copyWith(
-        timeframe: tf,
+        timeframe: timeframe,
+        chartTo: setDate ? to : null,
+        clearChartTo: setDate && to == null,
         replayActive: false,
         replayPlaying: false,
         chartLoading: true,
       ),
     );
-    // Bấm khung khác trong lúc tải thì bỏ kết quả cũ.
-    bool current() => !isClosed && state.timeframe == tf;
+    bool current() => !isClosed && generation == _chartGeneration;
     try {
-      final bars = await _repo.fetchChart(code, timeframe: tf);
+      final bars = await _fetchBarsOrEmpty(timeframe);
       if (!current()) return;
       _reloadAt = DateTime.now().add(_soon);
       final refreshed = <String, IndicatorSeries>{};
@@ -313,12 +359,13 @@ class StockDetailCubit extends Cubit<StockDetailState> {
           refreshed[name] = await _repo.fetchIndicator(
             code,
             name: name,
-            timeframe: tf,
+            timeframe: timeframe,
+            to: apiDate(state.chartTo),
           );
         } catch (_) {}
       }
       if (current()) {
-        _barsTimeframe = tf;
+        _barsTimeframe = timeframe;
         emit(
           state.copyWith(
             bars: bars,
@@ -329,7 +376,12 @@ class StockDetailCubit extends Cubit<StockDetailState> {
         );
       }
     } catch (_) {
-      if (current()) emit(state.copyWith(chartLoading: false));
+      // Không giữ nến của ngày khác dưới nhãn ngày mới.
+      if (current()) {
+        emit(
+          state.copyWith(bars: setDate ? const [] : null, chartLoading: false),
+        );
+      }
     }
   }
 
@@ -368,6 +420,7 @@ class StockDetailCubit extends Cubit<StockDetailState> {
         code,
         name: name,
         timeframe: state.timeframe,
+        to: apiDate(state.chartTo),
       );
       if (!isClosed && state.activeIndicators.contains(name)) {
         emit(

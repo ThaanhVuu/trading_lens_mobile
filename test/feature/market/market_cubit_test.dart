@@ -26,12 +26,14 @@ class _LiveHub extends _Hub {
 
 class _Repo implements MarketRepository {
   final queries = <String>[];
+  final dates = <String?>[];
 
   /// Completed by the test, so responses can arrive out of order.
   final pending = <Completer<BoardPage>>[];
 
   @override
   Future<BoardPage> fetchBoard({
+    String? date,
     String? exchange,
     String? index,
     String? group,
@@ -42,6 +44,7 @@ class _Repo implements MarketRepository {
     int size = 50,
   }) {
     queries.add(q);
+    dates.add(date);
     pending.add(Completer<BoardPage>());
     return pending.last.future;
   }
@@ -120,5 +123,29 @@ void main() {
     repo.pending[2].complete(_page(['OLD']));
     await stale;
     expect(codes(), isNot(contains('OLD')));
+  });
+
+  test('xem ngày cũ thì gửi ngày lên máy chủ và không tải lại ngầm', () async {
+    final repo = _Repo();
+    final cubit = MarketCubit(repo, _LiveHub());
+    addTearDown(cubit.close);
+
+    final initial = cubit.loadInitial();
+    repo.pending[0].complete(_page(['SSI']));
+    await initial;
+
+    cubit.setDate(DateTime(2017, 1, 8));
+    // Số của hôm nay không được đứng dưới nhãn ngày cũ.
+    expect(cubit.state.boardRows, isEmpty);
+    expect(repo.dates.last, '2017-01-08');
+    repo.pending[1].complete(_page(['HPG']));
+    await Future<void>.delayed(Duration.zero);
+
+    await cubit.refreshLive();
+    expect(repo.pending, hasLength(2));
+
+    cubit.setDate(null);
+    expect(repo.dates.last, isNull);
+    repo.pending[2].complete(_page(['SSI']));
   });
 }

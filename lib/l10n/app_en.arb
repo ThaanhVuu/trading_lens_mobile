@@ -366,7 +366,6 @@
   "priceReference": "Reference",
   "priceFloor": "Floor",
   "totalVolume": "Total volume",
-  "totalValue": "Total value",
   "indicatorFailed": "Could not load {name}.",
   "guideTitle": "What the indicators mean",
   "replayOff": "Stop replay",
@@ -384,7 +383,7 @@
   "signalOverbought": "Overbought",
   "signalOversold": "Oversold",
   "signalNeutral": "Neutral",
-  "btRsiRule": "Buy when RSI drops to 30 (oversold), sell when it reaches 70 (overbought). The two period fields are not used.",
+  "btRsiRule": "Buy when RSI falls to {low} (oversold), sell when it rises to {high} (overbought).",
   "btCrossRule": "Buy when the short average ({fast} candles) crosses above the long one ({slow} candles), sell when it crosses below.",
   "btEmaNote": " EMA weighs recent prices more than SMA.",
   "btIntro": "A backtest replays a trading rule on past prices: what you would have gained or lost by following it. No real order is placed, and past results do not guarantee future ones.",
@@ -454,5 +453,159 @@
       "name": {},
       "count": {}
     }
-  }
+  },
+  "dateLatest": "Latest",
+  "pickDate": "Choose a date",
+  "dateView": "View",
+  "holidayHint": "Non-trading days show the previous session.",
+  "tfMinutes": "{n} min",
+  "@tfMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tfHour": "1 hour",
+  "tfDay": "Day",
+  "tfWeek": "Week",
+  "tfMonth": "Month",
+  "@btRsiRule": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "btMacdRule": "Buy when the MACD line (12, 26) crosses above its signal line (9), sell when it crosses below.",
+  "btHelpTitle": "What do these mean?",
+  "btHelpSma": "Plain average of closing prices. The short line crossing above the long one means recent prices are strengthening.",
+  "btHelpEma": "Like SMA but weights recent sessions more, so it reacts faster and gives more false alarms.",
+  "btHelpRsi": "Momentum from 0 to 100. Low means heavily sold, high means heavily bought.",
+  "btHelpMacd": "Gap between two EMAs, compared with its own average to catch momentum turning.",
+  "btHelpReturn": "Profit or loss on your capital following the rule, after fees.",
+  "btHelpHold": "Profit or loss from buying at the start and holding. A strategy should beat this to be worth it.",
+  "btHelpWinRate": "Share of trades that made money. A high rate can still lose if the losers are large.",
+  "btHelpDrawdown": "Deepest fall of your capital from a peak. The larger it is, the harder to sit through.",
+  "btFee": "Trading fee",
+  "btHelpFee": "Fee on each buy or sell, in %. Default 0.15%.",
+  "btFeeHint": "Fee per side % (0.15)",
+  "btHelpTimeframe": "Each candle covers this period. The hourly frame only has a few recent months.",
+  "btFrom": "From",
+  "btTo": "to",
+  "btDefaultStart": "Default",
+  "btPeriodHint": "Candles used for the short and long averages. Smaller reacts faster and trades more.",
+  "btOversold": "Buy below (30)",
+  "btOverbought": "Sell above (70)",
+  "btRsiHint": "Wider thresholds (20 and 80) mean fewer but stronger signals.",
+  "btResultHint": "Compare the return with buy and hold: only a higher one means the rule helped over this period.",
+  "simTitle": "Practice trade",
+  "simIntro": "Go back to a past date, \"buy\" at that day's close, then step forward session by session to see the profit or loss. Signals below only use data up to the buy date.",
+  "simBuyDate": "Buy date",
+  "simToday": "Today",
+  "simAgoWeek": "1 week ago",
+  "simAgoMonth": "1 month ago",
+  "simAgoQuarter": "3 months ago",
+  "simAgoYear": "1 year ago",
+  "simBought": "Bought {date} at {price}",
+  "@simBought": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "simSoldAt": "After {n, plural, =1{1 session} other{{n} sessions}}, {date}, at {price}",
+  "@simSoldAt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "simValueNow": "Worth {value}",
+  "@simValueNow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "simNoFuture": "No session after the buy date yet. Choose an earlier date.",
+  "simPrev": "◀ Previous",
+  "simNext": "Next ▶",
+  "simSessions": "{n, plural, =1{1 session} other{{n} sessions}}",
+  "@simSessions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "simRules": "Adjusted prices, 0.15% fee per side, no lot rounding. In reality shares can only be sold about 2 sessions after buying.",
+  "simSignals": "If you had followed the signals",
+  "simBuy": "Buy",
+  "simStayOut": "Stay out",
+  "simNoCall": "No call",
+  "simRight": "Right",
+  "simWrong": "Wrong",
+  "simRank": "Rank {rank}/{total}, buy if in the top 10",
+  "@simRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "simForecast": "Forecasts {pct} after {n, plural, =1{1 session} other{{n} sessions}}",
+  "@simForecast": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "simAtSession": "at session {n}",
+  "@simAtSession": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "simNotDue": "Session {n} not reached",
+  "@simNotDue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "simMlName": "{name} · ranking",
+  "@simMlName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "simNoMl": "No ML/DL signal for this symbol on that date. Rankings start in 2021, price forecasts in 2026, and only liquid symbols are scored."
 }

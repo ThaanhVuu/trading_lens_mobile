@@ -1836,12 +1836,6 @@ abstract class AppLocalizations {
   /// **'Total volume'**
   String get totalVolume;
 
-  /// No description provided for @totalValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Total value'**
-  String get totalValue;
-
   /// No description provided for @indicatorFailed.
   ///
   /// In en, this message translates to:
@@ -1947,8 +1941,8 @@ abstract class AppLocalizations {
   /// No description provided for @btRsiRule.
   ///
   /// In en, this message translates to:
-  /// **'Buy when RSI drops to 30 (oversold), sell when it reaches 70 (overbought). The two period fields are not used.'**
-  String get btRsiRule;
+  /// **'Buy when RSI falls to {low} (oversold), sell when it rises to {high} (overbought).'**
+  String btRsiRule(String low, String high);
 
   /// No description provided for @btCrossRule.
   ///
@@ -2171,6 +2165,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A candle is one period of the chosen frame: 1D is a day, 1W a week. No indicator predicts prices for certain.'**
   String get guideFooter;
+
+  /// No description provided for @dateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get dateLatest;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get pickDate;
+
+  /// No description provided for @dateView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get dateView;
+
+  /// No description provided for @holidayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-trading days show the previous session.'**
+  String get holidayHint;
+
+  /// No description provided for @tfMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String tfMinutes(int n);
+
+  /// No description provided for @tfHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get tfHour;
+
+  /// No description provided for @tfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get tfDay;
+
+  /// No description provided for @tfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get tfWeek;
+
+  /// No description provided for @tfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get tfMonth;
+
+  /// No description provided for @btMacdRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy when the MACD line (12, 26) crosses above its signal line (9), sell when it crosses below.'**
+  String get btMacdRule;
+
+  /// No description provided for @btHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do these mean?'**
+  String get btHelpTitle;
+
+  /// No description provided for @btHelpSma.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain average of closing prices. The short line crossing above the long one means recent prices are strengthening.'**
+  String get btHelpSma;
+
+  /// No description provided for @btHelpEma.
+  ///
+  /// In en, this message translates to:
+  /// **'Like SMA but weights recent sessions more, so it reacts faster and gives more false alarms.'**
+  String get btHelpEma;
+
+  /// No description provided for @btHelpRsi.
+  ///
+  /// In en, this message translates to:
+  /// **'Momentum from 0 to 100. Low means heavily sold, high means heavily bought.'**
+  String get btHelpRsi;
+
+  /// No description provided for @btHelpMacd.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap between two EMAs, compared with its own average to catch momentum turning.'**
+  String get btHelpMacd;
+
+  /// No description provided for @btHelpReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit or loss on your capital following the rule, after fees.'**
+  String get btHelpReturn;
+
+  /// No description provided for @btHelpHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit or loss from buying at the start and holding. A strategy should beat this to be worth it.'**
+  String get btHelpHold;
+
+  /// No description provided for @btHelpWinRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of trades that made money. A high rate can still lose if the losers are large.'**
+  String get btHelpWinRate;
+
+  /// No description provided for @btHelpDrawdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Deepest fall of your capital from a peak. The larger it is, the harder to sit through.'**
+  String get btHelpDrawdown;
+
+  /// No description provided for @btFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Trading fee'**
+  String get btFee;
+
+  /// No description provided for @btHelpFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee on each buy or sell, in %. Default 0.15%.'**
+  String get btHelpFee;
+
+  /// No description provided for @btFeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee per side % (0.15)'**
+  String get btFeeHint;
+
+  /// No description provided for @btHelpTimeframe.
+  ///
+  /// In en, this message translates to:
+  /// **'Each candle covers this period. The hourly frame only has a few recent months.'**
+  String get btHelpTimeframe;
+
+  /// No description provided for @btFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get btFrom;
+
+  /// No description provided for @btTo.
+  ///
+  /// In en, this message translates to:
+  /// **'to'**
+  String get btTo;
+
+  /// No description provided for @btDefaultStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get btDefaultStart;
+
+  /// No description provided for @btPeriodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Candles used for the short and long averages. Smaller reacts faster and trades more.'**
+  String get btPeriodHint;
+
+  /// No description provided for @btOversold.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy below (30)'**
+  String get btOversold;
+
+  /// No description provided for @btOverbought.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell above (70)'**
+  String get btOverbought;
+
+  /// No description provided for @btRsiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wider thresholds (20 and 80) mean fewer but stronger signals.'**
+  String get btRsiHint;
+
+  /// No description provided for @btResultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the return with buy and hold: only a higher one means the rule helped over this period.'**
+  String get btResultHint;
+
+  /// No description provided for @simTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice trade'**
+  String get simTitle;
+
+  /// No description provided for @simIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to a past date, \"buy\" at that day\'s close, then step forward session by session to see the profit or loss. Signals below only use data up to the buy date.'**
+  String get simIntro;
+
+  /// No description provided for @simBuyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy date'**
+  String get simBuyDate;
+
+  /// No description provided for @simToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get simToday;
+
+  /// No description provided for @simAgoWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week ago'**
+  String get simAgoWeek;
+
+  /// No description provided for @simAgoMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month ago'**
+  String get simAgoMonth;
+
+  /// No description provided for @simAgoQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months ago'**
+  String get simAgoQuarter;
+
+  /// No description provided for @simAgoYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year ago'**
+  String get simAgoYear;
+
+  /// No description provided for @simBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought {date} at {price}'**
+  String simBought(String date, String price);
+
+  /// No description provided for @simSoldAt.
+  ///
+  /// In en, this message translates to:
+  /// **'After {n, plural, =1{1 session} other{{n} sessions}}, {date}, at {price}'**
+  String simSoldAt(int n, String date, String price);
+
+  /// No description provided for @simValueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth {value}'**
+  String simValueNow(String value);
+
+  /// No description provided for @simNoFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'No session after the buy date yet. Choose an earlier date.'**
+  String get simNoFuture;
+
+  /// No description provided for @simPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'◀ Previous'**
+  String get simPrev;
+
+  /// No description provided for @simNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next ▶'**
+  String get simNext;
+
+  /// No description provided for @simSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 session} other{{n} sessions}}'**
+  String simSessions(int n);
+
+  /// No description provided for @simRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted prices, 0.15% fee per side, no lot rounding. In reality shares can only be sold about 2 sessions after buying.'**
+  String get simRules;
+
+  /// No description provided for @simSignals.
+  ///
+  /// In en, this message translates to:
+  /// **'If you had followed the signals'**
+  String get simSignals;
+
+  /// No description provided for @simBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get simBuy;
+
+  /// No description provided for @simStayOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay out'**
+  String get simStayOut;
+
+  /// No description provided for @simNoCall.
+  ///
+  /// In en, this message translates to:
+  /// **'No call'**
+  String get simNoCall;
+
+  /// No description provided for @simRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get simRight;
+
+  /// No description provided for @simWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get simWrong;
+
+  /// No description provided for @simRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}/{total}, buy if in the top 10'**
+  String simRank(int rank, int total);
+
+  /// No description provided for @simForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecasts {pct} after {n, plural, =1{1 session} other{{n} sessions}}'**
+  String simForecast(String pct, int n);
+
+  /// No description provided for @simAtSession.
+  ///
+  /// In en, this message translates to:
+  /// **'at session {n}'**
+  String simAtSession(int n);
+
+  /// No description provided for @simNotDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {n} not reached'**
+  String simNotDue(int n);
+
+  /// No description provided for @simMlName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · ranking'**
+  String simMlName(String name);
+
+  /// No description provided for @simNoMl.
+  ///
+  /// In en, this message translates to:
+  /// **'No ML/DL signal for this symbol on that date. Rankings start in 2021, price forecasts in 2026, and only liquid symbols are scored.'**
+  String get simNoMl;
 }
 
 class _AppLocalizationsDelegate

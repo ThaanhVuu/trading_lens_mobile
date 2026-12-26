@@ -1,3 +1,6 @@
+import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
+import 'package:byte_trading_mobile/core/util/timeframe_label.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -31,7 +34,11 @@ class _BacktestScreenState extends State<BacktestScreen> {
   final _capital = TextEditingController(text: '100.000.000');
   String _fast = '10';
   String _slow = '30';
-  final String _fee = '0.15';
+  String _fee = '0.15';
+  String _oversold = '30';
+  String _overbought = '70';
+  DateTime? _from;
+  DateTime? _to;
   bool _loading = false;
   String? _error;
   BacktestResult? _result;
@@ -43,7 +50,11 @@ class _BacktestScreenState extends State<BacktestScreen> {
   }
 
   String get _rule => switch (_strategy) {
-    'RSI_MEAN_REVERSION' => context.l10n.btRsiRule,
+    'RSI_MEAN_REVERSION' => context.l10n.btRsiRule(
+      _oversold.isEmpty ? '30' : _oversold,
+      _overbought.isEmpty ? '70' : _overbought,
+    ),
+    'MACD_CROSS' => context.l10n.btMacdRule,
     _ =>
       context.l10n.btCrossRule(
             _fast.isEmpty ? '10' : _fast,
@@ -51,6 +62,57 @@ class _BacktestScreenState extends State<BacktestScreen> {
           ) +
           (_strategy == 'EMA_CROSS' ? context.l10n.btEmaNote : ''),
   };
+
+  bool get _isRsi => _strategy == 'RSI_MEAN_REVERSION';
+  bool get _isAverage => _strategy == 'SMA_CROSS' || _strategy == 'EMA_CROSS';
+
+  void _showHelp() {
+    showNeuBottomSheet<void>(
+      context: context,
+      title: context.l10n.btHelpTitle,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final item in [
+            (sheet.l10n.btSma, sheet.l10n.btHelpSma),
+            (sheet.l10n.btEma, sheet.l10n.btHelpEma),
+            (sheet.l10n.btRsi, sheet.l10n.btHelpRsi),
+            ('MACD', sheet.l10n.btHelpMacd),
+            (sheet.l10n.btReturn, sheet.l10n.btHelpReturn),
+            (sheet.l10n.btHold, sheet.l10n.btHelpHold),
+            (sheet.l10n.btWinRate, sheet.l10n.btHelpWinRate),
+            (sheet.l10n.btDrawdown, sheet.l10n.btHelpDrawdown),
+            (sheet.l10n.btFee, sheet.l10n.btHelpFee),
+          ]) ...[
+            Text(
+              item.$1,
+              style: AppTextStyles.label.copyWith(
+                color: sheet.palette.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              item.$2,
+              style: AppTextStyles.label.copyWith(
+                color: sheet.palette.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _hint(String text) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    child: Text(
+      text,
+      style: AppTextStyles.caption.copyWith(
+        color: context.palette.textSecondary,
+      ),
+    ),
+  );
 
   Future<void> _run() async {
     setState(() {
@@ -63,9 +125,14 @@ class _BacktestScreenState extends State<BacktestScreen> {
         strategy: _strategy,
         timeframe: _timeframe,
         initialCapital: ThousandsFormatter.parse(_capital.text) ?? 100000000,
-        fastPeriod: int.tryParse(_fast) ?? 10,
-        slowPeriod: int.tryParse(_slow) ?? 30,
-        feePct: double.tryParse(_fee) ?? 0.15,
+        // MACD dùng bộ 12/26 quen thuộc; hai ô chu kỳ chỉ cho đường trung bình.
+        fastPeriod: _isAverage ? int.tryParse(_fast) ?? 10 : null,
+        slowPeriod: _isAverage ? int.tryParse(_slow) ?? 30 : null,
+        oversold: _isRsi ? double.tryParse(_oversold) : null,
+        overbought: _isRsi ? double.tryParse(_overbought) : null,
+        feePct: double.tryParse(_fee.replaceAll(',', '.')) ?? 0.15,
+        from: apiDate(_from),
+        to: apiDate(_to),
       );
       if (!mounted) return;
       setState(() {
@@ -111,25 +178,34 @@ class _BacktestScreenState extends State<BacktestScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    child: Row(
-                      children: [
-                        // Khoá là tên chiến lược máy chủ nhận.
-                        for (final s in {
-                          'SMA_CROSS': context.l10n.btSma,
-                          'EMA_CROSS': context.l10n.btEma,
-                          'RSI_MEAN_REVERSION': context.l10n.btRsi,
-                        }.entries) ...[
-                          NeuChip(
-                            label: s.value,
-                            selected: _strategy == s.key,
-                            onTap: () => setState(() => _strategy = s.key),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                      ],
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    children: [
+                      // Khoá là tên chiến lược máy chủ nhận.
+                      for (final s in {
+                        'SMA_CROSS': context.l10n.btSma,
+                        'EMA_CROSS': context.l10n.btEma,
+                        'RSI_MEAN_REVERSION': context.l10n.btRsi,
+                        'MACD_CROSS': 'MACD',
+                      }.entries)
+                        NeuChip(
+                          label: s.value,
+                          selected: _strategy == s.key,
+                          onTap: () => setState(() => _strategy = s.key),
+                        ),
+                    ],
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: _showHelp,
+                      child: Text(
+                        context.l10n.btHelpTitle,
+                        style: AppTextStyles.label.copyWith(
+                          color: palette.accent,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -140,16 +216,44 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Row(
+                  Wrap(
+                    spacing: AppSpacing.xs,
                     children: [
-                      for (final tf in const ['1D', '1W', '1h']) ...[
+                      for (final tf in const ['1D', '1W', '1h'])
                         NeuChip(
-                          label: tf,
+                          label: timeframeLabel(l10n, tf),
                           selected: _timeframe == tf,
                           onTap: () => setState(() => _timeframe = tf),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
+                    ],
+                  ),
+                  _hint(context.l10n.btHelpTimeframe),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        context.l10n.btFrom,
+                        style: AppTextStyles.label.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                      AsOfDateChip(
+                        date: _from,
+                        emptyLabel: context.l10n.btDefaultStart,
+                        onChanged: (d) => setState(() => _from = d),
+                      ),
+                      Text(
+                        context.l10n.btTo,
+                        style: AppTextStyles.label.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                      AsOfDateChip(
+                        date: _to,
+                        onChanged: (d) => setState(() => _to = d),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -167,28 +271,66 @@ class _BacktestScreenState extends State<BacktestScreen> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [ThousandsFormatter()],
                   ),
+                  if (_isAverage) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InputField(
+                            placeholder: context.l10n.btFast,
+                            icon: CupertinoIcons.arrow_right,
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) => setState(() => _fast = v),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: InputField(
+                            placeholder: context.l10n.btSlow,
+                            icon: CupertinoIcons.arrow_right_circle,
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) => setState(() => _slow = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    _hint(context.l10n.btPeriodHint),
+                  ],
+                  if (_isRsi) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InputField(
+                            placeholder: context.l10n.btOversold,
+                            icon: CupertinoIcons.arrow_down,
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) => setState(() => _oversold = v),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: InputField(
+                            placeholder: context.l10n.btOverbought,
+                            icon: CupertinoIcons.arrow_up,
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) => setState(() => _overbought = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                    _hint(context.l10n.btRsiHint),
+                  ],
                   const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: InputField(
-                          placeholder: context.l10n.btFast,
-                          icon: CupertinoIcons.arrow_right,
-                          keyboardType: TextInputType.number,
-                          onChanged: (v) => setState(() => _fast = v),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: InputField(
-                          placeholder: context.l10n.btSlow,
-                          icon: CupertinoIcons.arrow_right_circle,
-                          keyboardType: TextInputType.number,
-                          onChanged: (v) => setState(() => _slow = v),
-                        ),
-                      ),
-                    ],
+                  InputField(
+                    placeholder: context.l10n.btFeeHint,
+                    icon: CupertinoIcons.percent,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (v) => _fee = v,
                   ),
+                  _hint(context.l10n.btHelpFee),
                   const SizedBox(height: AppSpacing.md),
                   NeuPressable(
                     height: AppSizes.buttonHeight,
@@ -262,6 +404,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                         ),
                       ],
                     ),
+                    _hint(context.l10n.btResultHint),
                     const SizedBox(height: AppSpacing.md),
                     SizedBox(
                       height: 160,

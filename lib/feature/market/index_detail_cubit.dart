@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -17,7 +19,9 @@ class IndexDetailState extends Equatable {
     this.page = 0,
     this.hasMore = false,
     this.loadingMore = false,
+    this.loadMoreFailed = false,
     this.tick,
+    this.date,
   });
 
   final RequestStatus status;
@@ -28,9 +32,13 @@ class IndexDetailState extends Equatable {
   final int page;
   final bool hasMore;
   final bool loadingMore;
+  final bool loadMoreFailed;
 
   /// Giá mới nhất của chính chỉ số, nếu đã nhận được.
   final PriceTick? tick;
+
+  /// Ngày đang xem lại; null là mới nhất.
+  final DateTime? date;
 
   double? get value =>
       tick?.close ?? (candles.isEmpty ? null : candles.last.close);
@@ -53,6 +61,7 @@ class IndexDetailState extends Equatable {
     int? page,
     bool? hasMore,
     bool? loadingMore,
+    bool? loadMoreFailed,
     PriceTick? tick,
   }) => IndexDetailState(
     status: status ?? this.status,
@@ -63,7 +72,9 @@ class IndexDetailState extends Equatable {
     page: page ?? this.page,
     hasMore: hasMore ?? this.hasMore,
     loadingMore: loadingMore ?? this.loadingMore,
+    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
     tick: tick ?? this.tick,
+    date: date,
   );
 
   @override
@@ -76,12 +87,14 @@ class IndexDetailState extends Equatable {
     page,
     hasMore,
     loadingMore,
+    loadMoreFailed,
     tick,
+    date,
   ];
 }
 
 class IndexDetailCubit extends Cubit<IndexDetailState> {
-  IndexDetailCubit(this._repo, this._wsHub, String code)
+  IndexDetailCubit(this._repo, this._wsHub, String code, {this._date})
     : code = code.toUpperCase(),
       super(const IndexDetailState()) {
     _tickSub = _wsHub.tickStream.listen(_onTick);
@@ -95,15 +108,28 @@ class IndexDetailCubit extends Cubit<IndexDetailState> {
   late final StreamSubscription<PriceTick> _tickSub;
   final Set<String> _subscribed = {};
 
+  DateTime? _date;
+  int _generation = 0;
+
+  Future<void> setDate(DateTime? date) {
+    _date = date;
+    if (_subscribed.isNotEmpty) {
+      _wsHub.unsubscribe(_subscribed);
+      _subscribed.clear();
+    }
+    return load();
+  }
+
   Future<void> load() async {
-    emit(const IndexDetailState());
+    final generation = ++_generation;
+    emit(IndexDetailState(date: _date));
     try {
       final results = await Future.wait([
-        _repo.fetchCandles(code),
+        _repo.fetchCandles(code, to: apiDate(_date)),
         _repo.fetchIndexMembers(code),
         _fetchPage(0),
       ]);
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       final members = results[1] as List<IndexMembers>;
       final page = results[2] as BoardPage;
       emit(
@@ -116,7 +142,7 @@ class IndexDetailCubit extends Cubit<IndexDetailState> {
           hasMore: page.page.hasMore,
         ),
       );
-      _watch([code, ...page.page.items.map((r) => r.code)]);
+      if (_date == null) _watch([code, ...page.page.items.map((r) => r.code)]);
     } on ApiException catch (e) {
       _fail(e.l10nKey);
     } catch (_) {
@@ -126,10 +152,11 @@ class IndexDetailCubit extends Cubit<IndexDetailState> {
 
   Future<void> loadMore() async {
     if (state.loadingMore || !state.hasMore) return;
-    emit(state.copyWith(loadingMore: true));
+    emit(state.copyWith(loadingMore: true, loadMoreFailed: false));
+    final generation = _generation;
     try {
       final next = await _fetchPage(state.page + 1);
-      if (isClosed) return;
+      if (isClosed || generation != _generation) return;
       final known = state.rows.map((r) => r.code).toSet();
       final added = next.page.items
           .where((r) => !known.contains(r.code))
@@ -142,15 +169,21 @@ class IndexDetailCubit extends Cubit<IndexDetailState> {
           loadingMore: false,
         ),
       );
-      _watch(added.map((r) => r.code));
+      if (_date == null) _watch(added.map((r) => r.code));
     } catch (_) {
       // Giữ danh sách đang có; nút "Tải thêm" vẫn còn để thử lại.
-      if (!isClosed) emit(state.copyWith(loadingMore: false));
+      if (!isClosed) {
+        emit(state.copyWith(loadingMore: false, loadMoreFailed: true));
+      }
     }
   }
 
-  Future<BoardPage> _fetchPage(int page) =>
-      _repo.fetchBoard(index: code, page: page, size: pageSize);
+  Future<BoardPage> _fetchPage(int page) => _repo.fetchBoard(
+    index: code,
+    page: page,
+    size: pageSize,
+    date: apiDate(_date),
+  );
 
   void _fail(String key) {
     if (isClosed) return;
@@ -196,7 +229,7 @@ class IndexDetailCubit extends Cubit<IndexDetailState> {
   }
 
   void _onTick(PriceTick tick) {
-    if (isClosed) return;
+    if (isClosed || _date != null) return;
     if (tick.code == code) {
       emit(state.copyWith(tick: tick, candles: _withTick(tick)));
       return;

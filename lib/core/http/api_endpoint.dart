@@ -78,6 +78,7 @@ abstract final class ApiEndpoints {
   static String stockEvents(String code) => '/market/symbols/$code/events';
   static String stockShares(String code) => '/market/symbols/$code/shares';
   static const backtest = '/market/backtest';
+  static String stockSimulate(String code) => '/market/symbols/$code/simulate';
   static String stockForecast(String code) => '/market/symbols/$code/forecast';
   static const forecastAccuracy = '/market/forecast/accuracy';
   static const crypto = '/market/crypto';

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:byte_trading_mobile/core/http/api_endpoint.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/widget/chart/candle_chart.dart';
@@ -401,6 +403,76 @@ class BacktestTrade {
   );
 }
 
+/// Một tín hiệu tại phiên vào lệnh, chỉ tính từ dữ liệu tới phiên đó.
+class SimSignal {
+  const SimSignal({
+    required this.source,
+    required this.id,
+    required this.name,
+    required this.call,
+    this.value,
+    this.rank,
+    this.total,
+    this.horizon,
+  });
+
+  /// INDICATOR, ML hoặc DL.
+  final String source;
+  final String id;
+  final String name;
+
+  /// BUY, SELL hoặc NEUTRAL.
+  final String call;
+  final double? value;
+  final int? rank;
+  final int? total;
+  final int? horizon;
+
+  factory SimSignal.fromJson(Map<String, dynamic> json) => SimSignal(
+    source: json['source']?.toString() ?? '',
+    id: json['id']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    call: json['call']?.toString() ?? 'NEUTRAL',
+    value: (json['value'] as num?)?.toDouble(),
+    rank: (json['rank'] as num?)?.toInt(),
+    total: (json['total'] as num?)?.toInt(),
+    horizon: (json['horizon'] as num?)?.toInt(),
+  );
+}
+
+class TradeSimulation {
+  const TradeSimulation({
+    required this.date,
+    required this.entryPrice,
+    required this.signals,
+    required this.future,
+  });
+
+  final String date;
+  final double entryPrice;
+  final List<SimSignal> signals;
+
+  /// Giá đóng cửa các phiên sau phiên vào lệnh, theo thứ tự thời gian.
+  final List<({String date, double close})> future;
+
+  factory TradeSimulation.fromJson(Map<String, dynamic> json) =>
+      TradeSimulation(
+        date: json['date']?.toString() ?? '',
+        entryPrice: (json['entryPrice'] as num?)?.toDouble() ?? 0,
+        signals: [
+          for (final s in (json['signals'] as List?) ?? const [])
+            SimSignal.fromJson(Map<String, dynamic>.from(s as Map)),
+        ],
+        future: [
+          for (final s in (json['future'] as List?) ?? const [])
+            (
+              date: (s as Map)['date']?.toString() ?? '',
+              close: (s['close'] as num?)?.toDouble() ?? 0,
+            ),
+        ],
+      );
+}
+
 class BacktestResult {
   const BacktestResult({
     required this.code,
@@ -476,22 +548,32 @@ class StockDetailRepository {
     String code, {
     String timeframe = '1D',
     bool adjusted = true,
+    String? to,
   }) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
         ApiEndpoints.stockChart(code.toUpperCase()),
-        queryParameters: {'timeframe': timeframe, 'adjusted': adjusted},
+        queryParameters: {
+          'timeframe': timeframe,
+          'to': ?to,
+          'adjusted': adjusted,
+        },
       );
       final rawBars = (res.data?['bars'] as List?) ?? const [];
       return rawBars.whereType<Map>().map((b) {
         final m = Map<String, dynamic>.from(b);
+        final open = (m['open'] as num?)?.toDouble() ?? 0;
+        final close = (m['close'] as num?)?.toDouble() ?? 0;
+        final high = (m['high'] as num?)?.toDouble() ?? 0;
+        final low = (m['low'] as num?)?.toDouble() ?? 0;
         return ChartBar(
           time:
               DateTime.tryParse(m['time']?.toString() ?? '') ?? DateTime.now(),
-          open: (m['open'] as num?)?.toDouble() ?? 0,
-          high: (m['high'] as num?)?.toDouble() ?? 0,
-          low: (m['low'] as num?)?.toDouble() ?? 0,
-          close: (m['close'] as num?)?.toDouble() ?? 0,
+          open: open,
+          // Kho có phiên ghi cao/thấp bằng 0, vẽ nguyên thì trục giá tụt về 0.
+          high: high > 0 ? high : math.max(open, close),
+          low: low > 0 ? low : math.min(open, close),
+          close: close,
           volume: (m['volume'] as num?)?.toInt() ?? 0,
         );
       }).toList();
@@ -506,6 +588,7 @@ class StockDetailRepository {
     int period = 14,
     String timeframe = '1D',
     bool adjusted = true,
+    String? to,
   }) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
@@ -520,6 +603,7 @@ class StockDetailRepository {
           },
           'period': period,
           'timeframe': timeframe,
+          'to': ?to,
           'adjusted': adjusted,
         },
       );
@@ -650,6 +734,18 @@ class StockDetailRepository {
     }
   }
 
+  Future<TradeSimulation> fetchSimulation(String code, String date) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.stockSimulate(code.toUpperCase()),
+        queryParameters: {'date': date},
+      );
+      return TradeSimulation.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<BacktestResult> runBacktest({
     required String code,
     required String strategy,
@@ -660,6 +756,8 @@ class StockDetailRepository {
     double? oversold,
     double? overbought,
     double feePct = 0.15,
+    String? from,
+    String? to,
   }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
@@ -674,6 +772,8 @@ class StockDetailRepository {
           'oversold': ?oversold,
           'overbought': ?overbought,
           'feePct': feePct,
+          'from': ?from,
+          'to': ?to,
           'adjusted': true,
         },
       );

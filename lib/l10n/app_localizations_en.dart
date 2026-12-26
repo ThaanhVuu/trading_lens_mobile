@@ -1019,9 +1019,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalVolume => 'Total volume';
 
   @override
-  String get totalValue => 'Total value';
-
-  @override
   String indicatorFailed(Object name) {
     return 'Could not load $name.';
   }
@@ -1075,8 +1072,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signalNeutral => 'Neutral';
 
   @override
-  String get btRsiRule =>
-      'Buy when RSI drops to 30 (oversold), sell when it reaches 70 (overbought). The two period fields are not used.';
+  String btRsiRule(String low, String high) {
+    return 'Buy when RSI falls to $low (oversold), sell when it rises to $high (overbought).';
+  }
 
   @override
   String btCrossRule(Object fast, Object slow) {
@@ -1204,4 +1202,236 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guideFooter =>
       'A candle is one period of the chosen frame: 1D is a day, 1W a week. No indicator predicts prices for certain.';
+
+  @override
+  String get dateLatest => 'Latest';
+
+  @override
+  String get pickDate => 'Choose a date';
+
+  @override
+  String get dateView => 'View';
+
+  @override
+  String get holidayHint => 'Non-trading days show the previous session.';
+
+  @override
+  String tfMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get tfHour => '1 hour';
+
+  @override
+  String get tfDay => 'Day';
+
+  @override
+  String get tfWeek => 'Week';
+
+  @override
+  String get tfMonth => 'Month';
+
+  @override
+  String get btMacdRule =>
+      'Buy when the MACD line (12, 26) crosses above its signal line (9), sell when it crosses below.';
+
+  @override
+  String get btHelpTitle => 'What do these mean?';
+
+  @override
+  String get btHelpSma =>
+      'Plain average of closing prices. The short line crossing above the long one means recent prices are strengthening.';
+
+  @override
+  String get btHelpEma =>
+      'Like SMA but weights recent sessions more, so it reacts faster and gives more false alarms.';
+
+  @override
+  String get btHelpRsi =>
+      'Momentum from 0 to 100. Low means heavily sold, high means heavily bought.';
+
+  @override
+  String get btHelpMacd =>
+      'Gap between two EMAs, compared with its own average to catch momentum turning.';
+
+  @override
+  String get btHelpReturn =>
+      'Profit or loss on your capital following the rule, after fees.';
+
+  @override
+  String get btHelpHold =>
+      'Profit or loss from buying at the start and holding. A strategy should beat this to be worth it.';
+
+  @override
+  String get btHelpWinRate =>
+      'Share of trades that made money. A high rate can still lose if the losers are large.';
+
+  @override
+  String get btHelpDrawdown =>
+      'Deepest fall of your capital from a peak. The larger it is, the harder to sit through.';
+
+  @override
+  String get btFee => 'Trading fee';
+
+  @override
+  String get btHelpFee => 'Fee on each buy or sell, in %. Default 0.15%.';
+
+  @override
+  String get btFeeHint => 'Fee per side % (0.15)';
+
+  @override
+  String get btHelpTimeframe =>
+      'Each candle covers this period. The hourly frame only has a few recent months.';
+
+  @override
+  String get btFrom => 'From';
+
+  @override
+  String get btTo => 'to';
+
+  @override
+  String get btDefaultStart => 'Default';
+
+  @override
+  String get btPeriodHint =>
+      'Candles used for the short and long averages. Smaller reacts faster and trades more.';
+
+  @override
+  String get btOversold => 'Buy below (30)';
+
+  @override
+  String get btOverbought => 'Sell above (70)';
+
+  @override
+  String get btRsiHint =>
+      'Wider thresholds (20 and 80) mean fewer but stronger signals.';
+
+  @override
+  String get btResultHint =>
+      'Compare the return with buy and hold: only a higher one means the rule helped over this period.';
+
+  @override
+  String get simTitle => 'Practice trade';
+
+  @override
+  String get simIntro =>
+      'Go back to a past date, \"buy\" at that day\'s close, then step forward session by session to see the profit or loss. Signals below only use data up to the buy date.';
+
+  @override
+  String get simBuyDate => 'Buy date';
+
+  @override
+  String get simToday => 'Today';
+
+  @override
+  String get simAgoWeek => '1 week ago';
+
+  @override
+  String get simAgoMonth => '1 month ago';
+
+  @override
+  String get simAgoQuarter => '3 months ago';
+
+  @override
+  String get simAgoYear => '1 year ago';
+
+  @override
+  String simBought(String date, String price) {
+    return 'Bought $date at $price';
+  }
+
+  @override
+  String simSoldAt(int n, String date, String price) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sessions',
+      one: '1 session',
+    );
+    return 'After $_temp0, $date, at $price';
+  }
+
+  @override
+  String simValueNow(String value) {
+    return 'Worth $value';
+  }
+
+  @override
+  String get simNoFuture =>
+      'No session after the buy date yet. Choose an earlier date.';
+
+  @override
+  String get simPrev => '◀ Previous';
+
+  @override
+  String get simNext => 'Next ▶';
+
+  @override
+  String simSessions(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get simRules =>
+      'Adjusted prices, 0.15% fee per side, no lot rounding. In reality shares can only be sold about 2 sessions after buying.';
+
+  @override
+  String get simSignals => 'If you had followed the signals';
+
+  @override
+  String get simBuy => 'Buy';
+
+  @override
+  String get simStayOut => 'Stay out';
+
+  @override
+  String get simNoCall => 'No call';
+
+  @override
+  String get simRight => 'Right';
+
+  @override
+  String get simWrong => 'Wrong';
+
+  @override
+  String simRank(int rank, int total) {
+    return 'Rank $rank/$total, buy if in the top 10';
+  }
+
+  @override
+  String simForecast(String pct, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sessions',
+      one: '1 session',
+    );
+    return 'Forecasts $pct after $_temp0';
+  }
+
+  @override
+  String simAtSession(int n) {
+    return 'at session $n';
+  }
+
+  @override
+  String simNotDue(int n) {
+    return 'Session $n not reached';
+  }
+
+  @override
+  String simMlName(String name) {
+    return '$name · ranking';
+  }
+
+  @override
+  String get simNoMl =>
+      'No ML/DL signal for this symbol on that date. Rankings start in 2021, price forecasts in 2026, and only liquid symbols are scored.';
 }

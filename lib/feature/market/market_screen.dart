@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
 import 'package:byte_trading_mobile/feature/crypto/crypto_section.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
@@ -5,6 +6,7 @@ import 'package:byte_trading_mobile/core/di/service_locator.dart';
 
 import 'dart:async';
 
+import 'package:byte_trading_mobile/core/widget/load_more_on_scroll.dart';
 import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -48,89 +50,98 @@ class MarketScreen extends StatelessWidget {
               // Tiền số giao dịch cả ngày đêm, không theo giờ sàn Việt Nam.
               final isLive = state.tab == MarketTab.crypto
                   ? state.wsConnected
-                  : state.isLive;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenH,
-                  AppSpacing.sm,
-                  AppSpacing.screenH,
-                  110,
-                ),
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.marketTitle,
-                          style: AppTextStyles.title.copyWith(
-                            color: palette.textPrimary,
+                  : state.isLive &&
+                        !(state.tab == MarketTab.board && state.date != null);
+              return LoadMoreOnScroll(
+                onLoadMore:
+                    state.tab == MarketTab.board &&
+                        state.status == RequestStatus.success &&
+                        state.boardHasMore
+                    ? cubit.loadBoard
+                    : null,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screenH,
+                    AppSpacing.sm,
+                    AppSpacing.screenH,
+                    110,
+                  ),
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.marketTitle,
+                            style: AppTextStyles.title.copyWith(
+                              color: palette.textPrimary,
+                            ),
                           ),
                         ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isLive
-                                  ? palette.statusSuccess
-                                  : palette.textSecondary,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isLive
+                                    ? palette.statusSuccess
+                                    : palette.textSecondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            isLive ? 'Live' : 'Offline',
-                            style: AppTextStyles.caption.copyWith(
-                              color: isLive
-                                  ? palette.statusSuccess
-                                  : palette.textSecondary,
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              isLive ? 'Live' : 'Offline',
+                              style: AppTextStyles.caption.copyWith(
+                                color: isLive
+                                    ? palette.statusSuccess
+                                    : palette.textSecondary,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  // Ẩn chứ không bỏ: chữ đang gõ phải còn khớp với bộ lọc bảng giá.
-                  Visibility(
-                    visible: state.tab != MarketTab.crypto,
-                    maintainState: true,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: InputField(
-                        placeholder: l10n.marketSearchHint,
-                        icon: CupertinoIcons.search,
-                        onChanged: cubit.onSearchChanged,
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    // Ẩn chứ không bỏ: chữ đang gõ phải còn khớp với bộ lọc bảng giá.
+                    Visibility(
+                      visible: state.tab != MarketTab.crypto,
+                      maintainState: true,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: InputField(
+                          placeholder: l10n.marketSearchHint,
+                          icon: CupertinoIcons.search,
+                          onChanged: cubit.onSearchChanged,
+                        ),
                       ),
                     ),
-                  ),
-                  NeuSegmentedGroove<MarketTab>(
-                    items: MarketTab.values,
-                    selected: state.tab,
-                    onChanged: cubit.setTab,
-                    labelBuilder: (t) => switch (t) {
-                      MarketTab.board => l10n.marketTabBoard,
-                      MarketTab.indexesGroups => l10n.marketTabIndexes,
-                      MarketTab.screener => l10n.marketTabScreener,
-                      MarketTab.crypto => l10n.marketTabCrypto,
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  if (state.tab == MarketTab.board)
-                    _BoardSection(state: state)
-                  else if (state.tab == MarketTab.indexesGroups)
-                    _IndexesGroupsSection(state: state)
-                  else if (state.tab == MarketTab.screener)
-                    _ScreenerSection(state: state)
-                  else
-                    CryptoSection(
-                      repository: getIt<ForecastRepository>(),
-                      wsHub: getIt<MarketWsHub>(),
+                    NeuSegmentedGroove<MarketTab>(
+                      items: MarketTab.values,
+                      selected: state.tab,
+                      onChanged: cubit.setTab,
+                      labelBuilder: (t) => switch (t) {
+                        MarketTab.board => l10n.marketTabBoard,
+                        MarketTab.indexesGroups => l10n.marketTabIndexes,
+                        MarketTab.screener => l10n.marketTabScreener,
+                        MarketTab.crypto => l10n.marketTabCrypto,
+                      },
                     ),
-                ],
+                    const SizedBox(height: AppSpacing.md),
+                    if (state.tab == MarketTab.board)
+                      _BoardSection(state: state)
+                    else if (state.tab == MarketTab.indexesGroups)
+                      _IndexesGroupsSection(state: state)
+                    else if (state.tab == MarketTab.screener)
+                      _ScreenerSection(state: state)
+                    else
+                      CryptoSection(
+                        repository: getIt<ForecastRepository>(),
+                        wsHub: getIt<MarketWsHub>(),
+                      ),
+                  ],
+                ),
               );
             },
           ),
@@ -226,6 +237,8 @@ class _BoardSection extends StatelessWidget {
           clipBehavior: Clip.none,
           child: Row(
             children: [
+              AsOfDateChip(date: state.date, onChanged: cubit.setDate),
+              const SizedBox(width: AppSpacing.sm),
               for (final ex in exchanges) ...[
                 NeuChip(
                   label: ex ?? l10n.commonAll,
@@ -281,8 +294,14 @@ class _BoardSection extends StatelessWidget {
                       changePct: state.boardRows[i].changePct,
                       volume: state.boardRows[i].volume,
                       showDivider: i > 0,
-                      onTap: () =>
-                          context.push('/stocks/${state.boardRows[i].code}'),
+                      onTap: () => context.push(
+                        Uri(
+                          path: '/stocks/${state.boardRows[i].code}',
+                          queryParameters: state.date == null
+                              ? null
+                              : {'date': apiDate(state.date)},
+                        ).toString(),
+                      ),
                     ),
                 ],
               ),

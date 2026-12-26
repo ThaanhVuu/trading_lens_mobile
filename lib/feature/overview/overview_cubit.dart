@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -20,6 +22,7 @@ class OverviewState extends Equatable {
     this.heatmapMetric = 'tradedValue',
     this.heatmapLoading = false,
     this.errorKey,
+    this.date,
   });
 
   final RequestStatus status;
@@ -33,6 +36,9 @@ class OverviewState extends Equatable {
   final String heatmapMetric;
   final bool heatmapLoading;
   final String? errorKey;
+
+  /// Ngày đang xem lại; null là mới nhất.
+  final DateTime? date;
 
   OverviewState copyWith({
     RequestStatus? status,
@@ -48,6 +54,7 @@ class OverviewState extends Equatable {
     String? errorKey,
     bool clearError = false,
   }) => OverviewState(
+    date: date,
     status: status ?? this.status,
     overview: overview ?? this.overview,
     industries: industries ?? this.industries,
@@ -74,6 +81,7 @@ class OverviewState extends Equatable {
     heatmapMetric,
     heatmapLoading,
     errorKey,
+    date,
   ];
 }
 
@@ -91,7 +99,10 @@ class OverviewCubit extends Cubit<OverviewState> {
 
   void _onTick(PriceTick tick) {
     final overview = state.overview;
-    if (isClosed || overview == null || !_subscribed.contains(tick.code)) {
+    if (isClosed ||
+        state.date != null ||
+        overview == null ||
+        !_subscribed.contains(tick.code)) {
       return;
     }
     emit(state.copyWith(overview: overview.applyTick(tick)));
@@ -112,20 +123,37 @@ class OverviewCubit extends Cubit<OverviewState> {
     return super.close();
   }
 
+  Future<void> setDate(DateTime? date) {
+    _subscribe(const {});
+    _wsHub.followTopics(const {});
+    // Bỏ số liệu cũ để không hiện số của ngày này dưới nhãn ngày khác.
+    emit(
+      OverviewState(
+        date: date,
+        topTab: state.topTab,
+        heatmapKind: state.heatmapKind,
+        heatmapMetric: state.heatmapMetric,
+      ),
+    );
+    return loadAll();
+  }
+
   Future<void> loadAll() async {
+    final day = state.date;
     emit(state.copyWith(status: RequestStatus.loading, clearError: true));
     try {
       final results = await Future.wait([
-        _repo.fetchMarketOverview(),
-        _repo.fetchIndustryOverview(),
+        _repo.fetchMarketOverview(date: apiDate(day)),
+        _repo.fetchIndustryOverview(date: apiDate(day)),
         _repo.fetchHeatmap(
+          date: apiDate(day),
           kind: state.heatmapKind,
           metric: state.heatmapMetric,
         ),
         _repo.fetchNews(limit: 12),
         _repo.fetchCalendar(),
       ]);
-      if (isClosed) return;
+      if (isClosed || day != state.date) return;
       emit(
         state.copyWith(
           status: RequestStatus.success,
@@ -136,13 +164,15 @@ class OverviewCubit extends Cubit<OverviewState> {
           calendar: results[4] as List<CalendarEvent>,
         ),
       );
-      _subscribe((results[0] as MarketOverview).liveCodes);
-      _followTopics();
+      if (day == null) {
+        _subscribe((results[0] as MarketOverview).liveCodes);
+        _followTopics();
+      }
     } on ApiException catch (e) {
-      if (isClosed) return;
+      if (isClosed || day != state.date) return;
       emit(state.copyWith(status: RequestStatus.failure, errorKey: e.l10nKey));
     } catch (_) {
-      if (isClosed) return;
+      if (isClosed || day != state.date) return;
       emit(
         state.copyWith(
           status: RequestStatus.failure,
@@ -157,7 +187,11 @@ class OverviewCubit extends Cubit<OverviewState> {
   /// Thứ hạng, hiệu suất ngành và bản đồ nhiệt phụ thuộc giá của mọi mã nên
   /// máy chủ tính rồi tự đẩy trong phiên.
   void _onTopic(TopicUpdate update) {
-    if (isClosed || state.status != RequestStatus.success) return;
+    if (isClosed ||
+        state.date != null ||
+        state.status != RequestStatus.success) {
+      return;
+    }
     if (update.topic == 'overview') {
       final overview = MarketOverview.fromJson(update.data);
       emit(state.copyWith(overview: overview));
@@ -172,8 +206,10 @@ class OverviewCubit extends Cubit<OverviewState> {
   String get _heatmapTopic =>
       'heatmap:${state.heatmapKind}:${state.heatmapMetric}';
 
-  void _followTopics() =>
-      _wsHub.followTopics({'overview', 'industries', _heatmapTopic});
+  void _followTopics() {
+    if (state.date != null) return;
+    _wsHub.followTopics({'overview', 'industries', _heatmapTopic});
+  }
 
   void setTopTab(int index) => emit(state.copyWith(topTab: index));
 
@@ -192,11 +228,19 @@ class OverviewCubit extends Cubit<OverviewState> {
   Future<void> _reloadHeatmap() async {
     final kind = state.heatmapKind;
     final metric = state.heatmapMetric;
+    final day = state.date;
     bool current() =>
-        !isClosed && kind == state.heatmapKind && metric == state.heatmapMetric;
+        !isClosed &&
+        day == state.date &&
+        kind == state.heatmapKind &&
+        metric == state.heatmapMetric;
     emit(state.copyWith(heatmapLoading: true));
     try {
-      final hm = await _repo.fetchHeatmap(kind: kind, metric: metric);
+      final hm = await _repo.fetchHeatmap(
+        date: apiDate(day),
+        kind: kind,
+        metric: metric,
+      );
       if (current()) {
         emit(state.copyWith(heatmap: hm, heatmapLoading: false));
         _followTopics();

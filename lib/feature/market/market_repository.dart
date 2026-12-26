@@ -366,6 +366,7 @@ class MarketRepository {
     String order = 'desc',
     int page = 0,
     int size = 50,
+    String? date,
   }) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
@@ -375,6 +376,7 @@ class MarketRepository {
           if (index != null && index.isNotEmpty) 'index': index,
           if (group != null && group.isNotEmpty) 'group': group,
           if (q.isNotEmpty) 'q': q,
+          'date': ?date,
           'sort': sort,
           'order': order,
           'page': page,
@@ -428,10 +430,11 @@ class MarketRepository {
     }
   }
 
-  Future<List<CandlePoint>> fetchCandles(String code) async {
+  Future<List<CandlePoint>> fetchCandles(String code, {String? to}) async {
     try {
       final res = await _dio.get<List<dynamic>>(
         ApiEndpoints.stockCandles(code),
+        queryParameters: {'to': ?to},
       );
       return (res.data ?? const [])
           .whereType<Map>()

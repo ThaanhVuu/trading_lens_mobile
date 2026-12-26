@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/stock_detail/simulate_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_accuracy_screen.dart';
@@ -201,7 +202,10 @@ GoRouter createRouter() {
         builder: (context, state) {
           final code = state.pathParameters['code'] ?? 'FPT';
           return BlocProvider(
-            create: (_) => getIt<StockDetailCubit>(param1: code)..loadInitial(),
+            create: (_) => getIt<StockDetailCubit>(param1: code)
+              ..loadInitial(
+                DateTime.tryParse(state.uri.queryParameters['date'] ?? ''),
+              ),
             child: StockDetailScreen(code: code),
           );
         },
@@ -228,9 +232,18 @@ GoRouter createRouter() {
             BacktestScreen(code: state.pathParameters['code'] ?? 'FPT'),
       ),
       GoRoute(
+        path: '/stocks/:code/simulate',
+        builder: (context, state) => SimulateScreen(
+          code: state.pathParameters['code'] ?? 'FPT',
+          date: DateTime.tryParse(state.uri.queryParameters['date'] ?? ''),
+        ),
+      ),
+      GoRoute(
         path: '/indexes/:code',
-        builder: (context, state) =>
-            IndexDetailScreen(code: state.pathParameters['code'] ?? 'VNINDEX'),
+        builder: (context, state) => IndexDetailScreen(
+          code: state.pathParameters['code'] ?? 'VNINDEX',
+          date: DateTime.tryParse(state.uri.queryParameters['date'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/groups/:slug',

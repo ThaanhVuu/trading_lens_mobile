@@ -8,6 +8,10 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/market_colors.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:intl/intl.dart' show DateFormat;
+
+/// Chỗ cho hàng mốc thời gian dưới cột khối lượng.
+const _timeAxisH = 16.0;
 
 class ChartBar {
   const ChartBar({
@@ -153,6 +157,8 @@ class _CandleChartState extends State<CandleChart> {
     final endIndex = (total - _endOffset).clamp(count, total);
     final startIndex = endIndex - count;
     final visibleBars = widget.bars.sublist(startIndex, endIndex);
+    // Nến ngày trở lên luôn ở 00:00.
+    final intraday = widget.bars.any((b) => b.time.hour != 0);
 
     final activeBar =
         _crosshairLocalIndex != null &&
@@ -164,22 +170,16 @@ class _CandleChartState extends State<CandleChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // OHLC readout bar
+        // Thời gian và OHLC của nến đang xem
         Row(
           children: [
             Expanded(
               child: Text(
-                '${MarketFormat.shortDate(activeBar.time)}  '
-                'O ${widget.axisFormat(activeBar.open)} · '
-                'H ${widget.axisFormat(activeBar.high)} · '
-                'L ${widget.axisFormat(activeBar.low)} · '
-                'C ${widget.axisFormat(activeBar.close)}',
-                style: AppTextStyles.caption.copyWith(
-                  color: palette.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                DateFormat(intraday ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy')
+                    .format(activeBar.time),
+                style: AppTextStyles.labelNumber.copyWith(
+                  color: palette.textPrimary,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             GestureDetector(
@@ -206,10 +206,22 @@ class _CandleChartState extends State<CandleChart> {
             ),
           ],
         ),
+        Text(
+          'O ${widget.axisFormat(activeBar.open)} · '
+          'H ${widget.axisFormat(activeBar.high)} · '
+          'L ${widget.axisFormat(activeBar.low)} · '
+          'C ${widget.axisFormat(activeBar.close)}',
+          style: AppTextStyles.caption.copyWith(
+            color: palette.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         const SizedBox(height: AppSpacing.xs),
         // Two-layer candlestick canvas
         SizedBox(
-          height: widget.height,
+          height: widget.height + _timeAxisH,
           child: LayoutBuilder(
             builder: (context, constraints) {
               const axisWidth = 46.0;
@@ -239,7 +251,10 @@ class _CandleChartState extends State<CandleChart> {
                     // Layer 1: static grid + candles + volume + overlays
                     RepaintBoundary(
                       child: CustomPaint(
-                        size: Size(constraints.maxWidth, widget.height),
+                        size: Size(
+                          constraints.maxWidth,
+                          widget.height + _timeAxisH,
+                        ),
                         painter: _CandleBasePainter(
                           bars: visibleBars,
                           startIndex: startIndex,
@@ -249,6 +264,7 @@ class _CandleChartState extends State<CandleChart> {
                           overlays: widget.overlays,
                           palette: palette,
                           market: market,
+                          intraday: intraday,
                         ),
                       ),
                     ),
@@ -256,7 +272,10 @@ class _CandleChartState extends State<CandleChart> {
                     if (_crosshairLocalIndex != null)
                       IgnorePointer(
                         child: CustomPaint(
-                          size: Size(constraints.maxWidth, widget.height),
+                          size: Size(
+                            constraints.maxWidth,
+                            widget.height + _timeAxisH,
+                          ),
                           painter: _CrosshairPainter(
                             index: _crosshairLocalIndex!,
                             count: count,
@@ -331,6 +350,7 @@ class _CandleBasePainter extends CustomPainter {
     required this.overlays,
     required this.palette,
     required this.market,
+    required this.intraday,
   });
 
   final List<ChartBar> bars;
@@ -341,13 +361,15 @@ class _CandleBasePainter extends CustomPainter {
   final List<IndicatorOverlaySeries> overlays;
   final AppPalette palette;
   final MarketColors market;
+  final bool intraday;
 
   @override
   void paint(Canvas canvas, Size size) {
     final chartW = size.width - axisWidth;
-    final priceH = size.height * 0.78;
-    final volTop = size.height * 0.80;
-    final volH = size.height - volTop - 2;
+    final plotH = size.height - _timeAxisH;
+    final priceH = plotH * 0.78;
+    final volTop = plotH * 0.80;
+    final volH = plotH - volTop - 2;
 
     var minP = bars.first.low;
     var maxP = bars.first.high;
@@ -431,10 +453,12 @@ class _CandleBasePainter extends CustomPainter {
 
       final vH = (b.volume / maxV) * volH;
       canvas.drawRect(
-        Rect.fromLTWH(cx - bodyW / 2, size.height - vH, bodyW, vH),
+        Rect.fromLTWH(cx - bodyW / 2, plotH - vH, bodyW, vH),
         Paint()..color = col.withValues(alpha: 0.35),
       );
     }
+
+    _paintTimeAxis(canvas, chartW, plotH, step);
 
     // Indicator overlay lines
     for (final ov in overlays) {
@@ -462,6 +486,41 @@ class _CandleBasePainter extends CustomPainter {
           ..strokeWidth = 1.4
           ..style = PaintingStyle.stroke,
       );
+    }
+  }
+
+  /// Bốn mốc thời gian trải đều. Cách ghi tùy khoảng đang xem dài bao lâu.
+  void _paintTimeAxis(Canvas canvas, double chartW, double top, double step) {
+    final first = bars.first.time;
+    final last = bars.last.time;
+    final oneDay =
+        first.year == last.year &&
+        first.month == last.month &&
+        first.day == last.day;
+    final format = DateFormat(
+      intraday
+          ? (oneDay ? 'HH:mm' : 'dd/MM HH:mm')
+          : (last.difference(first).inDays > 300 ? 'MM/yyyy' : 'dd/MM'),
+    );
+    final every = math.max(1, (bars.length / 4).ceil());
+    for (var i = every ~/ 2; i < bars.length; i += every) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: format.format(bars[i].time),
+          style: AppTextStyles.caption.copyWith(
+            color: palette.textSecondary,
+            fontSize: 10,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final double right = math.max(0, chartW - tp.width);
+      final double x = math.min(
+        right,
+        math.max(0, i * step + step / 2 - tp.width / 2),
+      );
+      tp.paint(canvas, Offset(x, top + 3));
     }
   }
 

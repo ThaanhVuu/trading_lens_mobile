@@ -39,6 +39,7 @@ class _Repo implements MarketRepository {
 
   @override
   Future<BoardPage> fetchBoard({
+    String? date,
     String? exchange,
     String? index,
     String? group,

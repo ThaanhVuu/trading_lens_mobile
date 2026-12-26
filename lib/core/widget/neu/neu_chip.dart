@@ -37,31 +37,34 @@ class NeuChip extends StatelessWidget {
       maxLines: 1,
     );
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-        child: Center(
-          child: selected
-              ? NeuInset(
-                  height: height,
-                  depth: 3,
-                  radius: AppRadius.pill,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+    // Ôm vừa chữ, không giãn hết dòng khi nằm trong Wrap.
+    return IntrinsicWidth(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+          child: Center(
+            child: selected
+                ? NeuInset(
+                    height: height,
+                    depth: 3,
+                    radius: AppRadius.pill,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: content,
+                  )
+                : NeuBox(
+                    height: height,
+                    depth: 3,
+                    radius: AppRadius.pill,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: content,
                   ),
-                  child: content,
-                )
-              : NeuBox(
-                  height: height,
-                  depth: 3,
-                  radius: AppRadius.pill,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: content,
-                ),
+          ),
         ),
       ),
     );

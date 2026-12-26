@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
@@ -58,7 +59,14 @@ class OverviewScreen extends StatelessWidget {
                         canAccessAdmin: user?.canAccessAdmin ?? false,
                         onAdminTap: () => context.go(AppRouter.adminDashboard),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: AsOfDateChip(
+                          date: state.date,
+                          onChanged: context.read<OverviewCubit>().setDate,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       if (state.status == RequestStatus.loading &&
                           state.overview == null)
                         const _OverviewSkeleton()
@@ -71,7 +79,10 @@ class OverviewScreen extends StatelessWidget {
                         )
                       else ...[
                         if (state.overview != null) ...[
-                          _IndexStrip(indices: state.overview!.indices),
+                          _IndexStrip(
+                            indices: state.overview!.indices,
+                            date: state.date,
+                          ),
                           const SizedBox(height: AppSpacing.md),
                           _BreadthCard(overview: state.overview!),
                           const SizedBox(height: AppSpacing.md),
@@ -102,11 +113,12 @@ class OverviewScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.md),
                           _IndustryCard(items: state.industries!.items),
                         ],
-                        if (state.news.isNotEmpty) ...[
+                        if (state.date == null && state.news.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.md),
                           _NewsCard(items: state.news),
                         ],
-                        if (state.calendar.isNotEmpty) ...[
+                        if (state.date == null &&
+                            state.calendar.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.md),
                           _CalendarCard(events: state.calendar),
                         ],
@@ -122,6 +134,11 @@ class OverviewScreen extends StatelessWidget {
     );
   }
 }
+
+String _dated(String path, DateTime? date) => Uri(
+  path: path,
+  queryParameters: date == null ? null : {'date': apiDate(date)},
+).toString();
 
 class _HeaderRow extends StatelessWidget {
   const _HeaderRow({
@@ -207,9 +224,10 @@ class _OverviewSkeleton extends StatelessWidget {
 }
 
 class _IndexStrip extends StatelessWidget {
-  const _IndexStrip({required this.indices});
+  const _IndexStrip({required this.indices, this.date});
 
   final List<IndexQuote> indices;
+  final DateTime? date;
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +250,7 @@ class _IndexStrip extends StatelessWidget {
           final dir = MarketFormat.resolveDirection(changePct: idx.changePct);
           final color = MarketFormat.colorFor(context.market, dir);
           return GestureDetector(
-            onTap: () => context.push('/indexes/${idx.code}'),
+            onTap: () => context.push(_dated('/indexes/${idx.code}', date)),
             child: SizedBox(
               width: 160 * scale.clamp(1, 2),
               child: NeuSectionCard(
@@ -489,7 +507,12 @@ class _TopMoversCard extends StatelessWidget {
               changePct: list[i].changePct,
               volume: list[i].volume,
               showDivider: true,
-              onTap: () => context.push('/stocks/${list[i].code}'),
+              onTap: () => context.push(
+                _dated(
+                  '/stocks/${list[i].code}',
+                  context.read<OverviewCubit>().state.date,
+                ),
+              ),
             ),
         ],
       ),
