@@ -15,6 +15,7 @@ class InputField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final Widget? suffix;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final String? errorText;
   final VoidCallback? onFocusLost;
   final TextEditingController? controller;
@@ -30,6 +31,7 @@ class InputField extends StatelessWidget {
     this.textInputAction,
     this.suffix,
     this.onChanged,
+    this.onSubmitted,
     this.errorText,
     this.onFocusLost,
     this.controller,
@@ -63,6 +65,9 @@ class InputField extends StatelessWidget {
             ),
             radius: AppRadius.pill,
             child: Focus(
+              // Chỉ nghe focus; nếu tự nhận thì phím "Tiếp" dừng ở đây thay vì ô nhập.
+              canRequestFocus: false,
+              skipTraversal: true,
               onFocusChange: (hasFocus) {
                 if (!hasFocus) {
                   onFocusLost?.call();
@@ -71,6 +76,7 @@ class InputField extends StatelessWidget {
               child: CupertinoTextField(
                 controller: controller,
                 onChanged: onChanged,
+                onSubmitted: onSubmitted,
                 onTap: onTap,
                 inputFormatters: inputFormatters,
                 placeholder: placeholder,

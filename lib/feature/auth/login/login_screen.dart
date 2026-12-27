@@ -161,6 +161,7 @@ class LoginScreen extends StatelessWidget {
                       obscureText: obscurePassword,
                       keyboardType: TextInputType.visiblePassword,
                       textInputAction: TextInputAction.done,
+                      onSubmitted: isLoading ? null : (_) => cubit.submit(),
                       suffix: CupertinoButton(
                         padding: EdgeInsets.zero,
                         onPressed: cubit.togglePasswordVisibility,
