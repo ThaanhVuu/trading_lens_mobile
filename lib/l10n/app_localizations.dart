@@ -3515,6 +3515,744 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Practice trade: go back to a past day, pretend to buy and see the result. Virtual portfolio: log pretend trades and follow them at current prices. Backtest: try a trading rule on past prices. None of them use real money.'**
   String get termPracticeBody;
+
+  /// No description provided for @marketLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Trading'**
+  String get marketLive;
+
+  /// No description provided for @marketClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Market closed'**
+  String get marketClosed;
+
+  /// No description provided for @marketDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get marketDisconnected;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get newsTitle;
+
+  /// No description provided for @watchlistLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get watchlistLists;
+
+  /// No description provided for @loginSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse without an account'**
+  String get loginSkip;
+
+  /// No description provided for @alertStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get alertStatusActive;
+
+  /// No description provided for @alertStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get alertStatusPaused;
+
+  /// No description provided for @alertStatusTriggered.
+  ///
+  /// In en, this message translates to:
+  /// **'Triggered'**
+  String get alertStatusTriggered;
+
+  /// No description provided for @digestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing brief'**
+  String get digestTitle;
+
+  /// No description provided for @digestTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'What do these terms mean?'**
+  String get digestTerms;
+
+  /// No description provided for @digestMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stocks'**
+  String get digestMine;
+
+  /// No description provided for @digestMineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow a stock or add a trade to the virtual portfolio and it will show here.'**
+  String get digestMineEmpty;
+
+  /// No description provided for @digestTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Telegram every session'**
+  String get digestTelegram;
+
+  /// No description provided for @digestTelegramNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On trading afternoons you get this brief with your own stocks.'**
+  String get digestTelegramNote;
+
+  /// No description provided for @digestTelegramUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on, but no Telegram is linked yet, so nothing can be sent. After linking, pull down to refresh.'**
+  String get digestTelegramUnlinked;
+
+  /// No description provided for @digestLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Telegram'**
+  String get digestLink;
+
+  /// No description provided for @digestGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your own stocks and get this brief on Telegram.'**
+  String get digestGuest;
+
+  /// No description provided for @digestAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by AI from session data and may be wrong. Not investment advice.'**
+  String get digestAiNote;
+
+  /// No description provided for @digestDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Built automatically from session data. Not investment advice.'**
+  String get digestDataNote;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI portfolio review'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your money is concentrated, what drags it down, and how it compares with VNINDEX.'**
+  String get reviewIntro;
+
+  /// No description provided for @reviewAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Review my portfolio'**
+  String get reviewAsk;
+
+  /// No description provided for @reviewNoComment.
+  ///
+  /// In en, this message translates to:
+  /// **'AI could not write an explanation right now. The points above are computed by the app and still hold.'**
+  String get reviewNoComment;
+
+  /// No description provided for @reviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The comment is written by AI and may be wrong. Not investment advice.'**
+  String get reviewNote;
+
+  /// No description provided for @reviewSingleStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol} makes up {pct}% of the portfolio'**
+  String reviewSingleStock(String symbol, String pct);
+
+  /// No description provided for @reviewIndustry.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} makes up {pct}% of the portfolio'**
+  String reviewIndustry(String name, String pct);
+
+  /// No description provided for @reviewFewStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} stocks, so one falling hits the whole portfolio'**
+  String reviewFewStocks(int count);
+
+  /// No description provided for @reviewSpreadOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money is spread over {count} industries'**
+  String reviewSpreadOut(int count);
+
+  /// No description provided for @reviewBiggestLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol} is the biggest loss: −{pct}%, {amount}'**
+  String reviewBiggestLoss(String symbol, String pct, String amount);
+
+  /// No description provided for @reviewBiggestGain.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol} is the biggest gain: +{pct}%, {amount}'**
+  String reviewBiggestGain(String symbol, String pct, String amount);
+
+  /// No description provided for @reviewBeatsIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} better than the same money in VNINDEX'**
+  String reviewBeatsIndex(String amount);
+
+  /// No description provided for @reviewTrailsIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} worse than the same money in VNINDEX'**
+  String reviewTrailsIndex(String amount);
+
+  /// No description provided for @reviewThinTrading.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol} trades very little and may be hard to sell'**
+  String reviewThinTrading(String symbol);
+
+  /// No description provided for @learnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner path'**
+  String get learnTitle;
+
+  /// No description provided for @learnShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get learnShort;
+
+  /// No description provided for @learnIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Six short lessons: read, answer two questions, then try it in the app. No real money.'**
+  String get learnIntro;
+
+  /// No description provided for @learnAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished all six lessons. Keep practising with the virtual portfolio before using real money.'**
+  String get learnAllDone;
+
+  /// No description provided for @learnProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} lessons done'**
+  String learnProgress(int done, int total);
+
+  /// No description provided for @learnLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String learnLesson(int number);
+
+  /// No description provided for @learnHandbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the glossary'**
+  String get learnHandbook;
+
+  /// No description provided for @learnDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get learnDone;
+
+  /// No description provided for @learnTaskLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Task left'**
+  String get learnTaskLeft;
+
+  /// No description provided for @learnMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'About 3 minutes'**
+  String get learnMinutes;
+
+  /// No description provided for @learnRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get learnRead;
+
+  /// No description provided for @learnQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get learnQuiz;
+
+  /// No description provided for @learnTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get learnTask;
+
+  /// No description provided for @learnTaskGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it now'**
+  String get learnTaskGo;
+
+  /// No description provided for @learnTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite, try again.'**
+  String get learnTryAgain;
+
+  /// No description provided for @learnNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next lesson'**
+  String get learnNext;
+
+  /// No description provided for @learnFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to lessons'**
+  String get learnFinish;
+
+  /// No description provided for @lessonBasicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks and the market'**
+  String get lessonBasicsTitle;
+
+  /// No description provided for @lessonBasicsTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Open VNINDEX to see whether the HOSE exchange went up or down.'**
+  String get lessonBasicsTask;
+
+  /// No description provided for @lessonBasicsQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What does buying 100 FPT shares mean?'**
+  String get lessonBasicsQ1;
+
+  /// No description provided for @lessonBasicsQ1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. You are one of the owners: you share the gains, and the losses when the price falls.'**
+  String get lessonBasicsQ1Why;
+
+  /// No description provided for @lessonBasicsQ1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Lending money to FPT'**
+  String get lessonBasicsQ1A;
+
+  /// No description provided for @lessonBasicsQ1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Owning a small part of FPT'**
+  String get lessonBasicsQ1B;
+
+  /// No description provided for @lessonBasicsQ1C.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordering FPT products'**
+  String get lessonBasicsQ1C;
+
+  /// No description provided for @lessonBasicsQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'VNINDEX is up 1%. Which is true?'**
+  String get lessonBasicsQ2;
+
+  /// No description provided for @lessonBasicsQ2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. The index is an overall figure; the stock you hold can still fall.'**
+  String get lessonBasicsQ2Why;
+
+  /// No description provided for @lessonBasicsQ2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Every stock is up 1%'**
+  String get lessonBasicsQ2A;
+
+  /// No description provided for @lessonBasicsQ2B.
+  ///
+  /// In en, this message translates to:
+  /// **'It will rise again tomorrow'**
+  String get lessonBasicsQ2B;
+
+  /// No description provided for @lessonBasicsQ2C.
+  ///
+  /// In en, this message translates to:
+  /// **'HOSE rose overall, single stocks may differ'**
+  String get lessonBasicsQ2C;
+
+  /// No description provided for @lessonPricesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading prices'**
+  String get lessonPricesTitle;
+
+  /// No description provided for @lessonPricesTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Open FPT and find its ceiling, floor and volume.'**
+  String get lessonPricesTask;
+
+  /// No description provided for @lessonPricesQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'A HOSE stock has a reference price of 50,000 VND. About how high can it go today?'**
+  String get lessonPricesQ1;
+
+  /// No description provided for @lessonPricesQ1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. HOSE allows up to 7%: 50,000 + 3,500.'**
+  String get lessonPricesQ1Why;
+
+  /// No description provided for @lessonPricesQ1A.
+  ///
+  /// In en, this message translates to:
+  /// **'53,500 VND'**
+  String get lessonPricesQ1A;
+
+  /// No description provided for @lessonPricesQ1B.
+  ///
+  /// In en, this message translates to:
+  /// **'55,000 VND'**
+  String get lessonPricesQ1B;
+
+  /// No description provided for @lessonPricesQ1C.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get lessonPricesQ1C;
+
+  /// No description provided for @lessonPricesQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'The price jumped but only a few hundred shares traded. What does it tell you?'**
+  String get lessonPricesQ2;
+
+  /// No description provided for @lessonPricesQ2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. With few traders one small order moves the price, and you may not find a buyer later.'**
+  String get lessonPricesQ2Why;
+
+  /// No description provided for @lessonPricesQ2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Many people want to buy'**
+  String get lessonPricesQ2A;
+
+  /// No description provided for @lessonPricesQ2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a few people traded, so the price means little'**
+  String get lessonPricesQ2B;
+
+  /// No description provided for @lessonPricesQ2C.
+  ///
+  /// In en, this message translates to:
+  /// **'The company just made a big profit'**
+  String get lessonPricesQ2C;
+
+  /// No description provided for @lessonChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading candles'**
+  String get lessonChartTitle;
+
+  /// No description provided for @lessonChartTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the VNM chart and tap a candle to see that day.'**
+  String get lessonChartTask;
+
+  /// No description provided for @lessonChartQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What does a green daily candle tell you?'**
+  String get lessonChartQ1;
+
+  /// No description provided for @lessonChartQ1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. The colour describes that day only; it does not predict the next.'**
+  String get lessonChartQ1Why;
+
+  /// No description provided for @lessonChartQ1A.
+  ///
+  /// In en, this message translates to:
+  /// **'It closed higher than it opened'**
+  String get lessonChartQ1A;
+
+  /// No description provided for @lessonChartQ1B.
+  ///
+  /// In en, this message translates to:
+  /// **'The price will rise tomorrow'**
+  String get lessonChartQ1B;
+
+  /// No description provided for @lessonChartQ1C.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume was very high that day'**
+  String get lessonChartQ1C;
+
+  /// No description provided for @lessonChartQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'A candle has a very long thin line on top. What happened that day?'**
+  String get lessonChartQ2;
+
+  /// No description provided for @lessonChartQ2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. The tip is the day’s high, while the body stops at the lower close.'**
+  String get lessonChartQ2Why;
+
+  /// No description provided for @lessonChartQ2A.
+  ///
+  /// In en, this message translates to:
+  /// **'The price rose until the close'**
+  String get lessonChartQ2A;
+
+  /// No description provided for @lessonChartQ2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody traded'**
+  String get lessonChartQ2B;
+
+  /// No description provided for @lessonChartQ2C.
+  ///
+  /// In en, this message translates to:
+  /// **'The price went high, then fell back before the close'**
+  String get lessonChartQ2C;
+
+  /// No description provided for @lessonValueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheap or expensive'**
+  String get lessonValueTitle;
+
+  /// No description provided for @lessonValueTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI assistant: \"Is the P/E of FPT high or low?\"'**
+  String get lessonValueTask;
+
+  /// No description provided for @lessonValueQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What does a P/E of 10 mean?'**
+  String get lessonValueQ1;
+
+  /// No description provided for @lessonValueQ1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. P/E compares price with profit, so stocks at different prices can be compared.'**
+  String get lessonValueQ1Why;
+
+  /// No description provided for @lessonValueQ1A.
+  ///
+  /// In en, this message translates to:
+  /// **'The company earns 10% a year'**
+  String get lessonValueQ1A;
+
+  /// No description provided for @lessonValueQ1B.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay 10 for every 1 of yearly profit'**
+  String get lessonValueQ1B;
+
+  /// No description provided for @lessonValueQ1C.
+  ///
+  /// In en, this message translates to:
+  /// **'The price will rise tenfold'**
+  String get lessonValueQ1C;
+
+  /// No description provided for @lessonValueQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'A stock has a much lower P/E than its industry. So?'**
+  String get lessonValueQ2;
+
+  /// No description provided for @lessonValueQ2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. A low figure is a reason to look closer, not a conclusion.'**
+  String get lessonValueQ2Why;
+
+  /// No description provided for @lessonValueQ2A.
+  ///
+  /// In en, this message translates to:
+  /// **'It may be cheap, or the company may be in trouble'**
+  String get lessonValueQ2A;
+
+  /// No description provided for @lessonValueQ2B.
+  ///
+  /// In en, this message translates to:
+  /// **'It is surely a bargain'**
+  String get lessonValueQ2B;
+
+  /// No description provided for @lessonValueQ2C.
+  ///
+  /// In en, this message translates to:
+  /// **'It will surely go bankrupt'**
+  String get lessonValueQ2C;
+
+  /// No description provided for @lessonRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your money first'**
+  String get lessonRiskTitle;
+
+  /// No description provided for @lessonRiskTask.
+  ///
+  /// In en, this message translates to:
+  /// **'See how often the forecast is right, and why not to rely on it.'**
+  String get lessonRiskTask;
+
+  /// No description provided for @lessonRiskQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one lowers your risk?'**
+  String get lessonRiskQ1;
+
+  /// No description provided for @lessonRiskQ1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. If one stock falls hard, the rest cushion you.'**
+  String get lessonRiskQ1Why;
+
+  /// No description provided for @lessonRiskQ1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Put everything in the safest stock'**
+  String get lessonRiskQ1A;
+
+  /// No description provided for @lessonRiskQ1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow to buy more'**
+  String get lessonRiskQ1B;
+
+  /// No description provided for @lessonRiskQ1C.
+  ///
+  /// In en, this message translates to:
+  /// **'Spread money over several stocks and industries'**
+  String get lessonRiskQ1C;
+
+  /// No description provided for @lessonRiskQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'A chat group promises a sure 30% a month. What do you think?'**
+  String get lessonRiskQ2;
+
+  /// No description provided for @lessonRiskQ2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. Higher returns always come with higher risk.'**
+  String get lessonRiskQ2Why;
+
+  /// No description provided for @lessonRiskQ2A.
+  ///
+  /// In en, this message translates to:
+  /// **'A scam sign: nobody knows prices for sure'**
+  String get lessonRiskQ2A;
+
+  /// No description provided for @lessonRiskQ2B.
+  ///
+  /// In en, this message translates to:
+  /// **'A rare chance, join early'**
+  String get lessonRiskQ2B;
+
+  /// No description provided for @lessonRiskQ2C.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe if many people joined'**
+  String get lessonRiskQ2C;
+
+  /// No description provided for @lessonPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise trading'**
+  String get lessonPracticeTitle;
+
+  /// No description provided for @lessonPracticeTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your first purchase in the virtual portfolio. The lesson is done once it has a trade.'**
+  String get lessonPracticeTask;
+
+  /// No description provided for @lessonPracticeQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'How much real money does a virtual purchase cost?'**
+  String get lessonPracticeQ1;
+
+  /// No description provided for @lessonPracticeQ1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. It is a simulation to practise and to see how you react to losses.'**
+  String get lessonPracticeQ1Why;
+
+  /// No description provided for @lessonPracticeQ1A.
+  ///
+  /// In en, this message translates to:
+  /// **'The share price'**
+  String get lessonPracticeQ1A;
+
+  /// No description provided for @lessonPracticeQ1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the 0.15% fee'**
+  String get lessonPracticeQ1B;
+
+  /// No description provided for @lessonPracticeQ1C.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing'**
+  String get lessonPracticeQ1C;
+
+  /// No description provided for @lessonPracticeQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portfolio gained 5% while VNINDEX rose 12%. What does it mean?'**
+  String get lessonPracticeQ2;
+
+  /// No description provided for @lessonPracticeQ2Why.
+  ///
+  /// In en, this message translates to:
+  /// **'Right. Comparing with VNINDEX shows whether you chose well or the whole market rose.'**
+  String get lessonPracticeQ2Why;
+
+  /// No description provided for @lessonPracticeQ2A.
+  ///
+  /// In en, this message translates to:
+  /// **'You picked stocks very well'**
+  String get lessonPracticeQ2A;
+
+  /// No description provided for @lessonPracticeQ2B.
+  ///
+  /// In en, this message translates to:
+  /// **'A gain, but below the market'**
+  String get lessonPracticeQ2B;
+
+  /// No description provided for @lessonPracticeQ2C.
+  ///
+  /// In en, this message translates to:
+  /// **'VNINDEX is wrong'**
+  String get lessonPracticeQ2C;
 }
 
 class _AppLocalizationsDelegate

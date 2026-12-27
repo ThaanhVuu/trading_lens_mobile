@@ -11,6 +11,7 @@ import 'package:byte_trading_mobile/core/widget/chart/equity_curve_chart.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/portfolio/portfolio_repository.dart';
+import 'package:byte_trading_mobile/feature/portfolio/review_card.dart';
 import 'package:byte_trading_mobile/feature/portfolio/trade_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -20,10 +21,14 @@ class PortfolioScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.signedIn,
+    this.onHasTrades,
   });
 
   final PortfolioRepository repository;
   final bool signedIn;
+
+  /// Gọi khi danh mục đã có giao dịch, để bài học mua thử được tính là xong.
+  final VoidCallback? onHasTrades;
 
   @override
   State<PortfolioScreen> createState() => _PortfolioScreenState();
@@ -52,6 +57,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         _history = results[1] as List<PortfolioPoint>;
         _errorKey = null;
       });
+      if (_data!.trades.isNotEmpty) widget.onHasTrades?.call();
     } on ApiException catch (e) {
       _fail(e.l10nKey);
     }
@@ -143,7 +149,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     return [
       if (error != null) ...[
         NeuErrorView(message: l10n.apiError(error), onRetry: _load),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
       ],
       if (data == null) ...[
         if (error == null) const NeuSkeleton(height: 220),
@@ -157,17 +163,23 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       else ...[
         _Summary(data: data),
         if (_history.length > 1) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           _HistoryCard(points: _history),
         ],
         if (data.positions.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           _Section(
             title: l10n.portfolioPositions,
             children: [for (final p in data.positions) _PositionRow(p)],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          // Giao dịch đổi thì nhận xét cũ hết đúng, nên dựng lại thẻ.
+          ReviewCard(
+            key: ValueKey(data.trades.map((t) => t.id).join()),
+            repository: widget.repository,
+          ),
         ],
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         _Section(
           title: l10n.portfolioTrades,
           children: [
@@ -175,7 +187,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               _TradeRow(t, onDelete: () => _delete(t)),
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         Text(
           l10n.portfolioNote,
           style: AppTextStyles.caption.copyWith(

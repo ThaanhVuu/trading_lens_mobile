@@ -163,7 +163,9 @@ class AppPalette {
 
   /// Kính sáng: nền phấn xanh, tím.
   static const glassLight = AppPalette(
-    background: Color(0x00000000),
+    // Trắng trong suốt, không phải đen: thanh tiêu đề dựa vào màu này để chọn
+    // icon trạng thái đậm hay nhạt.
+    background: Color(0x00FFFFFF),
     surface: Color(0x99FFFFFF),
     surfaceElevated: Color(0xE6F8FAFF),
     outline: Color(0xFFC3CDE3),

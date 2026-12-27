@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -22,7 +24,8 @@ class ChangeChip extends StatelessWidget {
         direction ?? MarketFormat.resolveDirection(changePct: changePct);
     final color = MarketFormat.colorFor(context.market, resolvedDir);
     return Container(
-      height: height,
+      // Lớn theo cỡ chữ của máy, nếu không chữ to sẽ bị cắt chân.
+      height: math.max(height, MediaQuery.textScalerOf(context).scale(height)),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       alignment: Alignment.center,
       decoration: BoxDecoration(

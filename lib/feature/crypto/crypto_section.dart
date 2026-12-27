@@ -5,7 +5,6 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/market/change_chip.dart';
-import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
@@ -80,54 +79,107 @@ class _CryptoSectionState extends State<CryptoSection> {
     if (coins == null) return const NeuSkeleton(height: 200);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final coin in coins) ...[
-          NeuPressable(
-            onPressed: () => context.push('/crypto/${coin.code}'),
-            child: NeuSectionCard(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      coin.name,
-                      style: AppTextStyles.label.copyWith(
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        MarketFormat.usdt(
-                          _ticks[coin.code]?.close ?? coin.close,
-                        ),
-                        style: AppTextStyles.labelNumber.copyWith(
-                          color: palette.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      ChangeChip(
-                        changePct:
-                            _ticks[coin.code]?.changePct ?? coin.changePct,
-                        direction: MarketFormat.resolveDirection(
-                          changePct:
-                              _ticks[coin.code]?.changePct ?? coin.changePct,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+        NeuSectionCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final (i, coin) in coins.indexed)
+                _CoinRow(
+                  coin: coin,
+                  // Hub giữ giá mới nhất nên mở lại tab không hiện giá cũ.
+                  tick:
+                      _ticks[coin.code] ?? widget.wsHub.latestTicks[coin.code],
+                  showDivider: i > 0,
+                ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        ),
+        const SizedBox(height: AppSpacing.md),
         Text(
           context.l10n.cryptoNote,
           style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
         ),
       ],
+    );
+  }
+}
+
+class _CoinRow extends StatelessWidget {
+  const _CoinRow({required this.coin, this.tick, required this.showDivider});
+
+  final Coin coin;
+  final PriceTick? tick;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final changePct = tick?.changePct ?? coin.changePct;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.push('/crypto/${coin.code}'),
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: AppSizes.symbolRowHeight,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            border: showDivider
+                ? Border(top: BorderSide(color: palette.outline))
+                : null,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      coin.name,
+                      style: AppTextStyles.headline.copyWith(
+                        color: palette.textPrimary,
+                        fontSize: 15,
+                      ),
+                    ),
+                    Text(
+                      coin.code.replaceFirst('USDT', ''),
+                      style: AppTextStyles.label.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    MarketFormat.usdt(tick?.close ?? coin.close),
+                    style: AppTextStyles.labelNumber.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  ChangeChip(
+                    changePct: changePct,
+                    direction: MarketFormat.resolveDirection(
+                      changePct: changePct,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

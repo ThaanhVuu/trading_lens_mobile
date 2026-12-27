@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/feature/digest/digest_repository.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,6 +24,7 @@ class OverviewState extends Equatable {
     this.heatmapLoading = false,
     this.errorKey,
     this.date,
+    this.digest,
   });
 
   final RequestStatus status;
@@ -40,6 +42,9 @@ class OverviewState extends Equatable {
   /// Ngày đang xem lại; null là mới nhất.
   final DateTime? date;
 
+  /// Bản tin mới nhất; null khi chưa có, thẻ bản tin được ẩn đi.
+  final Digest? digest;
+
   OverviewState copyWith({
     RequestStatus? status,
     MarketOverview? overview,
@@ -52,9 +57,11 @@ class OverviewState extends Equatable {
     String? heatmapMetric,
     bool? heatmapLoading,
     String? errorKey,
+    Digest? digest,
     bool clearError = false,
   }) => OverviewState(
     date: date,
+    digest: digest ?? this.digest,
     status: status ?? this.status,
     overview: overview ?? this.overview,
     industries: industries ?? this.industries,
@@ -82,17 +89,20 @@ class OverviewState extends Equatable {
     heatmapLoading,
     errorKey,
     date,
+    digest,
   ];
 }
 
 class OverviewCubit extends Cubit<OverviewState> {
-  OverviewCubit(this._repo, this._wsHub) : super(const OverviewState()) {
+  OverviewCubit(this._repo, this._wsHub, [this._digests])
+    : super(const OverviewState()) {
     _tickSub = _wsHub.tickStream.listen(_onTick);
     _topicSub = _wsHub.topicStream.listen(_onTopic);
   }
 
   final OverviewRepository _repo;
   final MarketWsHub _wsHub;
+  final DigestRepository? _digests;
   StreamSubscription<PriceTick>? _tickSub;
   StreamSubscription<TopicUpdate>? _topicSub;
   Set<String> _subscribed = {};
@@ -141,6 +151,7 @@ class OverviewCubit extends Cubit<OverviewState> {
   Future<void> loadAll() async {
     final day = state.date;
     emit(state.copyWith(status: RequestStatus.loading, clearError: true));
+    if (day == null) unawaited(_loadDigest());
     try {
       final results = await Future.wait([
         _repo.fetchMarketOverview(date: apiDate(day)),
@@ -183,6 +194,16 @@ class OverviewCubit extends Cubit<OverviewState> {
   }
 
   Future<void> refresh() => loadAll();
+
+  /// Tải riêng để bản tin lỗi thì phần còn lại của màn hình vẫn hiện.
+  Future<void> _loadDigest() async {
+    try {
+      final digest = await _digests?.fetch();
+      if (!isClosed && digest != null) emit(state.copyWith(digest: digest));
+    } on ApiException {
+      // Giữ bản tin đang có.
+    }
+  }
 
   /// Thứ hạng, hiệu suất ngành và bản đồ nhiệt phụ thuộc giá của mọi mã nên
   /// máy chủ tính rồi tự đẩy trong phiên.

@@ -56,7 +56,7 @@ class _SymbolTileState extends State<SymbolTile> {
 
     final metaParts = <String>[
       if (widget.subtitle != null && widget.subtitle!.isNotEmpty)
-        widget.subtitle!,
+        MarketFormat.companyName(widget.subtitle!),
       if (widget.exchange != null && widget.exchange!.isNotEmpty)
         widget.exchange!,
     ];

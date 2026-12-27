@@ -67,6 +67,15 @@ void main() {
     expect(AppSettingsCubit(prefs).state.style, AppStyle.glass);
   });
 
+  test('navigation bars pick readable status bar icons', () {
+    // Cupertino chọn icon nhạt khi độ sáng của màu nền dưới 0.179, bỏ qua độ trong suốt.
+    expect(
+      AppPalette.glassLight.background.computeLuminance(),
+      greaterThan(0.179),
+    );
+    expect(AppPalette.glassDark.background.computeLuminance(), lessThan(0.179));
+  });
+
   testWidgets('content sits below the bar in both styles', (tester) async {
     double? top;
     for (final style in AppStyle.values) {

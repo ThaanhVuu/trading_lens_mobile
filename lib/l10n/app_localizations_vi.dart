@@ -1326,7 +1326,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get btResultHint =>
-      'So \"Lợi nhuận\" với \"Mua và giữ\": cao hơn mới là chiến lược có ích trong giai đoạn này.';
+      'So \"Lợi nhuận\" với \"Nếu mua rồi giữ\": cao hơn mới là chiến lược có ích trong giai đoạn này.';
 
   @override
   String get simTitle => 'Đầu tư thử';
@@ -1988,4 +1988,431 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get termPracticeBody =>
       'Đầu tư thử: quay về một ngày cũ, giả vờ mua rồi xem lãi lỗ. Danh mục ảo: ghi lệnh mua bán giả và theo dõi theo giá hiện tại. Backtest: thử một luật mua bán trên giá cũ. Cả ba đều không đụng tới tiền thật.';
+
+  @override
+  String get marketLive => 'Đang giao dịch';
+
+  @override
+  String get marketClosed => 'Ngoài giờ giao dịch';
+
+  @override
+  String get marketDisconnected => 'Mất kết nối';
+
+  @override
+  String get newsTitle => 'Tin tức';
+
+  @override
+  String get watchlistLists => 'Danh sách';
+
+  @override
+  String get loginSkip => 'Xem không cần tài khoản';
+
+  @override
+  String get alertStatusActive => 'Đang bật';
+
+  @override
+  String get alertStatusPaused => 'Tạm dừng';
+
+  @override
+  String get alertStatusTriggered => 'Đã báo';
+
+  @override
+  String get digestTitle => 'Bản tin cuối phiên';
+
+  @override
+  String get digestTerms => 'Chỉ số, độ rộng, khối ngoại là gì?';
+
+  @override
+  String get digestMine => 'Mã của bạn';
+
+  @override
+  String get digestMineEmpty =>
+      'Theo dõi một mã hoặc ghi giao dịch vào danh mục ảo, mã đó sẽ hiện ở đây.';
+
+  @override
+  String get digestTelegram => 'Gửi qua Telegram mỗi phiên';
+
+  @override
+  String get digestTelegramNote =>
+      'Chiều mỗi ngày giao dịch, bạn nhận bản tin kèm các mã của mình.';
+
+  @override
+  String get digestTelegramUnlinked =>
+      'Đã bật, nhưng tài khoản chưa liên kết Telegram nên chưa gửi được. Liên kết xong, kéo xuống để cập nhật.';
+
+  @override
+  String get digestLink => 'Liên kết Telegram';
+
+  @override
+  String get digestGuest =>
+      'Đăng nhập để xem các mã của bạn trong phiên và nhận bản tin qua Telegram.';
+
+  @override
+  String get digestAiNote =>
+      'AI viết từ số liệu của phiên, có thể sai. Không phải khuyến nghị đầu tư.';
+
+  @override
+  String get digestDataNote =>
+      'Ghép tự động từ số liệu của phiên. Không phải khuyến nghị đầu tư.';
+
+  @override
+  String get reviewTitle => 'AI nhận xét danh mục';
+
+  @override
+  String get reviewIntro =>
+      'Xem tiền đang dồn vào đâu, mã nào kéo lỗ và so với VNINDEX thế nào.';
+
+  @override
+  String get reviewAsk => 'Nhận xét danh mục';
+
+  @override
+  String get reviewNoComment =>
+      'AI chưa viết được lời giải thích lúc này. Các điểm trên do app tự tính nên vẫn dùng được.';
+
+  @override
+  String get reviewNote =>
+      'Lời nhận xét do AI viết và có thể sai. Không phải khuyến nghị đầu tư.';
+
+  @override
+  String reviewSingleStock(String symbol, String pct) {
+    return '$symbol chiếm $pct % danh mục';
+  }
+
+  @override
+  String reviewIndustry(String name, String pct) {
+    return 'Ngành $name chiếm $pct % danh mục';
+  }
+
+  @override
+  String reviewFewStocks(int count) {
+    return 'Chỉ có $count mã, một mã giảm là ảnh hưởng cả danh mục';
+  }
+
+  @override
+  String reviewSpreadOut(int count) {
+    return 'Tiền đã chia ra $count ngành';
+  }
+
+  @override
+  String reviewBiggestLoss(String symbol, String pct, String amount) {
+    return '$symbol kéo lỗ nhiều nhất: −$pct %, tức $amount';
+  }
+
+  @override
+  String reviewBiggestGain(String symbol, String pct, String amount) {
+    return '$symbol lãi nhiều nhất: +$pct %, tức $amount';
+  }
+
+  @override
+  String reviewBeatsIndex(String amount) {
+    return 'Hơn $amount so với bỏ cùng số tiền theo VNINDEX';
+  }
+
+  @override
+  String reviewTrailsIndex(String amount) {
+    return 'Kém $amount so với bỏ cùng số tiền theo VNINDEX';
+  }
+
+  @override
+  String reviewThinTrading(String symbol) {
+    return '$symbol rất ít người mua bán, lúc cần có thể khó bán';
+  }
+
+  @override
+  String get learnTitle => 'Lộ trình cho người mới';
+
+  @override
+  String get learnShort => 'Bài học';
+
+  @override
+  String get learnIntro =>
+      'Sáu bài ngắn: đọc, trả lời hai câu hỏi rồi làm thử ngay trong app. Không dùng tiền thật.';
+
+  @override
+  String get learnAllDone =>
+      'Bạn đã xong cả sáu bài. Cứ tập thêm với danh mục ảo trước khi dùng tiền thật.';
+
+  @override
+  String learnProgress(int done, int total) {
+    return 'Đã xong $done/$total bài';
+  }
+
+  @override
+  String learnLesson(int number) {
+    return 'Bài $number';
+  }
+
+  @override
+  String get learnHandbook => 'Mở sổ tay thuật ngữ';
+
+  @override
+  String get learnDone => 'Đã xong';
+
+  @override
+  String get learnTaskLeft => 'Còn phần làm thử';
+
+  @override
+  String get learnMinutes => 'Khoảng 3 phút';
+
+  @override
+  String get learnRead => 'Đọc';
+
+  @override
+  String get learnQuiz => 'Trả lời';
+
+  @override
+  String get learnTask => 'Làm thử';
+
+  @override
+  String get learnTaskGo => 'Làm ngay';
+
+  @override
+  String get learnTryAgain => 'Chưa đúng, thử chọn lại.';
+
+  @override
+  String get learnNext => 'Bài tiếp theo';
+
+  @override
+  String get learnFinish => 'Về danh sách bài';
+
+  @override
+  String get lessonBasicsTitle => 'Cổ phiếu và thị trường';
+
+  @override
+  String get lessonBasicsTask =>
+      'Mở VNINDEX để xem hôm nay cả sàn HOSE tăng hay giảm.';
+
+  @override
+  String get lessonBasicsQ1 => 'Mua 100 cổ phiếu FPT nghĩa là gì?';
+
+  @override
+  String get lessonBasicsQ1Why =>
+      'Đúng. Bạn là một trong các chủ của công ty, cùng hưởng khi công ty lãi và cùng chịu khi giá giảm.';
+
+  @override
+  String get lessonBasicsQ1A => 'Cho FPT vay tiền';
+
+  @override
+  String get lessonBasicsQ1B => 'Sở hữu một phần nhỏ của công ty FPT';
+
+  @override
+  String get lessonBasicsQ1C => 'Đặt mua sản phẩm của FPT';
+
+  @override
+  String get lessonBasicsQ2 => 'VNINDEX tăng 1 %. Điều nào đúng?';
+
+  @override
+  String get lessonBasicsQ2Why =>
+      'Đúng. Chỉ số là con số chung, mã bạn giữ vẫn có thể giảm.';
+
+  @override
+  String get lessonBasicsQ2A => 'Mọi mã đều tăng 1 %';
+
+  @override
+  String get lessonBasicsQ2B => 'Ngày mai sẽ tăng tiếp';
+
+  @override
+  String get lessonBasicsQ2C => 'Sàn HOSE nhìn chung tăng, từng mã có thể khác';
+
+  @override
+  String get lessonPricesTitle => 'Đọc bảng giá';
+
+  @override
+  String get lessonPricesTask =>
+      'Mở FPT, tìm giá trần, giá sàn và khối lượng của phiên.';
+
+  @override
+  String get lessonPricesQ1 =>
+      'Một mã trên HOSE có giá tham chiếu 50.000 đ. Hôm nay giá cao nhất có thể khoảng bao nhiêu?';
+
+  @override
+  String get lessonPricesQ1Why =>
+      'Đúng. HOSE cho phép tăng tối đa 7 %: 50.000 + 3.500.';
+
+  @override
+  String get lessonPricesQ1A => '53.500 đ';
+
+  @override
+  String get lessonPricesQ1B => '55.000 đ';
+
+  @override
+  String get lessonPricesQ1C => 'Không giới hạn';
+
+  @override
+  String get lessonPricesQ2 =>
+      'Giá tăng mạnh nhưng chỉ khớp vài trăm cổ phiếu. Nên hiểu sao?';
+
+  @override
+  String get lessonPricesQ2Why =>
+      'Đúng. Ít người mua bán thì một lệnh nhỏ cũng đẩy được giá, và lúc cần bán có thể không ai mua.';
+
+  @override
+  String get lessonPricesQ2A => 'Rất nhiều người đang muốn mua';
+
+  @override
+  String get lessonPricesQ2B => 'Chỉ vài người mua bán, giá này chưa đáng tin';
+
+  @override
+  String get lessonPricesQ2C => 'Công ty vừa lãi lớn';
+
+  @override
+  String get lessonChartTitle => 'Đọc biểu đồ nến';
+
+  @override
+  String get lessonChartTask =>
+      'Mở biểu đồ VNM rồi chạm vào một cây nến để xem số của ngày đó.';
+
+  @override
+  String get lessonChartQ1 => 'Cây nến ngày màu xanh cho biết điều gì?';
+
+  @override
+  String get lessonChartQ1Why =>
+      'Đúng. Màu nến chỉ kể lại chuyện trong ngày, không nói trước ngày mai.';
+
+  @override
+  String get lessonChartQ1A => 'Giá đóng cửa cao hơn giá mở cửa';
+
+  @override
+  String get lessonChartQ1B => 'Ngày mai giá sẽ tăng';
+
+  @override
+  String get lessonChartQ1C => 'Khối lượng hôm đó rất lớn';
+
+  @override
+  String get lessonChartQ2 =>
+      'Nến có vạch mảnh rất dài phía trên. Trong ngày đã xảy ra chuyện gì?';
+
+  @override
+  String get lessonChartQ2Why =>
+      'Đúng. Đầu vạch là giá cao nhất trong ngày, còn thân nến dừng ở giá đóng cửa thấp hơn.';
+
+  @override
+  String get lessonChartQ2A => 'Giá tăng liên tục đến cuối ngày';
+
+  @override
+  String get lessonChartQ2B => 'Không ai mua bán';
+
+  @override
+  String get lessonChartQ2C =>
+      'Giá từng lên cao rồi tụt lại trước khi đóng cửa';
+
+  @override
+  String get lessonValueTitle => 'Công ty đắt hay rẻ';
+
+  @override
+  String get lessonValueTask =>
+      'Hỏi trợ lý AI: \"P/E của FPT đang cao hay thấp?\"';
+
+  @override
+  String get lessonValueQ1 => 'P/E bằng 10 nghĩa là gì?';
+
+  @override
+  String get lessonValueQ1Why =>
+      'Đúng. P/E so giá với lợi nhuận, nên hai mã giá khác nhau vẫn so được.';
+
+  @override
+  String get lessonValueQ1A => 'Công ty lãi 10 % mỗi năm';
+
+  @override
+  String get lessonValueQ1B => 'Trả 10 đồng cho mỗi 1 đồng lãi một năm';
+
+  @override
+  String get lessonValueQ1C => 'Giá sẽ tăng gấp 10 lần';
+
+  @override
+  String get lessonValueQ2 => 'Mã có P/E thấp hơn hẳn cùng ngành thì sao?';
+
+  @override
+  String get lessonValueQ2Why =>
+      'Đúng. Con số thấp là lý do để tìm hiểu thêm, chưa phải kết luận.';
+
+  @override
+  String get lessonValueQ2A => 'Có thể rẻ, cũng có thể công ty đang gặp khó';
+
+  @override
+  String get lessonValueQ2B => 'Chắc chắn là món hời';
+
+  @override
+  String get lessonValueQ2C => 'Chắc chắn sắp phá sản';
+
+  @override
+  String get lessonRiskTitle => 'Giữ tiền trước đã';
+
+  @override
+  String get lessonRiskTask =>
+      'Xem máy dự báo đúng được bao nhiêu lần để biết vì sao không nên tin hẳn.';
+
+  @override
+  String get lessonRiskQ1 => 'Cách nào giúp giảm rủi ro?';
+
+  @override
+  String get lessonRiskQ1Why =>
+      'Đúng. Một mã giảm sâu thì phần còn lại đỡ cho bạn.';
+
+  @override
+  String get lessonRiskQ1A => 'Dồn tiền vào một mã chắc nhất';
+
+  @override
+  String get lessonRiskQ1B => 'Vay thêm để mua được nhiều hơn';
+
+  @override
+  String get lessonRiskQ1C => 'Chia tiền ra nhiều mã, nhiều ngành';
+
+  @override
+  String get lessonRiskQ2 =>
+      'Nhóm chat hứa lãi chắc 30 % mỗi tháng. Bạn nghĩ gì?';
+
+  @override
+  String get lessonRiskQ2Why =>
+      'Đúng. Lãi càng cao thì rủi ro càng lớn, không có ngoại lệ.';
+
+  @override
+  String get lessonRiskQ2A => 'Dấu hiệu lừa đảo: không ai biết chắc giá';
+
+  @override
+  String get lessonRiskQ2B => 'Cơ hội hiếm, vào sớm kẻo lỡ';
+
+  @override
+  String get lessonRiskQ2C => 'An toàn nếu nhóm đông người';
+
+  @override
+  String get lessonPracticeTitle => 'Tập mua bán';
+
+  @override
+  String get lessonPracticeTask =>
+      'Ghi lần mua đầu tiên vào danh mục ảo. Có giao dịch thì bài này mới xong.';
+
+  @override
+  String get lessonPracticeQ1 =>
+      'Mua một mã trong danh mục ảo thì mất bao nhiêu tiền thật?';
+
+  @override
+  String get lessonPracticeQ1Why =>
+      'Đúng. Đây là mua bán giả lập, dùng để tập và xem mình phản ứng thế nào khi lỗ.';
+
+  @override
+  String get lessonPracticeQ1A => 'Đúng bằng giá cổ phiếu';
+
+  @override
+  String get lessonPracticeQ1B => 'Chỉ mất phí 0,15 %';
+
+  @override
+  String get lessonPracticeQ1C => 'Không mất đồng nào';
+
+  @override
+  String get lessonPracticeQ2 =>
+      'Danh mục của bạn lãi 5 %, cùng lúc VNINDEX tăng 12 %. Nên hiểu sao?';
+
+  @override
+  String get lessonPracticeQ2Why =>
+      'Đúng. So với VNINDEX mới biết lãi nhờ chọn mã hay nhờ cả thị trường cùng lên.';
+
+  @override
+  String get lessonPracticeQ2A => 'Bạn chọn mã rất giỏi';
+
+  @override
+  String get lessonPracticeQ2B => 'Lãi, nhưng kém mức chung của thị trường';
+
+  @override
+  String get lessonPracticeQ2C => 'VNINDEX bị tính sai';
 }

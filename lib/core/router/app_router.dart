@@ -38,7 +38,15 @@ import 'package:byte_trading_mobile/feature/portfolio/portfolio_repository.dart'
 import 'package:byte_trading_mobile/feature/portfolio/portfolio_screen.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_screen.dart';
+import 'package:byte_trading_mobile/feature/digest/digest_repository.dart';
+import 'package:byte_trading_mobile/feature/digest/digest_screen.dart';
+import 'package:byte_trading_mobile/feature/learn/learn_progress.dart';
+import 'package:byte_trading_mobile/feature/learn/learn_screen.dart';
+import 'package:byte_trading_mobile/feature/learn/lesson.dart';
+import 'package:byte_trading_mobile/feature/learn/lesson_screen.dart';
+import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 abstract final class AppRouter {
   static const onboarding = '/onboarding';
@@ -59,6 +67,9 @@ abstract final class AppRouter {
   static const portfolio = '/portfolio';
   static const assistant = '/assistant';
   static const handbook = '/handbook';
+  static const digest = '/digest';
+  static const learn = '/learn';
+  static String lesson(String name) => '$learn/$name';
   static String assistantFor(String symbol) => '$assistant?symbol=$symbol';
 
   static const adminDashboard = '/admin/dashboard';
@@ -219,10 +230,40 @@ GoRouter createRouter() {
         builder: (context, state) => const HandbookScreen(),
       ),
       GoRoute(
+        path: AppRouter.digest,
+        builder: (context, state) => DigestScreen(
+          repository: getIt<DigestRepository>(),
+          signedIn: authSession.state.isAuthenticated,
+          onLinkTelegram: () async {
+            final url = await getIt<WatchlistAlertRepository>()
+                .createTelegramLink();
+            await launchUrl(
+              Uri.parse(url),
+              mode: LaunchMode.externalApplication,
+            );
+          },
+        ),
+      ),
+      GoRoute(
+        path: AppRouter.learn,
+        builder: (context, state) =>
+            LearnScreen(progress: getIt<LearnProgress>()),
+      ),
+      GoRoute(
+        path: AppRouter.lesson(':name'),
+        builder: (context, state) => LessonScreen(
+          lesson:
+              Lesson.values.asNameMap()[state.pathParameters['name']] ??
+              Lesson.values.first,
+          progress: getIt<LearnProgress>(),
+        ),
+      ),
+      GoRoute(
         path: AppRouter.portfolio,
         builder: (context, state) => PortfolioScreen(
           repository: getIt<PortfolioRepository>(),
           signedIn: authSession.state.isAuthenticated,
+          onHasTrades: () => getIt<LearnProgress>().finishTask(Lesson.practice),
         ),
       ),
       GoRoute(

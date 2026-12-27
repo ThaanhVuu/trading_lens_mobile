@@ -2010,4 +2010,434 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termPracticeBody =>
       'Practice trade: go back to a past day, pretend to buy and see the result. Virtual portfolio: log pretend trades and follow them at current prices. Backtest: try a trading rule on past prices. None of them use real money.';
+
+  @override
+  String get marketLive => 'Trading';
+
+  @override
+  String get marketClosed => 'Market closed';
+
+  @override
+  String get marketDisconnected => 'Disconnected';
+
+  @override
+  String get newsTitle => 'News';
+
+  @override
+  String get watchlistLists => 'Lists';
+
+  @override
+  String get loginSkip => 'Browse without an account';
+
+  @override
+  String get alertStatusActive => 'Active';
+
+  @override
+  String get alertStatusPaused => 'Paused';
+
+  @override
+  String get alertStatusTriggered => 'Triggered';
+
+  @override
+  String get digestTitle => 'Closing brief';
+
+  @override
+  String get digestTerms => 'What do these terms mean?';
+
+  @override
+  String get digestMine => 'Your stocks';
+
+  @override
+  String get digestMineEmpty =>
+      'Follow a stock or add a trade to the virtual portfolio and it will show here.';
+
+  @override
+  String get digestTelegram => 'Send to Telegram every session';
+
+  @override
+  String get digestTelegramNote =>
+      'On trading afternoons you get this brief with your own stocks.';
+
+  @override
+  String get digestTelegramUnlinked =>
+      'Turned on, but no Telegram is linked yet, so nothing can be sent. After linking, pull down to refresh.';
+
+  @override
+  String get digestLink => 'Link Telegram';
+
+  @override
+  String get digestGuest =>
+      'Sign in to see your own stocks and get this brief on Telegram.';
+
+  @override
+  String get digestAiNote =>
+      'Written by AI from session data and may be wrong. Not investment advice.';
+
+  @override
+  String get digestDataNote =>
+      'Built automatically from session data. Not investment advice.';
+
+  @override
+  String get reviewTitle => 'AI portfolio review';
+
+  @override
+  String get reviewIntro =>
+      'See where your money is concentrated, what drags it down, and how it compares with VNINDEX.';
+
+  @override
+  String get reviewAsk => 'Review my portfolio';
+
+  @override
+  String get reviewNoComment =>
+      'AI could not write an explanation right now. The points above are computed by the app and still hold.';
+
+  @override
+  String get reviewNote =>
+      'The comment is written by AI and may be wrong. Not investment advice.';
+
+  @override
+  String reviewSingleStock(String symbol, String pct) {
+    return '$symbol makes up $pct% of the portfolio';
+  }
+
+  @override
+  String reviewIndustry(String name, String pct) {
+    return '$name makes up $pct% of the portfolio';
+  }
+
+  @override
+  String reviewFewStocks(int count) {
+    return 'Only $count stocks, so one falling hits the whole portfolio';
+  }
+
+  @override
+  String reviewSpreadOut(int count) {
+    return 'Money is spread over $count industries';
+  }
+
+  @override
+  String reviewBiggestLoss(String symbol, String pct, String amount) {
+    return '$symbol is the biggest loss: −$pct%, $amount';
+  }
+
+  @override
+  String reviewBiggestGain(String symbol, String pct, String amount) {
+    return '$symbol is the biggest gain: +$pct%, $amount';
+  }
+
+  @override
+  String reviewBeatsIndex(String amount) {
+    return '$amount better than the same money in VNINDEX';
+  }
+
+  @override
+  String reviewTrailsIndex(String amount) {
+    return '$amount worse than the same money in VNINDEX';
+  }
+
+  @override
+  String reviewThinTrading(String symbol) {
+    return '$symbol trades very little and may be hard to sell';
+  }
+
+  @override
+  String get learnTitle => 'Beginner path';
+
+  @override
+  String get learnShort => 'Lessons';
+
+  @override
+  String get learnIntro =>
+      'Six short lessons: read, answer two questions, then try it in the app. No real money.';
+
+  @override
+  String get learnAllDone =>
+      'You finished all six lessons. Keep practising with the virtual portfolio before using real money.';
+
+  @override
+  String learnProgress(int done, int total) {
+    return '$done of $total lessons done';
+  }
+
+  @override
+  String learnLesson(int number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String get learnHandbook => 'Open the glossary';
+
+  @override
+  String get learnDone => 'Done';
+
+  @override
+  String get learnTaskLeft => 'Task left';
+
+  @override
+  String get learnMinutes => 'About 3 minutes';
+
+  @override
+  String get learnRead => 'Read';
+
+  @override
+  String get learnQuiz => 'Answer';
+
+  @override
+  String get learnTask => 'Try it';
+
+  @override
+  String get learnTaskGo => 'Do it now';
+
+  @override
+  String get learnTryAgain => 'Not quite, try again.';
+
+  @override
+  String get learnNext => 'Next lesson';
+
+  @override
+  String get learnFinish => 'Back to lessons';
+
+  @override
+  String get lessonBasicsTitle => 'Stocks and the market';
+
+  @override
+  String get lessonBasicsTask =>
+      'Open VNINDEX to see whether the HOSE exchange went up or down.';
+
+  @override
+  String get lessonBasicsQ1 => 'What does buying 100 FPT shares mean?';
+
+  @override
+  String get lessonBasicsQ1Why =>
+      'Right. You are one of the owners: you share the gains, and the losses when the price falls.';
+
+  @override
+  String get lessonBasicsQ1A => 'Lending money to FPT';
+
+  @override
+  String get lessonBasicsQ1B => 'Owning a small part of FPT';
+
+  @override
+  String get lessonBasicsQ1C => 'Ordering FPT products';
+
+  @override
+  String get lessonBasicsQ2 => 'VNINDEX is up 1%. Which is true?';
+
+  @override
+  String get lessonBasicsQ2Why =>
+      'Right. The index is an overall figure; the stock you hold can still fall.';
+
+  @override
+  String get lessonBasicsQ2A => 'Every stock is up 1%';
+
+  @override
+  String get lessonBasicsQ2B => 'It will rise again tomorrow';
+
+  @override
+  String get lessonBasicsQ2C => 'HOSE rose overall, single stocks may differ';
+
+  @override
+  String get lessonPricesTitle => 'Reading prices';
+
+  @override
+  String get lessonPricesTask =>
+      'Open FPT and find its ceiling, floor and volume.';
+
+  @override
+  String get lessonPricesQ1 =>
+      'A HOSE stock has a reference price of 50,000 VND. About how high can it go today?';
+
+  @override
+  String get lessonPricesQ1Why =>
+      'Right. HOSE allows up to 7%: 50,000 + 3,500.';
+
+  @override
+  String get lessonPricesQ1A => '53,500 VND';
+
+  @override
+  String get lessonPricesQ1B => '55,000 VND';
+
+  @override
+  String get lessonPricesQ1C => 'No limit';
+
+  @override
+  String get lessonPricesQ2 =>
+      'The price jumped but only a few hundred shares traded. What does it tell you?';
+
+  @override
+  String get lessonPricesQ2Why =>
+      'Right. With few traders one small order moves the price, and you may not find a buyer later.';
+
+  @override
+  String get lessonPricesQ2A => 'Many people want to buy';
+
+  @override
+  String get lessonPricesQ2B =>
+      'Only a few people traded, so the price means little';
+
+  @override
+  String get lessonPricesQ2C => 'The company just made a big profit';
+
+  @override
+  String get lessonChartTitle => 'Reading candles';
+
+  @override
+  String get lessonChartTask =>
+      'Open the VNM chart and tap a candle to see that day.';
+
+  @override
+  String get lessonChartQ1 => 'What does a green daily candle tell you?';
+
+  @override
+  String get lessonChartQ1Why =>
+      'Right. The colour describes that day only; it does not predict the next.';
+
+  @override
+  String get lessonChartQ1A => 'It closed higher than it opened';
+
+  @override
+  String get lessonChartQ1B => 'The price will rise tomorrow';
+
+  @override
+  String get lessonChartQ1C => 'Volume was very high that day';
+
+  @override
+  String get lessonChartQ2 =>
+      'A candle has a very long thin line on top. What happened that day?';
+
+  @override
+  String get lessonChartQ2Why =>
+      'Right. The tip is the day’s high, while the body stops at the lower close.';
+
+  @override
+  String get lessonChartQ2A => 'The price rose until the close';
+
+  @override
+  String get lessonChartQ2B => 'Nobody traded';
+
+  @override
+  String get lessonChartQ2C =>
+      'The price went high, then fell back before the close';
+
+  @override
+  String get lessonValueTitle => 'Cheap or expensive';
+
+  @override
+  String get lessonValueTask =>
+      'Ask the AI assistant: \"Is the P/E of FPT high or low?\"';
+
+  @override
+  String get lessonValueQ1 => 'What does a P/E of 10 mean?';
+
+  @override
+  String get lessonValueQ1Why =>
+      'Right. P/E compares price with profit, so stocks at different prices can be compared.';
+
+  @override
+  String get lessonValueQ1A => 'The company earns 10% a year';
+
+  @override
+  String get lessonValueQ1B => 'You pay 10 for every 1 of yearly profit';
+
+  @override
+  String get lessonValueQ1C => 'The price will rise tenfold';
+
+  @override
+  String get lessonValueQ2 =>
+      'A stock has a much lower P/E than its industry. So?';
+
+  @override
+  String get lessonValueQ2Why =>
+      'Right. A low figure is a reason to look closer, not a conclusion.';
+
+  @override
+  String get lessonValueQ2A =>
+      'It may be cheap, or the company may be in trouble';
+
+  @override
+  String get lessonValueQ2B => 'It is surely a bargain';
+
+  @override
+  String get lessonValueQ2C => 'It will surely go bankrupt';
+
+  @override
+  String get lessonRiskTitle => 'Protect your money first';
+
+  @override
+  String get lessonRiskTask =>
+      'See how often the forecast is right, and why not to rely on it.';
+
+  @override
+  String get lessonRiskQ1 => 'Which one lowers your risk?';
+
+  @override
+  String get lessonRiskQ1Why =>
+      'Right. If one stock falls hard, the rest cushion you.';
+
+  @override
+  String get lessonRiskQ1A => 'Put everything in the safest stock';
+
+  @override
+  String get lessonRiskQ1B => 'Borrow to buy more';
+
+  @override
+  String get lessonRiskQ1C => 'Spread money over several stocks and industries';
+
+  @override
+  String get lessonRiskQ2 =>
+      'A chat group promises a sure 30% a month. What do you think?';
+
+  @override
+  String get lessonRiskQ2Why =>
+      'Right. Higher returns always come with higher risk.';
+
+  @override
+  String get lessonRiskQ2A => 'A scam sign: nobody knows prices for sure';
+
+  @override
+  String get lessonRiskQ2B => 'A rare chance, join early';
+
+  @override
+  String get lessonRiskQ2C => 'Safe if many people joined';
+
+  @override
+  String get lessonPracticeTitle => 'Practise trading';
+
+  @override
+  String get lessonPracticeTask =>
+      'Record your first purchase in the virtual portfolio. The lesson is done once it has a trade.';
+
+  @override
+  String get lessonPracticeQ1 =>
+      'How much real money does a virtual purchase cost?';
+
+  @override
+  String get lessonPracticeQ1Why =>
+      'Right. It is a simulation to practise and to see how you react to losses.';
+
+  @override
+  String get lessonPracticeQ1A => 'The share price';
+
+  @override
+  String get lessonPracticeQ1B => 'Only the 0.15% fee';
+
+  @override
+  String get lessonPracticeQ1C => 'Nothing';
+
+  @override
+  String get lessonPracticeQ2 =>
+      'Your portfolio gained 5% while VNINDEX rose 12%. What does it mean?';
+
+  @override
+  String get lessonPracticeQ2Why =>
+      'Right. Comparing with VNINDEX shows whether you chose well or the whole market rose.';
+
+  @override
+  String get lessonPracticeQ2A => 'You picked stocks very well';
+
+  @override
+  String get lessonPracticeQ2B => 'A gain, but below the market';
+
+  @override
+  String get lessonPracticeQ2C => 'VNINDEX is wrong';
 }

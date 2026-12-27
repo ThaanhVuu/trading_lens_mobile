@@ -116,7 +116,11 @@ class MarketScreen extends StatelessWidget {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              isLive ? 'Live' : 'Offline',
+                              isLive
+                                  ? l10n.marketLive
+                                  : state.wsConnected
+                                  ? l10n.marketClosed
+                                  : l10n.marketDisconnected,
                               style: AppTextStyles.caption.copyWith(
                                 color: isLive
                                     ? palette.statusSuccess

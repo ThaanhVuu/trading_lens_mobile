@@ -19,6 +19,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/digest/digest_card.dart';
 import 'package:byte_trading_mobile/feature/overview/news_tiles.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_cubit.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
@@ -101,11 +102,16 @@ class OverviewScreen extends StatelessWidget {
                             ),
                             (
                               icon: CupertinoIcons.book,
-                              label: l10n.handbookShort,
-                              onTap: () => context.push(AppRouter.handbook),
+                              label: l10n.learnShort,
+                              onTap: () => context.push(AppRouter.learn),
                             ),
                           ]),
                           const SizedBox(height: AppSpacing.lg),
+                          if (state.digest case final digest?
+                              when state.date == null) ...[
+                            DigestCard(digest: digest),
+                            const SizedBox(height: AppSpacing.lg),
+                          ],
                           _BreadthCard(overview: state.overview!),
                           const SizedBox(height: AppSpacing.lg),
                           _TopMoversCard(
@@ -318,10 +324,14 @@ class _IndexStrip extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
+                    // Vài chỉ số không có khối lượng trong dữ liệu; giữ chỗ để giá
+                    // của các thẻ thẳng hàng.
                     Text(
-                      context.l10n.volumeShort(
-                        MarketFormat.compactVolume(idx.volume),
-                      ),
+                      (idx.volume ?? 0) > 0
+                          ? context.l10n.volumeShort(
+                              MarketFormat.compactVolume(idx.volume),
+                            )
+                          : '',
                       style: AppTextStyles.caption.copyWith(
                         color: palette.textSecondary,
                       ),

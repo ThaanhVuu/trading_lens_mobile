@@ -18,8 +18,10 @@ Future<T?> showNeuBottomSheet<T>({
     builder: (sheetContext) {
       final palette = sheetContext.palette;
       final media = MediaQuery.of(sheetContext);
-      return SafeArea(
-        top: false,
+      // Nền sheet kéo tới mép dưới màn hình, chỉ nội dung né thanh cử chỉ.
+      return MediaQuery.removePadding(
+        context: sheetContext,
+        removeTop: true,
         child: Padding(
           padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
           child: GlassBlur(
@@ -38,7 +40,10 @@ Future<T?> showNeuBottomSheet<T>({
                 ),
               ),
               decoration: BoxDecoration(
-                color: palette.surfaceElevated,
+                // Khối nổi, khối lõm cùng màu nền thì bóng mới liền mạch.
+                color: sheetContext.isGlass
+                    ? palette.surfaceElevated
+                    : palette.surface,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(AppRadius.lg),
                 ),
@@ -93,7 +98,12 @@ Future<T?> showNeuBottomSheet<T>({
                     const SizedBox(height: AppSpacing.sm),
                   Flexible(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        AppSpacing.lg + media.padding.bottom,
+                      ),
                       child: builder(sheetContext),
                     ),
                   ),

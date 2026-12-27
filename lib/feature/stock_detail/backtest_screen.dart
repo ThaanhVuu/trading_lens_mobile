@@ -416,7 +416,6 @@ class _BacktestScreenState extends State<BacktestScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    const DisclaimerFooter(),
                   ],
                 ),
               ),

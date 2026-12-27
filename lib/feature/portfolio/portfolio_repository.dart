@@ -70,6 +70,35 @@ class PortfolioPoint {
   final double? benchmarkPnl;
 }
 
+/// Một điểm đáng chú ý của danh mục, do máy chủ tính bằng quy tắc cố định.
+class PortfolioFinding {
+  PortfolioFinding.fromJson(Map<String, dynamic> json)
+    : kind = json['kind']?.toString() ?? '',
+      level = json['level']?.toString() ?? '',
+      subject = json['subject']?.toString() ?? '',
+      value = (json['value'] as num?)?.toDouble(),
+      amount = (json['amount'] as num?)?.toDouble();
+
+  final String kind;
+  final String level;
+
+  /// Mã hoặc tên ngành.
+  final String subject;
+  final double? value;
+  final double? amount;
+}
+
+class PortfolioReview {
+  PortfolioReview.fromJson(Map<String, dynamic> json)
+    : findings = _list(json['findings'], PortfolioFinding.fromJson),
+      comment = json['comment']?.toString();
+
+  final List<PortfolioFinding> findings;
+
+  /// Lời giải thích của AI; null khi AI đang hết lượt.
+  final String? comment;
+}
+
 List<T> _list<T>(Object? json, T Function(Map<String, dynamic>) parse) => [
   for (final e in json as List? ?? const [])
     if (e is Map) parse(Map<String, dynamic>.from(e)),
@@ -88,6 +117,15 @@ class PortfolioRepository {
   Future<List<PortfolioPoint>> fetchHistory() => _call(
     () => _dio.get<List<dynamic>>(ApiEndpoints.portfolioHistory),
     (data) => _list(data, PortfolioPoint.fromJson),
+  );
+
+  Future<PortfolioReview> review() => _call(
+    () => _dio.post<Map<String, dynamic>>(
+      ApiEndpoints.portfolioReview,
+      // Mô hình có thể phải viết lại một lần.
+      options: Options(receiveTimeout: const Duration(seconds: 60)),
+    ),
+    (data) => PortfolioReview.fromJson(data ?? const {}),
   );
 
   /// [price] và [date] bỏ trống: giá thị trường, hôm nay.

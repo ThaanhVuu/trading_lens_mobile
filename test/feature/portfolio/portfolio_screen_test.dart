@@ -52,6 +52,21 @@ class _Repo extends PortfolioRepository {
   ];
 
   @override
+  Future<PortfolioReview> review() async => PortfolioReview.fromJson({
+    'findings': [
+      {
+        'kind': 'SINGLE_STOCK',
+        'level': 'WARN',
+        'subject': 'FPT',
+        'value': 54.5,
+      },
+      {'kind': 'VS_INDEX', 'level': 'INFO', 'amount': -22500000},
+      {'kind': 'FROM_THE_FUTURE', 'level': 'INFO'},
+    ],
+    'comment': null,
+  });
+
+  @override
   Future<void> record({
     required String symbol,
     required bool buy,
@@ -120,5 +135,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.recorded, {'symbol': 'FPT', 'quantity': 1000, 'price': 45600});
     expect(find.textContaining('Không đủ cổ phiếu'), findsOneWidget);
+  });
+
+  testWidgets('the review lists findings even when the AI is silent', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 4200);
+    addTearDown(tester.view.reset);
+    var hasTrades = false;
+    await tester.pumpWidget(
+      _app(
+        PortfolioScreen(
+          repository: _Repo(),
+          signedIn: true,
+          onHasTrades: () => hasTrades = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(hasTrades, isTrue);
+    await tester.tap(find.text('Nhận xét danh mục'));
+    await tester.pumpAndSettle();
+    expect(find.text('FPT chiếm 54,5 % danh mục'), findsOneWidget);
+    expect(find.textContaining('Kém 22.500.000 đ'), findsOneWidget);
+    expect(find.textContaining('AI chưa viết được'), findsOneWidget);
   });
 }

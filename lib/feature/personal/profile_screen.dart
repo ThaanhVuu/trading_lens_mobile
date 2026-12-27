@@ -14,6 +14,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:byte_trading_mobile/core/widget/tab_title.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -36,16 +37,13 @@ class ProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.screenH,
-            AppSpacing.md,
+            AppSpacing.sm,
             AppSpacing.screenH,
             110,
           ),
           children: [
-            Text(
-              l10n.profileTitle,
-              style: AppTextStyles.title.copyWith(color: palette.textPrimary),
-            ),
-            const SizedBox(height: AppSpacing.lg),
+            TabTitle(l10n.profileTitle),
+            const SizedBox(height: AppSpacing.sm),
             if (user != null) ...[
               NeuSectionCard(
                 child: Column(
@@ -78,15 +76,18 @@ class ProfileScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        StatusBadge(
-                          label: user.status,
-                          tone: user.status == 'ACTIVE'
-                              ? StatusTone.success
-                              : StatusTone.danger,
-                        ),
+                        // Tài khoản thường đang hoạt động thì không cần nhãn.
+                        if (user.canAccessAdmin || user.status != 'ACTIVE')
+                          StatusBadge(
+                            label: user.status,
+                            tone: user.status == 'ACTIVE'
+                                ? StatusTone.success
+                                : StatusTone.danger,
+                          ),
                       ],
                     ),
-                    if (user.permissionGroups.isNotEmpty) ...[
+                    if (user.canAccessAdmin &&
+                        user.permissionGroups.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       Wrap(
                         spacing: AppSpacing.xs,
@@ -109,8 +110,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 (
                   icon: CupertinoIcons.book,
-                  label: l10n.handbookTitle,
-                  onTap: () => context.push(AppRouter.handbook),
+                  label: l10n.learnTitle,
+                  onTap: () => context.push(AppRouter.learn),
                 ),
                 (
                   icon: CupertinoIcons.device_phone_portrait,
@@ -189,8 +190,8 @@ class ProfileScreen extends StatelessWidget {
               _Menu([
                 (
                   icon: CupertinoIcons.book,
-                  label: l10n.handbookTitle,
-                  onTap: () => context.push(AppRouter.handbook),
+                  label: l10n.learnTitle,
+                  onTap: () => context.push(AppRouter.learn),
                 ),
               ]),
             ],

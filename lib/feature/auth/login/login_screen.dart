@@ -222,7 +222,7 @@ class LoginScreen extends StatelessWidget {
                           ),
                           onPressed: () => context.go(AppRouter.home),
                           child: Text(
-                            l10n.overviewTitle,
+                            l10n.loginSkip,
                             style: AppTextStyles.body.copyWith(
                               fontWeight: FontWeight.w600,
                               color: palette.textSecondary,

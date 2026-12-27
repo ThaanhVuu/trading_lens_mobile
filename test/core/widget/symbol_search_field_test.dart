@@ -23,7 +23,11 @@ void main() {
             search: (q) async {
               calls.add(q);
               return const [
-                SymbolView(code: 'FPT', name: 'CTCP FPT', exchange: 'HOSE'),
+                SymbolView(
+                  code: 'FPT',
+                  name: 'CTCP Tập đoàn FPT',
+                  exchange: 'HOSE',
+                ),
               ];
             },
             placeholder: 'Mã',
@@ -44,10 +48,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, ['FP']);
 
-    await tester.tap(find.text('CTCP FPT'));
+    await tester.tap(find.text('Tập đoàn FPT'));
     await tester.pumpAndSettle();
     expect(controller.text, 'FPT');
-    expect(find.text('CTCP FPT'), findsNothing);
+    expect(find.text('Tập đoàn FPT'), findsNothing);
   });
 
   testWidgets('có onSelected thì bấm gợi ý là chọn luôn và xoá ô', (
@@ -66,7 +70,11 @@ void main() {
           child: SymbolSearchField(
             controller: controller,
             search: (q) async => const [
-              SymbolView(code: 'FPT', name: 'CTCP FPT', exchange: 'HOSE'),
+              SymbolView(
+                code: 'FPT',
+                name: 'CTCP Tập đoàn FPT',
+                exchange: 'HOSE',
+              ),
             ],
             placeholder: 'Mã',
             icon: CupertinoIcons.add,
@@ -79,12 +87,12 @@ void main() {
     await tester.enterText(find.byType(CupertinoTextField), 'FP');
     await tester.pump(SymbolSearchField.debounce);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('CTCP FPT'));
+    await tester.tap(find.text('Tập đoàn FPT'));
     await tester.pumpAndSettle();
 
     expect(selected, ['FPT']);
     expect(controller.text, isEmpty);
-    expect(find.text('CTCP FPT'), findsNothing);
+    expect(find.text('Tập đoàn FPT'), findsNothing);
   });
 
   testWidgets('hiện tên công ty; chạm lại rồi gõ thì thay toàn bộ chữ cũ', (
@@ -103,7 +111,11 @@ void main() {
           child: SymbolSearchField(
             controller: controller,
             search: (q) async => const [
-              SymbolView(code: 'FPT', name: 'CTCP FPT', exchange: 'HOSE'),
+              SymbolView(
+                code: 'FPT',
+                name: 'CTCP Tập đoàn FPT',
+                exchange: 'HOSE',
+              ),
             ],
             placeholder: 'Mã',
             icon: CupertinoIcons.tag,
@@ -113,13 +125,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(controller.text, 'CTCP FPT');
+    expect(controller.text, 'Tập đoàn FPT');
 
     await tester.tap(find.byType(CupertinoTextField));
     await tester.pumpAndSettle();
     expect(
       controller.selection,
-      const TextSelection(baseOffset: 0, extentOffset: 8),
+      const TextSelection(baseOffset: 0, extentOffset: 12),
     );
 
     // Gõ đè lên vùng đang bôi đen, như bàn phím thật.
@@ -129,9 +141,9 @@ void main() {
     expect(controller.text, 'vnm');
     expect(codes.last, 'VNM');
 
-    await tester.tap(find.text('CTCP FPT'));
+    await tester.tap(find.text('Tập đoàn FPT'));
     await tester.pumpAndSettle();
-    expect(controller.text, 'CTCP FPT');
+    expect(controller.text, 'Tập đoàn FPT');
     expect(codes.last, 'FPT');
   });
 }

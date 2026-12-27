@@ -10,6 +10,7 @@ import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/overview/news_tiles.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:byte_trading_mobile/core/widget/tab_title.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 enum NewsTab { news, calendar }
@@ -144,15 +145,8 @@ class _NewsScreenState extends State<NewsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _tab == NewsTab.news
-                        ? l10n.overviewNews
-                        : l10n.overviewCalendar,
-                    style: AppTextStyles.title.copyWith(
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
+                  TabTitle(l10n.newsTitle),
+                  const SizedBox(height: AppSpacing.sm),
                   NeuSegmentedGroove<NewsTab>(
                     items: NewsTab.values,
                     selected: _tab,

@@ -24,6 +24,7 @@ import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart'
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_picker_sheet.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:byte_trading_mobile/core/widget/tab_title.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -108,19 +109,14 @@ class WatchlistAlertScreen extends StatelessWidget {
                 110,
               ),
               children: [
-                Text(
-                  l10n.watchlistTitle,
-                  style: AppTextStyles.title.copyWith(
-                    color: palette.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
+                TabTitle(l10n.watchlistTitle),
+                const SizedBox(height: AppSpacing.sm),
                 NeuSegmentedGroove<int>(
                   items: const [0, 1],
                   selected: state.tab,
                   onChanged: cubit.setTab,
                   labelBuilder: (i) =>
-                      i == 0 ? l10n.watchlistTitle : l10n.watchlistAlerts,
+                      i == 0 ? l10n.watchlistLists : l10n.watchlistAlerts,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 if (state.status == RequestStatus.loading &&
@@ -198,28 +194,30 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            children: [
-              for (final w in widget.state.watchlists) ...[
+        if (active != null) ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final w in widget.state.watchlists) ...[
+                  NeuChip(
+                    label: '${w.name} (${w.symbolCount})',
+                    selected: w.id == active.id,
+                    onTap: () => cubit.selectWatchlist(w.id),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
                 NeuChip(
-                  label: '${w.name} (${w.symbolCount})',
-                  selected: w.id == active?.id,
-                  onTap: () => cubit.selectWatchlist(w.id),
+                  label: '+ ${l10n.commonCreate}',
+                  selected: false,
+                  onTap: () => _openCreateListSheet(context, cubit),
                 ),
-                const SizedBox(width: AppSpacing.sm),
               ],
-              NeuChip(
-                label: '+ ${l10n.commonCreate}',
-                selected: false,
-                onTap: () => _openCreateListSheet(context, cubit),
-              ),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+        ],
         if (active == null)
           NeuEmptyView(
             icon: CupertinoIcons.star,
@@ -552,7 +550,15 @@ class _AlertRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    StatusBadge(label: alert.status, tone: tone),
+                    StatusBadge(
+                      label: switch (alert.status) {
+                        'ACTIVE' => context.l10n.alertStatusActive,
+                        'PAUSED' => context.l10n.alertStatusPaused,
+                        'TRIGGERED' => context.l10n.alertStatusTriggered,
+                        _ => alert.status,
+                      },
+                      tone: tone,
+                    ),
                   ],
                 ),
                 Text(

@@ -93,8 +93,13 @@ abstract final class ApiEndpoints {
 
   static const portfolio = '/market/portfolio';
   static const portfolioHistory = '/market/portfolio/history';
+  static const portfolioReview = '/market/portfolio/review';
   static const portfolioTrades = '/market/portfolio/trades';
   static String portfolioTrade(String id) => '/market/portfolio/trades/$id';
+
+  static const digest = '/market/digest';
+  static const digestMine = '/market/digest/mine';
+  static const digestSubscription = '/market/digest/mine/subscription';
 
   static const assistantAsk = '/market/assistant/ask';
 

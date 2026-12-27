@@ -336,7 +336,7 @@ class _PickRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    pick.name ?? '',
+                    MarketFormat.companyName(pick.name ?? ''),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.caption.copyWith(

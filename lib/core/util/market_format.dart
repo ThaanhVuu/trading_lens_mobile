@@ -13,6 +13,32 @@ abstract final class MarketFormat {
   static final _shortDateVi = DateFormat('dd/MM');
   static final _timeVi = DateFormat('HH:mm');
 
+  static final _legalPrefix = RegExp(
+    r'^(cổ phiếu\s+)?(công ty (cổ phần|cp|tnhh( mtv| một thành viên)?)|ctcp)\s+',
+    caseSensitive: false,
+    unicode: true,
+  );
+  static final _legalSuffix = RegExp(
+    r'\s*[-–]\s*(công ty cổ phần|ctcp)$',
+    caseSensitive: false,
+    unicode: true,
+  );
+  static final _bank = RegExp(
+    r'^ngân hàng (thương mại cổ phần|tmcp)\s+',
+    caseSensitive: false,
+    unicode: true,
+  );
+
+  /// Bỏ phần pháp lý mà công ty nào cũng có, để tên riêng không bị cắt mất.
+  static String companyName(String name) {
+    final short = name
+        .trim()
+        .replaceFirst(_legalPrefix, '')
+        .replaceFirst(_legalSuffix, '')
+        .replaceFirst(_bank, 'Ngân hàng ');
+    return short.isEmpty ? name : short[0].toUpperCase() + short.substring(1);
+  }
+
   /// Theo ngôn ngữ đang chọn; chỉ đổi đơn vị chữ, cách viết số giữ nguyên.
   static bool english = false;
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -53,7 +55,12 @@ class InputField extends StatelessWidget {
             ),
           ),
           child: NeuInset(
-            height: AppSizes.inputHeight,
+            // Ô cao theo cỡ chữ của máy để chữ to không bị cắt.
+            height: math.max(
+              AppSizes.inputHeight,
+              MediaQuery.textScalerOf(context).scale(16) * 1.5 +
+                  AppSpacing.md * 2,
+            ),
             radius: AppRadius.pill,
             child: Focus(
               onFocusChange: (hasFocus) {

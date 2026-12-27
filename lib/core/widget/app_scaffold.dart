@@ -1,6 +1,7 @@
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 
 /// Khung màn hình của app. Giống `CupertinoPageScaffold`, thêm nền chuyển màu cho kiểu kính.
 ///
@@ -22,6 +23,16 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Màn không có thanh tiêu đề thì không ai đặt màu icon trạng thái, nó giữ màu
+    // của màn trước.
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     if (!context.isGlass) {
       return CupertinoPageScaffold(
         navigationBar: navigationBar,

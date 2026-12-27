@@ -587,7 +587,7 @@ class OverviewRepository {
   Future<MarketOverview> fetchMarketOverview({
     String? date,
     int topLimit = 5,
-    int minVolume = 1000,
+    int minVolume = 100000,
   }) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(

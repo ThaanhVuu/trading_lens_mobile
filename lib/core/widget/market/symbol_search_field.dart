@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/input_field.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -71,7 +72,7 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
       if (!mounted || request != _request) return;
       for (final s in found) {
         if (s.code == code && s.name.isNotEmpty) {
-          widget.controller.text = s.name;
+          widget.controller.text = MarketFormat.companyName(s.name);
           return;
         }
       }
@@ -142,7 +143,7 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
     final onSelected = widget.onSelected;
     final onCodeChanged = widget.onCodeChanged;
     final shown = onCodeChanged != null && symbol.name.isNotEmpty
-        ? symbol.name
+        ? MarketFormat.companyName(symbol.name)
         : symbol.code;
     widget.controller.text = onSelected == null ? shown : '';
     _picked = onSelected == null;
@@ -205,7 +206,7 @@ class _SymbolSearchFieldState extends State<SymbolSearchField> {
                     ),
                     Expanded(
                       child: Text(
-                        s.name,
+                        MarketFormat.companyName(s.name),
                         style: secondary,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

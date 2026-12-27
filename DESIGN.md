@@ -158,7 +158,7 @@ Vinamilk · HOSE                  ▼ −1,73 %
   `surfaceElevated` trong lúc giữ ngón tay, không có gợn sóng, không biến hàng thành khối lõm.
 
 ### 5.2 Chip thay đổi giá
-Mũi tên ▲/▼ + giá trị có dấu. Nền màu thị trường 14–16 %, chữ màu đầy đủ, bo 8, chiều cao 24.
+Mũi tên ▲/▼ + giá trị có dấu. Nền màu thị trường 14–16 %, chữ màu đầy đủ, bo 8, chiều cao 24 (lớn theo cỡ chữ của máy).
 Giá đứng yên: không có mũi tên, hiện `0,00 %` màu `ref`.
 Chip giá là **dữ liệu**, nên phẳng, không có bóng.
 
@@ -212,6 +212,9 @@ dưới mức 3:1 của mục 9, nên đây không phải thiết kế cuối.)
 - Dãy chip dùng `ChipScroller` (một dòng, cuộn ngang), không để xuống dòng.
 - Tin nhắn hỏi AI: hai phía đều là khối nổi; tin của người dùng tô `accent`, chữ `onAccent`. Đây là chỗ duy
   nhất tô đặc `accent`.
+- Bài học (`feature/learn/`): mỗi bài là đọc, trả lời, làm thử. Lựa chọn là khối nổi, đã chọn thì lõm; đúng
+  hay sai phải có biểu tượng và một câu giải thích, không chỉ đổi màu.
+- Nội dung do AI viết (bản tin, nhận xét danh mục) luôn có dòng nói rõ là AI viết và không phải khuyến nghị.
 
 ### 5.5c Kiểu giao diện
 - Hai kiểu, chọn ở trang Cá nhân: `neumorphic` (mặc định) và `glass`. Sáng/tối chọn riêng.
@@ -219,6 +222,8 @@ dưới mức 3:1 của mục 9, nên đây không phải thiết kế cuối.)
   chọn. Không viết nhánh riêng trong màn hình; màu lấy từ `context.palette` và `context.market`.
 - Thẻ kính không dùng `BackdropFilter` (tốn máy, nền vốn đã mượt). Chỉ thanh tab, hộp thoại và bottom sheet
   mới làm mờ thật (`GlassBlur`).
+- Màu nền trong suốt của kính sáng phải là **trắng** trong suốt: thanh tiêu đề dựa vào nó để chọn icon trạng
+  thái đậm hay nhạt.
 - Đổi màu kính phải giữ tương phản 4,5:1, có test `glass_style_test.dart`.
 
 ### 5.6 Thanh điều hướng dưới
@@ -244,6 +249,7 @@ Nội dung phía dưới chừa khoảng trống bằng chiều cao thanh để 
 - **Offline / dữ liệu cũ:** thanh nhỏ phía trên nói rõ dữ liệu tới thời điểm nào.
 
 ### 5.8 Thanh tiêu đề và làm mới
+- Màn ở tab dưới dùng `TabTitle`, để chuyển tab tiêu đề không nhảy chỗ.
 - Màn danh sách dùng `CupertinoSliverNavigationBar` (tiêu đề lớn thu nhỏ khi cuộn); màn chi tiết dùng
   `CupertinoNavigationBar` với nút quay lại kiểu iOS. Nền `background`, **không viền dưới** khi ở đầu
   trang; khi nội dung cuộn xuống dưới thanh thì hiện viền 1 px `outline` (hành vi mặc định của iOS).
@@ -251,8 +257,9 @@ Nội dung phía dưới chừa khoảng trống bằng chiều cao thanh để 
 - Kéo để làm mới dùng `CupertinoSliverRefreshControl`.
 
 ### 5.9 Bottom sheet
-Nền `surfaceElevated` (sáng hơn nền một nấc), bo 20 hai góc trên, có thanh kéo nhỏ ở đỉnh. Bên trong
-dùng khối nổi/lõm như màn hình thường; bóng tính theo màu `surfaceElevated`, không theo `background`.
+Mở bằng `showNeuBottomSheet`, bo hai góc trên, có thanh kéo nhỏ ở đỉnh. Nền là `surface` ở kiểu khối nổi (để
+khối nổi/lõm bên trong liền màu) và `surfaceElevated` ở kiểu kính. Nền sheet kéo tới mép dưới màn hình, chỉ
+nội dung né thanh cử chỉ.
 
 ---
 
