@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -58,7 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
           // Nền theo theme sáng/tối của app (đồng bộ với các màn khác).
           // Màu riêng của slide chỉ dùng cho 2 vòng tròn, chấm trang và chữ trong nút.
-          return CupertinoPageScaffold(
+          return AppScaffold(
             backgroundColor: palette.background,
             child: SafeArea(
               child: Column(

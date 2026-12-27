@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
@@ -48,7 +49,7 @@ class WatchlistAlertScreen extends StatelessWidget {
     final isAuthed = context.watch<AuthSessionCubit>().state.isAuthenticated;
 
     if (!isAuthed) {
-      return CupertinoPageScaffold(
+      return AppScaffold(
         backgroundColor: palette.background,
         child: SafeArea(
           child: NeuEmptyView(
@@ -61,7 +62,7 @@ class WatchlistAlertScreen extends StatelessWidget {
       );
     }
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

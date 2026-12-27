@@ -69,6 +69,15 @@ class MarketColors {
     floor: Color(0xFF4FD1E8),
   );
 
+  /// Trên kính tối: đỏ và tím sáng hơn một nấc, vì thẻ kính sáng hơn thẻ thường.
+  static const glassDark = MarketColors(
+    up: Color(0xFF34D27A),
+    down: Color(0xFFFF8A8A),
+    reference: Color(0xFFF5C542),
+    ceiling: Color(0xFFDCA8FF),
+    floor: Color(0xFF4FD1E8),
+  );
+
   static const light = MarketColors(
     up: Color(0xFF0F7A3D),
     down: Color(0xFFC62828),

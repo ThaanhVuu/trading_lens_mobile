@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/inset_shadow_painter.dart';
@@ -99,6 +100,28 @@ class _NeuPressableState extends State<NeuPressable> {
               final outerDepth = widget.depth * (1 - t); // bóng nổi mờ dần
               final innerDepth = widget.depth * 0.8 * t; // bóng lõm hiện dần
 
+              final content = Container(
+                width: widget.width,
+                height: widget.height,
+                padding: widget.padding,
+                // Giống NeuBox: chỉ căn giữa khi có chiều cao cố định, tránh nút bị kéo cao.
+                alignment: widget.height != null ? Alignment.center : null,
+                // Thu nhỏ nội dung tối đa 2 % khi ấn.
+                child: Transform.scale(scale: 1 - 0.02 * t, child: child),
+              );
+
+              if (context.isGlass) {
+                return CustomPaint(
+                  painter: GlassPainter(
+                    radius: widget.radius,
+                    palette: palette,
+                    pressed: t,
+                    depth: widget.depth,
+                  ),
+                  child: content,
+                );
+              }
+
               return DecoratedBox(
                 decoration: BoxDecoration(
                   color: palette.surface,
@@ -125,15 +148,7 @@ class _NeuPressableState extends State<NeuPressable> {
                     darkColor: palette.shadowDark,
                     depth: innerDepth,
                   ),
-                  child: Container(
-                    width: widget.width,
-                    height: widget.height,
-                    padding: widget.padding,
-                    // Giống NeuBox: chỉ căn giữa khi có chiều cao cố định, tránh nút bị kéo cao.
-                    alignment: widget.height != null ? Alignment.center : null,
-                    // Thu nhỏ nội dung tối đa 2 % khi ấn.
-                    child: Transform.scale(scale: 1 - 0.02 * t, child: child),
-                  ),
+                  child: content,
                 ),
               );
             },

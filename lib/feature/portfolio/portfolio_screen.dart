@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -98,7 +99,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,

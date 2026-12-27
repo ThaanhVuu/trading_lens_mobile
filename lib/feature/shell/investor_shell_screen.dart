@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/liquid_tab_bar.dart';
@@ -30,7 +31,7 @@ class InvestorShellScreen extends StatelessWidget {
         ? null
         : username.characters.first.toUpperCase();
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       child: Stack(
         children: [
           navigationShell,

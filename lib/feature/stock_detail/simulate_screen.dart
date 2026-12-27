@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
 
 import 'dart:math' as math;
@@ -119,7 +120,7 @@ class _SimulateScreenState extends State<SimulateScreen> {
     final sim = _sim;
     final muted = AppTextStyles.label.copyWith(color: palette.textSecondary);
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,

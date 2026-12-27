@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -115,7 +116,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final l10n = context.l10n;
     final palette = context.palette;
     final symbol = widget.symbol;
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,

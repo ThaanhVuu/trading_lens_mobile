@@ -82,19 +82,16 @@ abstract final class AppTextStyles {
 
   /// Gắn thang cỡ chữ vào `CupertinoTextThemeData` để các widget Cupertino chuẩn (thanh tiêu đề,
   /// nút, tab bar, ô nhập) cũng dùng đúng cỡ chữ và màu.
-  static CupertinoTextThemeData textTheme() {
-    CupertinoDynamicColor c(Color light, Color dark) =>
-        CupertinoDynamicColor.withBrightness(color: light, darkColor: dark);
+  static CupertinoTextThemeData textTheme({
+    required AppPalette light,
+    required AppPalette dark,
+  }) {
+    CupertinoDynamicColor c(Color onLight, Color onDark) =>
+        CupertinoDynamicColor.withBrightness(color: onLight, darkColor: onDark);
 
-    final primary = c(
-      AppPalette.light.textPrimary,
-      AppPalette.dark.textPrimary,
-    );
-    final secondary = c(
-      AppPalette.light.textSecondary,
-      AppPalette.dark.textSecondary,
-    );
-    final accent = c(AppPalette.light.accent, AppPalette.dark.accent);
+    final primary = c(light.textPrimary, dark.textPrimary);
+    final secondary = c(light.textSecondary, dark.textSecondary);
+    final accent = c(light.accent, dark.accent);
 
     return CupertinoTextThemeData(
       textStyle: body.copyWith(color: primary),

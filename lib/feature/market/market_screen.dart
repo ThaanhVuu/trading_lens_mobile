@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
@@ -40,7 +41,7 @@ class MarketScreen extends StatelessWidget {
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

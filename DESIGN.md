@@ -213,12 +213,20 @@ dưới mức 3:1 của mục 9, nên đây không phải thiết kế cuối.)
 - Tin nhắn hỏi AI: hai phía đều là khối nổi; tin của người dùng tô `accent`, chữ `onAccent`. Đây là chỗ duy
   nhất tô đặc `accent`.
 
+### 5.5c Kiểu giao diện
+- Hai kiểu, chọn ở trang Cá nhân: `neumorphic` (mặc định) và `glass`. Sáng/tối chọn riêng.
+- Màn hình dùng `AppScaffold`; thẻ, nút, rãnh dùng `Neu*` như thường, các widget này tự vẽ theo kiểu đang
+  chọn. Không viết nhánh riêng trong màn hình; màu lấy từ `context.palette` và `context.market`.
+- Thẻ kính không dùng `BackdropFilter` (tốn máy, nền vốn đã mượt). Chỉ thanh tab, hộp thoại và bottom sheet
+  mới làm mờ thật (`GlassBlur`).
+- Đổi màu kính phải giữ tương phản 4,5:1, có test `glass_style_test.dart`.
+
 ### 5.6 Thanh điều hướng dưới
 Dùng `LiquidTabBar` (`core/widget/liquid_glass/`), một viên thuốc kính trong đặt **lơ lửng** phía
 trên nội dung, theo kiểu thanh tab YouTube. Đây là **ngoại lệ có chủ đích** với neumorphism: mép
 kính bẻ cong nội dung phía sau (`shaders/liquid_glass.frag`, cần Impeller; không có thì chỉ làm mờ).
 Tối đa 5 mục, **chỉ biểu tượng**, nhãn dành cho trình đọc màn hình. Mục chọn dùng biểu tượng tô đặc
-trên nền bầu dục mờ; màu trắng (tối) hoặc đen (sáng). Mục hồ sơ là avatar chữ cái khi đã đăng nhập.
+trên nền bầu dục mờ, cả hai màu `accent`; mục khác trắng (tối) hoặc đen (sáng). Mục hồ sơ là avatar chữ cái khi đã đăng nhập.
 Nội dung phía dưới chừa khoảng trống bằng chiều cao thanh để không bị che.
 
 ### 5.7 Trạng thái

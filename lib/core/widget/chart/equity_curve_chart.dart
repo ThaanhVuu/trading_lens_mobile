@@ -1,4 +1,4 @@
-import 'package:byte_trading_mobile/core/theme/app_colors.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/theme/market_colors.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -20,8 +20,7 @@ class EquityCurveChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final palette = context.palette;
     return RepaintBoundary(
       child: CustomPaint(
         size: Size.infinite,

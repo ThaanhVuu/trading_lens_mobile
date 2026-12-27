@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
+
 import 'dart:math' as math;
 
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -20,76 +22,83 @@ Future<T?> showNeuBottomSheet<T>({
         top: false,
         child: Padding(
           padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-          child: Container(
-            constraints: BoxConstraints(
-              // Bàn phím mở thì sheet vẫn phải nằm dưới thanh trạng thái.
-              maxHeight: math.min(
-                media.size.height * maxHeightFactor,
-                media.size.height -
-                    media.viewInsets.bottom -
-                    media.viewPadding.top -
-                    AppSpacing.sm,
-              ),
+          child: GlassBlur(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppRadius.lg),
             ),
-            decoration: BoxDecoration(
-              color: palette.surfaceElevated,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppRadius.lg),
-              ),
-              border: Border(top: BorderSide(color: palette.outline, width: 1)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: palette.outline,
-                    borderRadius: AppRadius.pillAll,
-                  ),
-                ),
-                if (title != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.md,
-                      AppSpacing.md,
+            child: Container(
+              constraints: BoxConstraints(
+                // Bàn phím mở thì sheet vẫn phải nằm dưới thanh trạng thái.
+                maxHeight: math.min(
+                  media.size.height * maxHeightFactor,
+                  media.size.height -
+                      media.viewInsets.bottom -
+                      media.viewPadding.top -
                       AppSpacing.sm,
+                ),
+              ),
+              decoration: BoxDecoration(
+                color: palette.surfaceElevated,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.lg),
+                ),
+                border: Border(
+                  top: BorderSide(color: palette.outline, width: 1),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: palette.outline,
+                      borderRadius: AppRadius.pillAll,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: AppTextStyles.headline.copyWith(
-                              color: palette.textPrimary,
+                  ),
+                  if (title != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: AppTextStyles.headline.copyWith(
+                                color: palette.textPrimary,
+                              ),
                             ),
                           ),
-                        ),
-                        CupertinoButton(
-                          padding: const EdgeInsets.all(AppSpacing.xs),
-                          onPressed: () => Navigator.of(sheetContext).pop(),
-                          child: Icon(
-                            CupertinoIcons.xmark_circle_fill,
-                            size: 22,
-                            color: palette.textSecondary,
+                          CupertinoButton(
+                            padding: const EdgeInsets.all(AppSpacing.xs),
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            child: Icon(
+                              CupertinoIcons.xmark_circle_fill,
+                              size: 22,
+                              color: palette.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                    Container(height: 1, color: palette.outline),
+                  ] else
+                    const SizedBox(height: AppSpacing.sm),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: builder(sheetContext),
                     ),
                   ),
-                  Container(height: 1, color: palette.outline),
-                ] else
-                  const SizedBox(height: AppSpacing.sm),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: builder(sheetContext),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

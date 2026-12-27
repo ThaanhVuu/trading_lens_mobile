@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
@@ -31,7 +32,7 @@ class GroupMembersScreen extends StatelessWidget {
         slug,
       )..load(),
       child: BlocBuilder<GroupMembersCubit, GroupMembersState>(
-        builder: (context, state) => CupertinoPageScaffold(
+        builder: (context, state) => AppScaffold(
           backgroundColor: palette.background,
           navigationBar: CupertinoNavigationBar(
             backgroundColor: palette.background,

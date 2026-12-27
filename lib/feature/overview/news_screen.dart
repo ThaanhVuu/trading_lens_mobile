@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -125,7 +126,7 @@ class _NewsScreenState extends State<NewsScreen> {
               .map((e) => CalendarTile(event: e.$2, showDivider: e.$1 > 0))
               .toList();
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

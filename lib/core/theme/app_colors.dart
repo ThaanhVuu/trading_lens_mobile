@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import 'app_style.dart';
+
 /// Bảng màu theo ngữ nghĩa: đặt tên theo **vai trò** (nền, chữ, nút...), không theo
 /// tên màu. Widget lấy bằng `context.palette` (xem `theme_context.dart`), tự đổi theo
 /// giao diện sáng/tối.
@@ -25,6 +27,8 @@ class AppPalette {
     required this.statusSuccess,
     required this.statusWarning,
     required this.statusInfo,
+    this.glassSunken = const Color(0x00000000),
+    this.glassBackdrop = const [],
   });
 
   // ── Nền ─────────────────────────────────────────────────────────────
@@ -79,6 +83,22 @@ class AppPalette {
   final Color statusWarning;
   final Color statusInfo;
 
+  // ── Riêng kiểu kính (liquid glass) ──────────────────────────────────
+
+  /// Nền của rãnh lõm: ô nhập, mục đang chọn.
+  final Color glassSunken;
+
+  /// Màu nền rồi ba quầng sáng phía sau kính.
+  final List<Color> glassBackdrop;
+
+  static AppPalette of(AppStyle style, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return switch (style) {
+      AppStyle.neumorphic => isDark ? dark : light,
+      AppStyle.glass => isDark ? glassDark : glassLight,
+    };
+  }
+
   /// Tối – Vàng premium.
   static const dark = AppPalette(
     background: Color(0xFF211F1B),
@@ -113,5 +133,56 @@ class AppPalette {
     statusSuccess: Color(0xFF0F7A3D),
     statusWarning: Color(0xFFB45309),
     statusInfo: Color(0xFF1D4ED8),
+  );
+
+  /// Kính tối: nền xanh đêm. [surface] trong suốt một phần, [shadowLight] là viền sáng.
+  /// Tương phản trên nền sáng nhất được kiểm ở `glass_style_test.dart`.
+  static const glassDark = AppPalette(
+    background: Color(0x00000000),
+    surface: Color(0x12FFFFFF),
+    surfaceElevated: Color(0xD91B2238),
+    outline: Color(0xFF3B4663),
+    shadowLight: Color(0x73FFFFFF),
+    shadowDark: Color(0x59000000),
+    textPrimary: Color(0xFFF4F7FF),
+    textSecondary: Color(0xFFC3CBE0),
+    accent: Color(0xFF7FD0FF),
+    onAccent: Color(0xFF071525),
+    danger: Color(0xFFFF8A8A),
+    statusSuccess: Color(0xFF34D27A),
+    statusWarning: Color(0xFFF5C542),
+    statusInfo: Color(0xFF8FC1FF),
+    glassSunken: Color(0x40000000),
+    glassBackdrop: [
+      Color(0xFF0B1020),
+      Color(0xFF18214F),
+      Color(0xFF08323F),
+      Color(0xFF2A1846),
+    ],
+  );
+
+  /// Kính sáng: nền phấn xanh, tím.
+  static const glassLight = AppPalette(
+    background: Color(0x00000000),
+    surface: Color(0x99FFFFFF),
+    surfaceElevated: Color(0xE6F8FAFF),
+    outline: Color(0xFFC3CDE3),
+    shadowLight: Color(0xF2FFFFFF),
+    shadowDark: Color(0x2E2B3F73),
+    textPrimary: Color(0xFF111A33),
+    textSecondary: Color(0xFF3F4A66),
+    accent: Color(0xFF0A55C4),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFB71C1C),
+    statusSuccess: Color(0xFF0B6B34),
+    statusWarning: Color(0xFF8F4207),
+    statusInfo: Color(0xFF1D4ED8),
+    glassSunken: Color(0x14203050),
+    glassBackdrop: [
+      Color(0xFFEEF3FF),
+      Color(0xFFCFE0FF),
+      Color(0xFFDDF3F0),
+      Color(0xFFE9DBFF),
+    ],
   );
 }

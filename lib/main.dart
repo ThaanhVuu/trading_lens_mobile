@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/theme/app_style.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -33,7 +34,13 @@ class MyApp extends StatelessWidget {
           return CupertinoApp.router(
             debugShowCheckedModeBanner: false,
             title: 'Byte Trading',
-            theme: AppTheme.theme(brightness: settings.brightness),
+            theme: AppTheme.theme(
+              brightness: settings.brightness,
+              style: settings.style,
+            ),
+            // Bọc cả Navigator để hộp thoại và bottom sheet cũng theo kiểu đã chọn.
+            builder: (context, child) =>
+                AppStyleScope(style: settings.style, child: child!),
             locale: settings.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

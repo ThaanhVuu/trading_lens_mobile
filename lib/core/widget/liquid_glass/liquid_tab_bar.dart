@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/theme/app_colors.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/refraction_filter.dart';
@@ -27,7 +28,7 @@ class LiquidTabItem {
 enum LiquidGlassTone { light, dark }
 
 /// Thanh tab kiểu YouTube trên iOS 26: một viên thuốc kính trong, mỗi mục một biểu tượng,
-/// mục đang chọn tô đặc và nằm trên nền bầu dục mờ. Mép kính bẻ cong nội dung phía sau.
+/// mục đang chọn tô đặc màu `accent` và nằm trên nền bầu dục mờ cùng màu. Mép kính bẻ cong nội dung phía sau.
 class LiquidTabBar extends StatelessWidget {
   const LiquidTabBar({
     super.key,
@@ -57,6 +58,7 @@ class LiquidTabBar extends StatelessWidget {
             : LiquidGlassTone.light);
     final dark = resolvedTone == LiquidGlassTone.dark;
     final color = dark ? CupertinoColors.white : const Color(0xFF0F0F0F);
+    final accent = context.palette.accent;
 
     return _GlassPanel(
       radius: _height / 2,
@@ -81,7 +83,7 @@ class LiquidTabBar extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       shape: const StadiumBorder(),
-                      color: Color(dark ? 0x26FFFFFF : 0x14000000),
+                      color: accent.withValues(alpha: dark ? 0.2 : 0.14),
                     ),
                   ),
                 ),
@@ -93,7 +95,7 @@ class LiquidTabBar extends StatelessWidget {
                       child: _TabButton(
                         item: items[i],
                         selected: i == currentIndex,
-                        color: color,
+                        color: i == currentIndex ? accent : color,
                         onTap: () => onTap(i),
                       ),
                     ),

@@ -1,0 +1,24 @@
+import 'package:flutter/widgets.dart';
+
+/// Kiểu bề mặt của cả app. Sáng/tối là lựa chọn riêng, kết hợp được với cả hai.
+enum AppStyle {
+  /// Khối nổi và lõm cùng màu nền (neumorphism).
+  neumorphic,
+
+  /// Thẻ kính trong trên nền chuyển màu.
+  glass,
+}
+
+/// Cho cây widget bên dưới biết đang dùng kiểu nào. Không có thì là neumorphism.
+class AppStyleScope extends InheritedWidget {
+  const AppStyleScope({super.key, required this.style, required super.child});
+
+  final AppStyle style;
+
+  static AppStyle of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppStyleScope>()?.style ??
+      AppStyle.neumorphic;
+
+  @override
+  bool updateShouldNotify(AppStyleScope oldWidget) => oldWidget.style != style;
+}

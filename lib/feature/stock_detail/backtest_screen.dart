@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/core/util/timeframe_label.dart';
@@ -154,7 +155,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
     final market = context.market;
     final l10n = AppLocalizations.of(context);
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/widget/quick_actions.dart';
@@ -35,7 +36,7 @@ class OverviewScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final user = context.select((AuthSessionCubit c) => c.state.user);
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

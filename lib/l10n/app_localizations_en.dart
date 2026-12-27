@@ -309,7 +309,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTitle => 'Profile';
 
   @override
-  String get profileAppearance => 'Appearance';
+  String get profileStyle => 'Style';
+
+  @override
+  String get profileStyleNeu => 'Soft relief';
+
+  @override
+  String get profileStyleGlass => 'Liquid Glass';
+
+  @override
+  String get profileAppearance => 'Light / dark';
 
   @override
   String get profileLanguage => 'Language';

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
@@ -30,7 +31,7 @@ class AdminDashboardScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final user = context.select((AuthSessionCubit c) => c.state.user);
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

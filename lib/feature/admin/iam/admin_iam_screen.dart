@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/auth/user_profile.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -62,7 +63,7 @@ class _AdminIamViewState extends State<_AdminIamView> {
     final user = context.select((AuthSessionCubit c) => c.state.user);
     final bottomPad = MediaQuery.paddingOf(context).bottom + 96;
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

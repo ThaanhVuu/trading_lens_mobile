@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/liquid_tab_bar.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -21,7 +22,7 @@ class AdminShellScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       child: Stack(
         children: [
           navigationShell,

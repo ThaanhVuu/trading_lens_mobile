@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
@@ -39,7 +40,7 @@ class IndexDetailScreen extends StatelessWidget {
         code,
         date: date,
       )..load(),
-      child: CupertinoPageScaffold(
+      child: AppScaffold(
         backgroundColor: palette.background,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: palette.background,

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
@@ -25,7 +26,7 @@ class RankingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(middle: Text(l10n.rankingTitle)),
       child: SafeArea(

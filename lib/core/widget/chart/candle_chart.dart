@@ -158,9 +158,8 @@ class _CandleChartState extends State<CandleChart> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final palette = isDark ? AppPalette.dark : AppPalette.light;
-    final market = isDark ? MarketColors.dark : MarketColors.light;
+    final palette = context.palette;
+    final market = context.market;
 
     if (widget.bars.isEmpty) {
       return SizedBox(

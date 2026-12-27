@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -166,113 +168,120 @@ class _OtpDialogState extends State<OtpDialog> {
             const EdgeInsets.all(AppSpacing.lg),
         child: Center(
           child: SingleChildScrollView(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 340),
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: palette.shadowDark.withValues(alpha: 0.6),
-                    offset: const Offset(0, 12),
-                    blurRadius: 32,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget.title,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.headline.copyWith(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w900,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    widget.message,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.body.copyWith(
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  OtpCodeField(
-                    controller: _code,
-                    focusNode: _focus,
-                    enabled: !_verifying,
-                    hasError: _errorKey != null,
-                    semanticLabel: l10n.authOtpPlaceholder,
-                    onChanged: () {
-                      if (_errorKey != null) setState(() => _errorKey = null);
-                    },
-                    onCompleted: () {
-                      HapticFeedback.selectionClick();
-                      _verify();
-                    },
-                  ),
-                  if (_errorKey != null || _resent) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      _errorKey != null
-                          ? l10n.apiError(_errorKey!)
-                          : l10n.authOtpResent,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.label.copyWith(
-                        color: _errorKey != null
-                            ? palette.danger
-                            : palette.accent,
-                      ),
+            child: GlassBlur(
+              borderRadius: BorderRadius.circular(28),
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 340),
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                decoration: BoxDecoration(
+                  color: context.isGlass
+                      ? palette.surfaceElevated
+                      : palette.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: palette.shadowDark.withValues(alpha: 0.6),
+                      offset: const Offset(0, 12),
+                      blurRadius: 32,
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.lg),
-                  NeuPressable(
-                    width: double.infinity,
-                    height: AppSizes.buttonHeight,
-                    radius: AppRadius.pill,
-                    onPressed: _busy ? null : _verify,
-                    child: _verifying
-                        ? CupertinoActivityIndicator(color: palette.accent)
-                        : Text(
-                            l10n.authConfirmOtp,
-                            style: AppTextStyles.headline.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: palette.accent,
-                            ),
-                          ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  CupertinoButton(
-                    onPressed: canResend ? _resend : null,
-                    child: _resending
-                        ? CupertinoActivityIndicator(color: palette.accent)
-                        : Text(
-                            _secondsLeft > 0
-                                ? l10n.authResendOtpIn(_secondsLeft)
-                                : l10n.authResendOtp,
-                            style: AppTextStyles.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: canResend
-                                  ? palette.accent
-                                  : palette.textSecondary,
-                            ),
-                          ),
-                  ),
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                    child: Text(
-                      l10n.commonClose,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.title,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.headline.copyWith(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      widget.message,
+                      textAlign: TextAlign.center,
                       style: AppTextStyles.body.copyWith(
                         color: palette.textSecondary,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.xl),
+                    OtpCodeField(
+                      controller: _code,
+                      focusNode: _focus,
+                      enabled: !_verifying,
+                      hasError: _errorKey != null,
+                      semanticLabel: l10n.authOtpPlaceholder,
+                      onChanged: () {
+                        if (_errorKey != null) setState(() => _errorKey = null);
+                      },
+                      onCompleted: () {
+                        HapticFeedback.selectionClick();
+                        _verify();
+                      },
+                    ),
+                    if (_errorKey != null || _resent) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        _errorKey != null
+                            ? l10n.apiError(_errorKey!)
+                            : l10n.authOtpResent,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.label.copyWith(
+                          color: _errorKey != null
+                              ? palette.danger
+                              : palette.accent,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                    NeuPressable(
+                      width: double.infinity,
+                      height: AppSizes.buttonHeight,
+                      radius: AppRadius.pill,
+                      onPressed: _busy ? null : _verify,
+                      child: _verifying
+                          ? CupertinoActivityIndicator(color: palette.accent)
+                          : Text(
+                              l10n.authConfirmOtp,
+                              style: AppTextStyles.headline.copyWith(
+                                fontWeight: FontWeight.w900,
+                                color: palette.accent,
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    CupertinoButton(
+                      onPressed: canResend ? _resend : null,
+                      child: _resending
+                          ? CupertinoActivityIndicator(color: palette.accent)
+                          : Text(
+                              _secondsLeft > 0
+                                  ? l10n.authResendOtpIn(_secondsLeft)
+                                  : l10n.authResendOtp,
+                              style: AppTextStyles.body.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: canResend
+                                    ? palette.accent
+                                    : palette.textSecondary,
+                              ),
+                            ),
+                    ),
+                    CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: _busy
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: Text(
+                        l10n.commonClose,
+                        style: AppTextStyles.body.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

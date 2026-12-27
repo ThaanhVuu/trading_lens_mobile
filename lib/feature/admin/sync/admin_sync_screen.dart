@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -45,7 +46,7 @@ class _AdminSyncView extends StatelessWidget {
     final canExecute = user?.canExecuteSync ?? false;
     final bottomPad = MediaQuery.paddingOf(context).bottom + 96;
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,

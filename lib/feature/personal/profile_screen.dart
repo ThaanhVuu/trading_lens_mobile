@@ -1,3 +1,8 @@
+import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_box.dart';
+import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
+import 'package:byte_trading_mobile/core/theme/app_style.dart';
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/settings/app_settings_cubit.dart';
@@ -24,7 +29,7 @@ class ProfileScreen extends StatelessWidget {
     final settingsState = context.watch<AppSettingsCubit>().state;
     final user = authState.user;
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       child: SafeArea(
         bottom: false,
@@ -195,6 +200,34 @@ class ProfileScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
+                    l10n.profileStyle,
+                    style: AppTextStyles.label.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      for (final (i, style) in AppStyle.values.indexed) ...[
+                        if (i > 0) const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: _StyleOption(
+                            style: style,
+                            label: switch (style) {
+                              AppStyle.neumorphic => l10n.profileStyleNeu,
+                              AppStyle.glass => l10n.profileStyleGlass,
+                            },
+                            selected: style == settingsState.style,
+                            onTap: () => context
+                                .read<AppSettingsCubit>()
+                                .setStyle(style),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
                     l10n.profileAppearance,
                     style: AppTextStyles.label.copyWith(
                       color: palette.textSecondary,
@@ -291,6 +324,7 @@ class _Menu extends StatelessWidget {
               onTap: item.onTap,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 52),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
                   border: i > 0
                       ? Border(top: BorderSide(color: palette.outline))
@@ -320,5 +354,122 @@ class _Menu extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Ô chọn kiểu giao diện, tự vẽ bằng chính kiểu đó để xem trước.
+class _StyleOption extends StatelessWidget {
+  const _StyleOption({
+    required this.style,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppStyle style;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              height: 92,
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(
+                  color: selected ? palette.accent : palette.outline,
+                  width: selected ? 2 : 1,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: AppStyleScope(
+                  style: style,
+                  child: const _StylePreview(),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (selected) ...[
+                  Icon(
+                    CupertinoIcons.checkmark_circle_fill,
+                    size: 16,
+                    color: palette.accent,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.label.copyWith(
+                      color: selected ? palette.accent : palette.textSecondary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StylePreview extends StatelessWidget {
+  const _StylePreview();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    Widget bar(double width, Color color) => Container(
+      width: width,
+      height: 6,
+      decoration: BoxDecoration(color: color, borderRadius: AppRadius.pillAll),
+    );
+    final content = Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: NeuBox(
+        depth: 4,
+        height: 68,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            bar(44, palette.textPrimary),
+            const SizedBox(height: AppSpacing.sm),
+            bar(28, context.market.up),
+            const SizedBox(height: AppSpacing.sm),
+            NeuInset(
+              height: 10,
+              depth: 2,
+              radius: AppRadius.pill,
+              child: const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+    return context.isGlass
+        ? GlassBackground(child: content)
+        : ColoredBox(color: palette.background, child: content);
   }
 }

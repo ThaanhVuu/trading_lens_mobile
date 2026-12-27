@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/inset_shadow_painter.dart';
@@ -28,6 +29,19 @@ class NeuInset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+
+    if (context.isGlass) {
+      return CustomPaint(
+        painter: GlassPainter(radius: radius, palette: palette, sunken: true),
+        child: Container(
+          width: width,
+          height: height,
+          padding: padding,
+          alignment: height != null ? Alignment.center : null,
+          child: child,
+        ),
+      );
+    }
 
     // Thứ tự vẽ: nền (DecoratedBox) → bóng lõm (CustomPaint.painter) → nội dung (child).
     // Dùng `painter` (vẽ phía sau child) chứ không dùng `foregroundPainter`,

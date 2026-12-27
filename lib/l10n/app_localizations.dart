@@ -654,10 +654,28 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profileTitle;
 
+  /// No description provided for @profileStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get profileStyle;
+
+  /// No description provided for @profileStyleNeu.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft relief'**
+  String get profileStyleNeu;
+
+  /// No description provided for @profileStyleGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Liquid Glass'**
+  String get profileStyleGlass;
+
   /// No description provided for @profileAppearance.
   ///
   /// In en, this message translates to:
-  /// **'Appearance'**
+  /// **'Light / dark'**
   String get profileAppearance;
 
   /// No description provided for @profileLanguage.

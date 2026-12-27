@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
+
 import 'dart:async';
 
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -117,7 +119,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,

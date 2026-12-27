@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -67,7 +68,7 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
           ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
     final caption = AppTextStyles.label.copyWith(color: palette.textSecondary);
 
-    return CupertinoPageScaffold(
+    return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: palette.background,

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/state/field_error.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
@@ -107,7 +108,7 @@ class LoginScreen extends StatelessWidget {
           _showFormError(context, l10n, formError);
         }
       },
-      child: CupertinoPageScaffold(
+      child: AppScaffold(
         backgroundColor: palette.background,
         child: SafeArea(
           child: Center(

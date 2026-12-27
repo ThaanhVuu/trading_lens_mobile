@@ -310,7 +310,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileTitle => 'Cá nhân';
 
   @override
-  String get profileAppearance => 'Giao diện';
+  String get profileStyle => 'Kiểu giao diện';
+
+  @override
+  String get profileStyleNeu => 'Khối nổi';
+
+  @override
+  String get profileStyleGlass => 'Liquid Glass';
+
+  @override
+  String get profileAppearance => 'Sáng / tối';
 
   @override
   String get profileLanguage => 'Ngôn ngữ';
