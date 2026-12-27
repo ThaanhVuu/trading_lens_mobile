@@ -99,12 +99,16 @@ class _SymbolTileState extends State<SymbolTile> {
                       ),
                       if (widget.volume != null) ...[
                         const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          context.l10n.volumeShort(
-                            MarketFormat.compactVolume(widget.volume),
-                          ),
-                          style: AppTextStyles.labelNumber.copyWith(
-                            color: palette.textSecondary,
+                        Flexible(
+                          child: Text(
+                            context.l10n.volumeShort(
+                              MarketFormat.compactVolume(widget.volume),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.labelNumber.copyWith(
+                              color: palette.textSecondary,
+                            ),
                           ),
                         ),
                       ],

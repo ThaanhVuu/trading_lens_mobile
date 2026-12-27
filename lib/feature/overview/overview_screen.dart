@@ -1,3 +1,6 @@
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
+import 'package:byte_trading_mobile/core/widget/quick_actions.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/core/widget/loading_overlay.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
@@ -58,15 +61,10 @@ class OverviewScreen extends StatelessWidget {
                         tradingDate: state.overview?.tradingDate,
                         canAccessAdmin: user?.canAccessAdmin ?? false,
                         onAdminTap: () => context.go(AppRouter.adminDashboard),
+                        date: state.date,
+                        onDateChanged: context.read<OverviewCubit>().setDate,
                       ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: AsOfDateChip(
-                          date: state.date,
-                          onChanged: context.read<OverviewCubit>().setDate,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.md),
                       if (state.status == RequestStatus.loading &&
                           state.overview == null)
                         const _OverviewSkeleton()
@@ -83,21 +81,32 @@ class OverviewScreen extends StatelessWidget {
                             indices: state.overview!.indices,
                             date: state.date,
                           ),
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.lg),
+                          QuickActions([
+                            (
+                              icon: CupertinoIcons.chat_bubble_2,
+                              label: l10n.assistantTitle,
+                              onTap: () => context.push(AppRouter.assistant),
+                            ),
+                            (
+                              icon: CupertinoIcons.list_number,
+                              label: l10n.rankingShort,
+                              onTap: () => context.push(AppRouter.ranking),
+                            ),
+                            (
+                              icon: CupertinoIcons.briefcase,
+                              label: l10n.portfolioTitle,
+                              onTap: () => context.push(AppRouter.portfolio),
+                            ),
+                            (
+                              icon: CupertinoIcons.book,
+                              label: l10n.handbookShort,
+                              onTap: () => context.push(AppRouter.handbook),
+                            ),
+                          ]),
+                          const SizedBox(height: AppSpacing.lg),
                           _BreadthCard(overview: state.overview!),
-                          const SizedBox(height: AppSpacing.md),
-                          _EntryCard(
-                            title: l10n.assistantTitle,
-                            subtitle: l10n.assistantEntrySubtitle,
-                            route: AppRouter.assistant,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          _EntryCard(
-                            title: l10n.rankingTitle,
-                            subtitle: l10n.rankingEntrySubtitle,
-                            route: AppRouter.ranking,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.lg),
                           _TopMoversCard(
                             overview: state.overview!,
                             selectedTab: state.topTab,
@@ -107,7 +116,7 @@ class OverviewScreen extends StatelessWidget {
                         ],
                         if (state.heatmap != null &&
                             state.heatmap!.groups.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.lg),
                           _HeatmapCard(
                             heatmap: state.heatmap!,
                             loading: state.heatmapLoading,
@@ -120,16 +129,16 @@ class OverviewScreen extends StatelessWidget {
                         ],
                         if (state.industries != null &&
                             state.industries!.items.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.lg),
                           _IndustryCard(items: state.industries!.items),
                         ],
                         if (state.date == null && state.news.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.lg),
                           _NewsCard(items: state.news),
                         ],
                         if (state.date == null &&
                             state.calendar.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.md),
+                          const SizedBox(height: AppSpacing.lg),
                           _CalendarCard(events: state.calendar),
                         ],
                       ],
@@ -156,12 +165,16 @@ class _HeaderRow extends StatelessWidget {
     this.tradingDate,
     required this.canAccessAdmin,
     required this.onAdminTap,
+    required this.date,
+    required this.onDateChanged,
   });
 
   final String title;
   final String? tradingDate;
   final bool canAccessAdmin;
   final VoidCallback onAdminTap;
+  final DateTime? date;
+  final ValueChanged<DateTime?> onDateChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +199,9 @@ class _HeaderRow extends StatelessWidget {
             ],
           ),
         ),
-        if (canAccessAdmin)
+        AsOfDateChip(date: date, onChanged: onDateChanged),
+        if (canAccessAdmin) ...[
+          const SizedBox(width: AppSpacing.sm),
           NeuPressable(
             height: 36,
             radius: AppRadius.pill,
@@ -211,6 +226,7 @@ class _HeaderRow extends StatelessWidget {
               ],
             ),
           ),
+        ],
       ],
     );
   }
@@ -337,30 +353,29 @@ class _BreadthCard extends StatelessWidget {
     final downFlex = ((b.declining / total) * 1000).round();
 
     return NeuSectionCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            children: [
-              Text(
-                l10n.overviewBreadth,
-                style: AppTextStyles.headline.copyWith(
-                  color: palette.textPrimary,
-                  fontSize: 15,
-                ),
-              ),
-              Text(
-                context.l10n.tradedSymbols(b.tradedSymbols),
-                style: AppTextStyles.labelNumber.copyWith(
-                  color: palette.textSecondary,
-                ),
-              ),
+          SectionTitle(
+            l10n.overviewBreadth,
+            terms: const [
+              MarketTerm.breadth,
+              MarketTerm.volume,
+              MarketTerm.foreign,
             ],
+            trailing: Text(
+              context.l10n.tradedSymbols(b.tradedSymbols),
+              style: AppTextStyles.labelNumber.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
           NeuInset(
             height: 14,
             depth: 2,
@@ -549,18 +564,20 @@ class _HeatmapCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final groups = heatmap.groups.take(10).toList();
 
+    // Ô cao theo cỡ chữ của máy, không thì chữ to bị tràn.
+    final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+
     return NeuSectionCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.overviewHeatmap,
-            style: AppTextStyles.headline.copyWith(
-              color: palette.textPrimary,
-              fontSize: 15,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          SectionTitle(l10n.overviewHeatmap, terms: const [MarketTerm.heatmap]),
           NeuSegmentedGroove<String>(
             items: const ['INDUSTRY', 'THEME'],
             selected: heatmap.kind,
@@ -575,11 +592,11 @@ class _HeatmapCard extends StatelessWidget {
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: scale > 1.2 ? 1 : 2,
                 mainAxisSpacing: AppSpacing.sm,
                 crossAxisSpacing: AppSpacing.sm,
-                childAspectRatio: 2.05,
+                mainAxisExtent: 26 + 34 * scale,
               ),
               itemCount: groups.length,
               itemBuilder: (context, i) {
@@ -660,7 +677,7 @@ class _IndustryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
-    final shown = items.take(8).toList();
+    final shown = items.take(5).toList();
 
     return NeuSectionCard(
       padding: EdgeInsets.zero,
@@ -668,14 +685,8 @@ class _IndustryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Text(
-              l10n.overviewIndustries,
-              style: AppTextStyles.headline.copyWith(
-                color: palette.textPrimary,
-                fontSize: 15,
-              ),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: SectionTitle(l10n.overviewIndustries),
           ),
           for (final item in shown)
             GestureDetector(
@@ -706,7 +717,7 @@ class _IndustryCard extends StatelessWidget {
                           ),
                           Text(
                             '${item.advancing}↑ ${item.declining}↓ · ${MarketFormat.compactVnd(item.totalValue)}'
-                            '${item.topGainer != null ? ' · Lead: ${item.topGainer!.code}' : ''}',
+                            '${item.topGainer != null ? ' · ${l10n.industryLeader(item.topGainer!.code)}' : ''}',
                             style: AppTextStyles.caption.copyWith(
                               color: palette.textSecondary,
                             ),
@@ -745,7 +756,6 @@ class _NewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final l10n = AppLocalizations.of(context);
     final shown = items.take(6).toList();
 
@@ -755,14 +765,8 @@ class _NewsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Text(
-              l10n.overviewNews,
-              style: AppTextStyles.headline.copyWith(
-                color: palette.textPrimary,
-                fontSize: 15,
-              ),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: SectionTitle(l10n.overviewNews),
           ),
           for (final item in shown) NewsTile(item: item),
         ],
@@ -778,7 +782,6 @@ class _CalendarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final l10n = AppLocalizations.of(context);
     final shown = events.take(6).toList();
 
@@ -788,66 +791,11 @@ class _CalendarCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Text(
-              l10n.overviewCalendar,
-              style: AppTextStyles.headline.copyWith(
-                color: palette.textPrimary,
-                fontSize: 15,
-              ),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: SectionTitle(l10n.overviewCalendar),
           ),
           for (final ev in shown) CalendarTile(event: ev),
         ],
-      ),
-    );
-  }
-}
-
-/// Lối vào màn hình xếp hạng cổ phiếu bằng mô hình.
-class _EntryCard extends StatelessWidget {
-  const _EntryCard({
-    required this.title,
-    required this.subtitle,
-    required this.route,
-  });
-
-  final String title;
-  final String subtitle;
-  final String route;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => context.push(route),
-      child: NeuSectionCard(
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.headline.copyWith(
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    subtitle,
-                    style: AppTextStyles.caption.copyWith(
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(CupertinoIcons.chevron_right, color: palette.textSecondary),
-          ],
-        ),
       ),
     );
   }

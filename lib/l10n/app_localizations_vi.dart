@@ -539,10 +539,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminSyncTitle => 'Đồng bộ Market';
 
   @override
-  String get adminSyncRunEod => 'Chạy cụm EOD';
+  String get adminSyncRunEod => 'Giá cuối ngày';
 
   @override
-  String get adminSyncRunMinutes => 'Chạy cụm Phút';
+  String get adminSyncRunMinutes => 'Giá theo phút';
 
   @override
   String get adminSyncRunReference => 'Chạy dữ liệu gốc';
@@ -1740,4 +1740,243 @@ class AppLocalizationsVi extends AppLocalizations {
   String studyMonthUp(int up, int years) {
     return 'tăng $up/$years năm';
   }
+
+  @override
+  String get handbookTitle => 'Sổ tay cho người mới';
+
+  @override
+  String get handbookShort => 'Sổ tay';
+
+  @override
+  String get handbookIntro =>
+      'Chưa từng mua cổ phiếu? Đọc phần Cơ bản trước, chừng 3 phút. Ở các màn khác, thấy dấu (?) thì bấm vào để xem giải thích.';
+
+  @override
+  String get handbookBasics => 'Cơ bản';
+
+  @override
+  String get handbookPrices => 'Đọc giá và biểu đồ';
+
+  @override
+  String get handbookValue => 'Công ty đắt hay rẻ';
+
+  @override
+  String get handbookTools => 'Công cụ trong app';
+
+  @override
+  String get hintOpen => 'Giải thích';
+
+  @override
+  String get hintMore => 'Xem cả sổ tay';
+
+  @override
+  String get rankingShort => 'Xếp hạng';
+
+  @override
+  String get backtestShort => 'Kiểm thử';
+
+  @override
+  String get chartIndicators => 'Chỉ báo';
+
+  @override
+  String get candleOpen => 'Mở cửa';
+
+  @override
+  String get candleHigh => 'Cao nhất';
+
+  @override
+  String get candleLow => 'Thấp nhất';
+
+  @override
+  String get candleClose => 'Đóng cửa';
+
+  @override
+  String get candleChange => 'So nến trước';
+
+  @override
+  String get candleVolume => 'Khối lượng';
+
+  @override
+  String get candlePrevious => 'Nến trước';
+
+  @override
+  String get candleNext => 'Nến sau';
+
+  @override
+  String get chartZoomIn => 'Phóng to';
+
+  @override
+  String get chartZoomOut => 'Thu nhỏ';
+
+  @override
+  String get chartPrice => 'Biểu đồ giá';
+
+  @override
+  String industryLeader(String code) {
+    return 'Dẫn đầu: $code';
+  }
+
+  @override
+  String get foreignShort => 'Khối ngoại';
+
+  @override
+  String get termStockTitle => 'Cổ phiếu và mã';
+
+  @override
+  String get termStockBody =>
+      'Mua cổ phiếu là sở hữu một phần nhỏ của công ty. Mỗi công ty có một mã, ví dụ FPT hay VNM. Bạn lãi khi giá tăng rồi bán, hoặc khi công ty chia cổ tức. Giá cũng có thể giảm và bạn mất tiền.';
+
+  @override
+  String get termExchangeTitle => 'HOSE, HNX, UPCOM';
+
+  @override
+  String get termExchangeBody =>
+      'Ba nơi cổ phiếu được mua bán ở Việt Nam. HOSE gồm nhiều công ty lớn, điều kiện niêm yết chặt nhất. HNX ở mức giữa. UPCOM dễ vào hơn, giá dao động mạnh và nhiều mã ít người mua bán.';
+
+  @override
+  String get termMarketIndexTitle => 'VNINDEX và các chỉ số';
+
+  @override
+  String get termMarketIndexBody =>
+      'Một con số cho biết cả nhóm cổ phiếu đang tăng hay giảm. VNINDEX đại diện cho toàn sàn HOSE, VN30 là 30 mã lớn. VNINDEX tăng không có nghĩa là mã bạn giữ cũng tăng.';
+
+  @override
+  String get termSessionTitle => 'Phiên giao dịch';
+
+  @override
+  String get termSessionBody =>
+      'Một ngày thị trường mở cửa, từ thứ Hai đến thứ Sáu, khoảng 9:00 đến 15:00 và nghỉ trưa. \"5 phiên\" là 5 ngày giao dịch, tức khoảng một tuần. Mua hôm nay thì chừng 2 phiên sau mới bán được.';
+
+  @override
+  String get termVolumeTitle => 'Khối lượng và thanh khoản';
+
+  @override
+  String get termVolumeBody =>
+      'Khối lượng (KL) là số cổ phiếu đã mua bán, thanh khoản là tổng số tiền. Càng lớn thì càng dễ mua và dễ bán. Mã có khối lượng rất nhỏ có thể không bán được khi cần, và giá dễ bị đẩy lên xuống.';
+
+  @override
+  String get termRiskTitle => 'Trước khi mua thật';
+
+  @override
+  String get termRiskBody =>
+      'Chỉ dùng tiền nhàn rỗi, đừng vay để mua. Đừng dồn hết vào một mã. Định trước mức lỗ chịu được rồi giữ đúng. Cẩn thận với nhóm hứa lãi chắc hay hô mua gấp: không ai biết chắc giá ngày mai.';
+
+  @override
+  String get termPriceLimitsTitle => 'Trần, sàn, tham chiếu';
+
+  @override
+  String get termPriceLimitsBody =>
+      'Tham chiếu là giá mốc của ngày, thường là giá đóng cửa hôm trước. Trần và sàn là mức cao nhất và thấp nhất được phép trong ngày: khoảng 7 % trên HOSE, 10 % trên HNX, 15 % trên UPCOM. Tím là trần, xanh dương là sàn, vàng là đứng giá, xanh lá là tăng, đỏ là giảm.';
+
+  @override
+  String get termCandleTitle => 'Cách đọc biểu đồ nến';
+
+  @override
+  String get termCandleBody =>
+      'Mỗi cây nến là một khoảng thời gian, ví dụ một ngày. Thân nến nối giá mở cửa với giá đóng cửa: xanh là đóng cửa cao hơn, đỏ là thấp hơn. Hai vạch mảnh là giá cao nhất và thấp nhất. Cột phía dưới là khối lượng. Chạm vào một nến để xem số cụ thể, chạm lại để bỏ chọn.';
+
+  @override
+  String get termBreadthTitle => 'Độ rộng thị trường';
+
+  @override
+  String get termBreadthBody =>
+      'Đếm số mã tăng, đứng giá và giảm trong phiên. Chỉ số tăng mà đa số mã lại giảm thì thường do vài mã lớn kéo lên, phần còn lại không khỏe như vẻ ngoài.';
+
+  @override
+  String get termForeignTitle => 'Khối ngoại';
+
+  @override
+  String get termForeignBody =>
+      'Nhà đầu tư nước ngoài. \"Ròng\" là số họ mua trừ số họ bán: dương là mua nhiều hơn, âm là bán nhiều hơn. Nhiều người theo dõi con số này, nhưng khối ngoại mua không bảo đảm giá sẽ tăng.';
+
+  @override
+  String get termHeatmapTitle => 'Bản đồ nhiệt';
+
+  @override
+  String get termHeatmapBody =>
+      'Mỗi ô là một nhóm công ty cùng ngành. Màu xanh là nhóm đang tăng, đỏ là giảm. Số kèm mũi tên là số mã tăng và số mã giảm. Bấm vào ô để xem từng mã.';
+
+  @override
+  String get termPeTitle => 'P/E';
+
+  @override
+  String get termPeBody =>
+      'Giá cổ phiếu gấp mấy lần lợi nhuận một năm. P/E bằng 10 nghĩa là bạn trả 10 đồng cho mỗi 1 đồng lãi một năm. Thấp thường là rẻ, nhưng cũng có thể vì công ty đang gặp khó. Nên so với công ty cùng ngành.';
+
+  @override
+  String get termPbTitle => 'P/B';
+
+  @override
+  String get termPbBody =>
+      'Giá cổ phiếu gấp mấy lần tài sản ròng tính trên mỗi cổ phiếu (tài sản trừ nợ). Dưới 1 là giá thấp hơn giá trị sổ sách. Hay dùng cho ngân hàng.';
+
+  @override
+  String get termRoeTitle => 'ROE';
+
+  @override
+  String get termRoeBody =>
+      'Mỗi 100 đồng vốn của cổ đông làm ra bao nhiêu đồng lãi một năm. ROE 20 % là lãi 20 đồng. Càng cao càng tốt, nhưng vay nợ nhiều cũng có thể đẩy số này lên.';
+
+  @override
+  String get termEpsTitle => 'EPS';
+
+  @override
+  String get termEpsBody =>
+      'Lợi nhuận một năm chia cho mỗi cổ phiếu, tính bằng đồng. EPS tăng đều qua các năm cho thấy công ty làm ăn tốt lên.';
+
+  @override
+  String get termBvpsTitle => 'BVPS';
+
+  @override
+  String get termBvpsBody =>
+      'Tài sản ròng của công ty chia cho mỗi cổ phiếu, tức giá trị theo sổ sách. Lấy giá chia cho BVPS thì ra P/B.';
+
+  @override
+  String get termMarketCapTitle => 'Vốn hóa';
+
+  @override
+  String get termMarketCapBody =>
+      'Giá nhân với tổng số cổ phiếu, tức giá của cả công ty trên thị trường. Vốn hóa lớn thường ít biến động hơn. Giá mỗi cổ phiếu cao không có nghĩa là công ty lớn hơn.';
+
+  @override
+  String get termDividendTitle => 'Cổ tức và chia tách';
+
+  @override
+  String get termDividendBody =>
+      'Cổ tức là phần lợi nhuận công ty chia cho người giữ cổ phiếu, bằng tiền hoặc thêm cổ phiếu. Vào ngày chốt quyền, giá thường được giảm tương ứng, nên giá tụt hôm đó chưa hẳn là tin xấu.';
+
+  @override
+  String get termSignalTitle => 'Tín hiệu kỹ thuật';
+
+  @override
+  String get termSignalBody =>
+      'Nhận xét tự động từ giá gần đây. RSI từ 70 là mua quá nhiều, từ 30 trở xuống là bán quá nhiều. Giá nằm trên trung bình 20 phiên và đà đang lên là xu hướng tăng, ngược lại là giảm. Chỉ nói về quá khứ, không phải lời khuyên mua bán.';
+
+  @override
+  String get termForecastTitle => 'Dự báo giá';
+
+  @override
+  String get termForecastBody =>
+      'Máy học từ giá cũ để đoán giá sau vài phiên. \"Tin cậy\" là mức máy tự chấm: 45 % nghĩa là chính nó cũng không chắc. Sai số ngang với việc đoán giá giữ nguyên, nên đừng mua bán chỉ vì con số này.';
+
+  @override
+  String get termRankingTitle => 'Xếp hạng bằng mô hình';
+
+  @override
+  String get termRankingBody =>
+      'Máy chấm điểm các mã dễ mua bán rồi xếp từ cao xuống thấp. ▲ là yếu tố kéo điểm lên, ▼ là kéo xuống. DL là mạng nơ-ron, LightGBM là cây quyết định: hai cách khác nhau để chấm. Hạng cao vẫn có thể lỗ.';
+
+  @override
+  String get termPerformanceTitle => 'Lãi/năm, Sharpe, sụt sâu nhất';
+
+  @override
+  String get termPerformanceBody =>
+      'Lãi/năm là mức lãi trung bình mỗi năm. Sụt sâu nhất là lần vốn giảm nhiều nhất từ đỉnh: −52 % nghĩa là có lúc 100 triệu chỉ còn 48 triệu. Sharpe đo lãi so với độ rủi ro: trên 1 là khá, gần 0 hoặc âm là không đáng.';
+
+  @override
+  String get termPracticeTitle => 'Tập trước khi dùng tiền thật';
+
+  @override
+  String get termPracticeBody =>
+      'Đầu tư thử: quay về một ngày cũ, giả vờ mua rồi xem lãi lỗ. Danh mục ảo: ghi lệnh mua bán giả và theo dõi theo giá hiện tại. Backtest: thử một luật mua bán trên giá cũ. Cả ba đều không đụng tới tiền thật.';
 }

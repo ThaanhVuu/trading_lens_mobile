@@ -1107,13 +1107,13 @@ abstract class AppLocalizations {
   /// No description provided for @adminSyncRunEod.
   ///
   /// In en, this message translates to:
-  /// **'Run EOD batch'**
+  /// **'End-of-day prices'**
   String get adminSyncRunEod;
 
   /// No description provided for @adminSyncRunMinutes.
   ///
   /// In en, this message translates to:
-  /// **'Run Minutes'**
+  /// **'Minute prices'**
   String get adminSyncRunMinutes;
 
   /// No description provided for @adminSyncRunReference.
@@ -3071,6 +3071,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'up {up}/{years} years'**
   String studyMonthUp(int up, int years);
+
+  /// No description provided for @handbookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner’s guide'**
+  String get handbookTitle;
+
+  /// No description provided for @handbookShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get handbookShort;
+
+  /// No description provided for @handbookIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Never bought a stock? Start with the Basics, about 3 minutes. On other screens, tap (?) for an explanation.'**
+  String get handbookIntro;
+
+  /// No description provided for @handbookBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get handbookBasics;
+
+  /// No description provided for @handbookPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices and charts'**
+  String get handbookPrices;
+
+  /// No description provided for @handbookValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Is a company expensive?'**
+  String get handbookValue;
+
+  /// No description provided for @handbookTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools in this app'**
+  String get handbookTools;
+
+  /// No description provided for @hintOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain'**
+  String get hintOpen;
+
+  /// No description provided for @hintMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the full guide'**
+  String get hintMore;
+
+  /// No description provided for @rankingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get rankingShort;
+
+  /// No description provided for @backtestShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtest'**
+  String get backtestShort;
+
+  /// No description provided for @chartIndicators.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicators'**
+  String get chartIndicators;
+
+  /// No description provided for @candleOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get candleOpen;
+
+  /// No description provided for @candleHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get candleHigh;
+
+  /// No description provided for @candleLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get candleLow;
+
+  /// No description provided for @candleClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get candleClose;
+
+  /// No description provided for @candleChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Vs previous'**
+  String get candleChange;
+
+  /// No description provided for @candleVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get candleVolume;
+
+  /// No description provided for @candlePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous candle'**
+  String get candlePrevious;
+
+  /// No description provided for @candleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next candle'**
+  String get candleNext;
+
+  /// No description provided for @chartZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get chartZoomIn;
+
+  /// No description provided for @chartZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get chartZoomOut;
+
+  /// No description provided for @chartPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price chart'**
+  String get chartPrice;
+
+  /// No description provided for @industryLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader: {code}'**
+  String industryLeader(String code);
+
+  /// No description provided for @foreignShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign'**
+  String get foreignShort;
+
+  /// No description provided for @termStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks and codes'**
+  String get termStockTitle;
+
+  /// No description provided for @termStockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying a stock means owning a small part of a company. Each company has a code, such as FPT or VNM. You gain when the price rises and you sell, or when the company pays dividends. The price can also fall, and you lose money.'**
+  String get termStockBody;
+
+  /// No description provided for @termExchangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HOSE, HNX, UPCOM'**
+  String get termExchangeTitle;
+
+  /// No description provided for @termExchangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The three places stocks trade in Vietnam. HOSE has many large companies and the strictest listing rules. HNX is in the middle. UPCOM is easier to join, moves more, and many of its stocks trade rarely.'**
+  String get termExchangeBody;
+
+  /// No description provided for @termMarketIndexTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'VNINDEX and other indexes'**
+  String get termMarketIndexTitle;
+
+  /// No description provided for @termMarketIndexBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One number showing whether a group of stocks is rising or falling. VNINDEX covers all of HOSE, VN30 covers 30 large stocks. A rising VNINDEX does not mean your stock is rising.'**
+  String get termMarketIndexBody;
+
+  /// No description provided for @termSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trading session'**
+  String get termSessionTitle;
+
+  /// No description provided for @termSessionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One day the market is open, Monday to Friday, about 9:00 to 15:00 with a lunch break. \"5 sessions\" is 5 trading days, about a week. What you buy today can be sold about 2 sessions later.'**
+  String get termSessionBody;
+
+  /// No description provided for @termVolumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume and liquidity'**
+  String get termVolumeTitle;
+
+  /// No description provided for @termVolumeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume is the number of shares traded, liquidity is the money involved. The larger, the easier to buy and sell. Stocks with very low volume can be hard to sell and their price is easy to push around.'**
+  String get termVolumeBody;
+
+  /// No description provided for @termRiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before buying for real'**
+  String get termRiskTitle;
+
+  /// No description provided for @termRiskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only spare money and never borrow to buy. Do not put everything in one stock. Decide in advance how much loss you can take, and stick to it. Be wary of groups promising sure gains: nobody knows tomorrow’s price.'**
+  String get termRiskBody;
+
+  /// No description provided for @termPriceLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ceiling, floor, reference'**
+  String get termPriceLimitsTitle;
+
+  /// No description provided for @termPriceLimitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference is the base price of the day, usually the previous close. The ceiling and floor are the highest and lowest prices allowed that day: about 7% on HOSE, 10% on HNX, 15% on UPCOM. Purple is ceiling, blue is floor, yellow is unchanged, green is up, red is down.'**
+  String get termPriceLimitsBody;
+
+  /// No description provided for @termCandleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading a candle chart'**
+  String get termCandleTitle;
+
+  /// No description provided for @termCandleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each candle is a period, such as one day. The body joins the opening and closing price: green closed higher, red closed lower. The thin lines are the highest and lowest prices. The bars below are volume. Tap a candle to see its numbers, tap again to clear.'**
+  String get termCandleBody;
+
+  /// No description provided for @termBreadthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Market breadth'**
+  String get termBreadthTitle;
+
+  /// No description provided for @termBreadthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts how many stocks rose, stayed flat and fell. If the index rises while most stocks fall, a few large stocks are usually lifting it and the rest are weaker than it looks.'**
+  String get termBreadthBody;
+
+  /// No description provided for @termForeignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign investors'**
+  String get termForeignTitle;
+
+  /// No description provided for @termForeignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Net\" is what they bought minus what they sold: positive means they bought more, negative means they sold more. Many people watch it, but foreign buying does not guarantee a rise.'**
+  String get termForeignBody;
+
+  /// No description provided for @termHeatmapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heatmap'**
+  String get termHeatmapTitle;
+
+  /// No description provided for @termHeatmapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each tile is a group of companies in one industry. Green groups are rising, red are falling. The numbers with arrows count rising and falling stocks. Tap a tile to see them.'**
+  String get termHeatmapBody;
+
+  /// No description provided for @termPeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'P/E'**
+  String get termPeTitle;
+
+  /// No description provided for @termPeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times yearly profit the price is. A P/E of 10 means you pay 10 for every 1 of yearly profit. Low often means cheap, but the company may be in trouble. Compare within the same industry.'**
+  String get termPeBody;
+
+  /// No description provided for @termPbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'P/B'**
+  String get termPbTitle;
+
+  /// No description provided for @termPbBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How many times net assets per share (assets minus debt) the price is. Below 1 means the price is under book value. Often used for banks.'**
+  String get termPbBody;
+
+  /// No description provided for @termRoeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ROE'**
+  String get termRoeTitle;
+
+  /// No description provided for @termRoeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How much yearly profit each 100 of shareholder money earns. ROE of 20% means a profit of 20. Higher is better, but heavy borrowing can also raise it.'**
+  String get termRoeBody;
+
+  /// No description provided for @termEpsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'EPS'**
+  String get termEpsTitle;
+
+  /// No description provided for @termEpsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly profit per share, in dong. EPS rising steadily over the years suggests the business is improving.'**
+  String get termEpsBody;
+
+  /// No description provided for @termBvpsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BVPS'**
+  String get termBvpsTitle;
+
+  /// No description provided for @termBvpsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The company’s net assets per share, its book value. Price divided by BVPS gives P/B.'**
+  String get termBvpsBody;
+
+  /// No description provided for @termMarketCapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Market cap'**
+  String get termMarketCapTitle;
+
+  /// No description provided for @termMarketCapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Price times the number of shares: what the whole company is worth on the market. Larger companies usually move less. A high share price does not mean a larger company.'**
+  String get termMarketCapBody;
+
+  /// No description provided for @termDividendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends and splits'**
+  String get termDividendTitle;
+
+  /// No description provided for @termDividendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A dividend is profit paid to shareholders, in cash or extra shares. On the ex-date the price is usually lowered to match, so a drop that day is not necessarily bad news.'**
+  String get termDividendBody;
+
+  /// No description provided for @termSignalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical signal'**
+  String get termSignalTitle;
+
+  /// No description provided for @termSignalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An automatic reading of recent prices. RSI of 70 or more is overbought, 30 or less is oversold. A price above its 20-session average with rising momentum is an uptrend, the opposite is a downtrend. It describes the past and is not advice.'**
+  String get termSignalBody;
+
+  /// No description provided for @termForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price forecast'**
+  String get termForecastTitle;
+
+  /// No description provided for @termForecastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A model learns from past prices to guess the next few sessions. \"Confidence\" is its own score: 45% means even the model is unsure. Its error is about the same as guessing no change, so do not trade on this number alone.'**
+  String get termForecastBody;
+
+  /// No description provided for @termRankingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ranking'**
+  String get termRankingTitle;
+
+  /// No description provided for @termRankingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A model scores easily traded stocks and sorts them. ▲ raised the score, ▼ lowered it. DL is a neural network and LightGBM uses decision trees: two ways of scoring. A high rank can still lose money.'**
+  String get termRankingBody;
+
+  /// No description provided for @termPerformanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return, Sharpe, deepest drop'**
+  String get termPerformanceTitle;
+
+  /// No description provided for @termPerformanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Return is the average gain per year. Deepest drop is the largest fall from a peak: −52% means 100 million once became 48 million. Sharpe compares gain with risk: above 1 is decent, near 0 or negative is not worth it.'**
+  String get termPerformanceBody;
+
+  /// No description provided for @termPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice before real money'**
+  String get termPracticeTitle;
+
+  /// No description provided for @termPracticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice trade: go back to a past day, pretend to buy and see the result. Virtual portfolio: log pretend trades and follow them at current prices. Backtest: try a trading rule on past prices. None of them use real money.'**
+  String get termPracticeBody;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,9 @@ import 'package:intl/intl.dart' show DateFormat;
 /// Chỗ cho hàng mốc thời gian dưới cột khối lượng.
 const _timeAxisH = 16.0;
 
+/// Cột ghi giá bên phải.
+const _axisWidth = 46.0;
+
 class ChartBar {
   const ChartBar({
     required this.time,
@@ -67,6 +70,7 @@ class CandleChart extends StatefulWidget {
     required this.bars,
     this.referencePrice,
     this.axisFormat = MarketFormat.chartAxisPrice,
+    this.priceFormat = MarketFormat.price,
     this.overlays = const [],
     this.oscillatorPane,
     this.height = 220,
@@ -75,6 +79,9 @@ class CandleChart extends StatefulWidget {
   final List<ChartBar> bars;
   final double? referencePrice;
   final String Function(num?) axisFormat;
+
+  /// Giá đầy đủ trong bảng chi tiết nến; trục thì viết gọn.
+  final String Function(num?) priceFormat;
   final List<IndicatorOverlaySeries> overlays;
   final IndicatorPaneSeries? oscillatorPane;
   final double height;
@@ -86,8 +93,10 @@ class CandleChart extends StatefulWidget {
 class _CandleChartState extends State<CandleChart> {
   int _visibleCount = 48;
   int _endOffset = 0;
-  int? _crosshairLocalIndex;
-  double? _crosshairY;
+  double _dragRest = 0;
+
+  /// Nến đang chọn, nhớ theo thời gian để kéo hay phóng vẫn đúng nến đó.
+  DateTime? _selected;
 
   @override
   void didUpdateWidget(covariant CandleChart oldWidget) {
@@ -102,26 +111,39 @@ class _CandleChartState extends State<CandleChart> {
       _endOffset++;
       return;
     }
-    if (before.length != after.length) {
+    if (before.isEmpty ||
+        after.isEmpty ||
+        after.first.time != before.first.time ||
+        after.length < before.length) {
       _endOffset = 0;
-      _crosshairLocalIndex = null;
+      _selected = null;
+    } else if (before.length != after.length) {
+      _endOffset = 0;
     }
   }
 
-  void _updateCrosshair(Offset pos, double chartW, int count) {
-    if (count <= 0 || chartW <= 0) return;
-    final step = chartW / count;
-    final idx = (pos.dx / step).floor().clamp(0, count - 1);
-    setState(() {
-      _crosshairLocalIndex = idx;
-      _crosshairY = pos.dy;
-    });
+  void _selectAt(
+    double dx,
+    double chartW,
+    List<ChartBar> visible, {
+    bool toggle = false,
+  }) {
+    if (dx < 0 || dx > chartW) return;
+    final step = chartW / visible.length;
+    final time = visible[(dx / step).floor().clamp(0, visible.length - 1)].time;
+    setState(() => _selected = toggle && _selected == time ? null : time);
   }
 
-  void _clearCrosshair() {
+  /// Sang nến liền kề, kéo biểu đồ theo nếu nến đó nằm ngoài khung.
+  void _step(int from, int delta, int count) {
+    final total = widget.bars.length;
+    final next = from + delta;
+    if (next < 0 || next >= total) return;
     setState(() {
-      _crosshairLocalIndex = null;
-      _crosshairY = null;
+      _selected = widget.bars[next].time;
+      final end = total - _endOffset;
+      if (next < end - count) _endOffset = total - next - count;
+      if (next >= end) _endOffset = total - next - 1;
     });
   }
 
@@ -160,12 +182,15 @@ class _CandleChartState extends State<CandleChart> {
     // Nến ngày trở lên luôn ở 00:00.
     final intraday = widget.bars.any((b) => b.time.hour != 0);
 
-    final activeBar =
-        _crosshairLocalIndex != null &&
-            _crosshairLocalIndex! >= 0 &&
-            _crosshairLocalIndex! < visibleBars.length
-        ? visibleBars[_crosshairLocalIndex!]
-        : visibleBars.last;
+    final found = _selected == null
+        ? -1
+        : widget.bars.indexWhere((b) => b.time == _selected);
+    // Chưa chọn thì bảng cho xem nến cuối trong khung.
+    final activeIndex = found >= 0 ? found : endIndex - 1;
+    final activeBar = widget.bars[activeIndex];
+    final selectedLocal = found >= startIndex && found < endIndex
+        ? found - startIndex
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,69 +207,72 @@ class _CandleChartState extends State<CandleChart> {
                 ),
               ),
             ),
-            GestureDetector(
-              onTap: () => _zoom(0.75),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                child: Icon(
-                  CupertinoIcons.plus_circle,
-                  size: 16,
-                  color: palette.textSecondary,
-                ),
-              ),
+            _ChartButton(
+              icon: CupertinoIcons.chevron_left,
+              label: context.l10n.candlePrevious,
+              onTap: activeIndex > 0
+                  ? () => _step(activeIndex, -1, count)
+                  : null,
             ),
-            GestureDetector(
+            _ChartButton(
+              icon: CupertinoIcons.chevron_right,
+              label: context.l10n.candleNext,
+              onTap: activeIndex < total - 1
+                  ? () => _step(activeIndex, 1, count)
+                  : null,
+            ),
+            _ChartButton(
+              icon: CupertinoIcons.plus_circle,
+              label: context.l10n.chartZoomIn,
+              onTap: () => _zoom(0.75),
+            ),
+            _ChartButton(
+              icon: CupertinoIcons.minus_circle,
+              label: context.l10n.chartZoomOut,
               onTap: () => _zoom(1.35),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                child: Icon(
-                  CupertinoIcons.minus_circle,
-                  size: 16,
-                  color: palette.textSecondary,
-                ),
-              ),
             ),
           ],
         ),
-        Text(
-          'O ${widget.axisFormat(activeBar.open)} · '
-          'H ${widget.axisFormat(activeBar.high)} · '
-          'L ${widget.axisFormat(activeBar.low)} · '
-          'C ${widget.axisFormat(activeBar.close)}',
-          style: AppTextStyles.caption.copyWith(
-            color: palette.textSecondary,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        _CandleDetails(
+          bar: activeBar,
+          previousClose: activeIndex > 0
+              ? widget.bars[activeIndex - 1].close
+              : null,
+          format: widget.priceFormat,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         // Two-layer candlestick canvas
         SizedBox(
           height: widget.height + _timeAxisH,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              const axisWidth = 46.0;
-              final chartW = math.max(10.0, constraints.maxWidth - axisWidth);
+              final chartW = math.max(10.0, constraints.maxWidth - _axisWidth);
 
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                onTapUp: (d) => _selectAt(
+                  d.localPosition.dx,
+                  chartW,
+                  visibleBars,
+                  toggle: true,
+                ),
                 onLongPressStart: (d) =>
-                    _updateCrosshair(d.localPosition, chartW, count),
+                    _selectAt(d.localPosition.dx, chartW, visibleBars),
                 onLongPressMoveUpdate: (d) =>
-                    _updateCrosshair(d.localPosition, chartW, count),
-                onLongPressEnd: (_) => _clearCrosshair(),
+                    _selectAt(d.localPosition.dx, chartW, visibleBars),
+                onHorizontalDragStart: (_) => _dragRest = 0,
                 onHorizontalDragUpdate: (d) {
-                  final step = chartW / count;
-                  final deltaBars = (d.delta.dx / math.max(4, step)).round();
-                  if (deltaBars != 0) {
-                    setState(() {
-                      _endOffset = (_endOffset + deltaBars).clamp(
-                        0,
-                        math.max(0, total - count),
-                      );
-                    });
-                  }
+                  // Cộng dồn phần lẻ, không thì kéo chậm biểu đồ đứng im.
+                  _dragRest += d.delta.dx / math.max(4, chartW / count);
+                  final deltaBars = _dragRest.truncate();
+                  if (deltaBars == 0) return;
+                  _dragRest -= deltaBars;
+                  setState(() {
+                    _endOffset = (_endOffset + deltaBars).clamp(
+                      0,
+                      math.max(0, total - count),
+                    );
+                  });
                 },
                 child: Stack(
                   children: [
@@ -258,7 +286,7 @@ class _CandleChartState extends State<CandleChart> {
                         painter: _CandleBasePainter(
                           bars: visibleBars,
                           startIndex: startIndex,
-                          axisWidth: axisWidth,
+                          axisWidth: _axisWidth,
                           referencePrice: widget.referencePrice,
                           axisFormat: widget.axisFormat,
                           overlays: widget.overlays,
@@ -269,7 +297,7 @@ class _CandleChartState extends State<CandleChart> {
                       ),
                     ),
                     // Layer 2: crosshair only
-                    if (_crosshairLocalIndex != null)
+                    if (selectedLocal != null)
                       IgnorePointer(
                         child: CustomPaint(
                           size: Size(
@@ -277,10 +305,9 @@ class _CandleChartState extends State<CandleChart> {
                             widget.height + _timeAxisH,
                           ),
                           painter: _CrosshairPainter(
-                            index: _crosshairLocalIndex!,
+                            index: selectedLocal,
                             count: count,
-                            axisWidth: axisWidth,
-                            y: _crosshairY,
+                            axisWidth: _axisWidth,
                             color: palette.textSecondary,
                           ),
                         ),
@@ -306,7 +333,7 @@ class _CandleChartState extends State<CandleChart> {
                 ),
               ),
               Text(
-                _lastOscValue(widget.oscillatorPane!, endIndex - 1),
+                _oscValue(widget.oscillatorPane!, activeIndex),
                 style: AppTextStyles.caption.copyWith(
                   color: widget.oscillatorPane!.color,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -316,14 +343,18 @@ class _CandleChartState extends State<CandleChart> {
           ),
           SizedBox(
             height: 68,
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: _OscillatorPainter(
-                  pane: widget.oscillatorPane!,
-                  startIndex: startIndex,
-                  count: count,
-                  outline: palette.outline,
+            // Chừa cột trục giá để đường thẳng hàng với nến phía trên.
+            child: Padding(
+              padding: const EdgeInsets.only(right: _axisWidth),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _OscillatorPainter(
+                    pane: widget.oscillatorPane!,
+                    startIndex: startIndex,
+                    count: count,
+                    outline: palette.outline,
+                  ),
                 ),
               ),
             ),
@@ -333,10 +364,129 @@ class _CandleChartState extends State<CandleChart> {
     );
   }
 
-  String _lastOscValue(IndicatorPaneSeries pane, int lastIdx) {
-    final v = pane.valuesByIndex[lastIdx];
+  String _oscValue(IndicatorPaneSeries pane, int index) {
+    final v = pane.valuesByIndex[index];
     if (v == null || !v.isFinite) return '—';
     return MarketFormat.decimal(v);
+  }
+}
+
+class _ChartButton extends StatelessWidget {
+  const _ChartButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    label: label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 36,
+        height: AppSizes.minTouch,
+        child: Icon(
+          icon,
+          size: 18,
+          color: context.palette.textSecondary.withValues(
+            alpha: onTap == null ? 0.35 : 1,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Số của một nến, viết bằng chữ thay cho O/H/L/C để người mới đọc được.
+class _CandleDetails extends StatelessWidget {
+  const _CandleDetails({
+    required this.bar,
+    required this.previousClose,
+    required this.format,
+  });
+
+  final ChartBar bar;
+  final double? previousClose;
+  final String Function(num?) format;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final previous = previousClose;
+    final change = previous == null || previous == 0
+        ? null
+        : (bar.close / previous - 1) * 100;
+    final rows = [
+      [
+        (l10n.candleOpen, format(bar.open), palette.textPrimary),
+        (l10n.candleHigh, format(bar.high), palette.textPrimary),
+        (l10n.candleLow, format(bar.low), palette.textPrimary),
+      ],
+      [
+        (l10n.candleClose, format(bar.close), palette.textPrimary),
+        (
+          l10n.candleChange,
+          change == null ? '—' : MarketFormat.signedPct(change),
+          change == null
+              ? palette.textPrimary
+              : MarketFormat.colorFor(
+                  context.market,
+                  MarketFormat.resolveDirection(changePct: change),
+                ),
+        ),
+        (
+          l10n.candleVolume,
+          MarketFormat.compactVolume(bar.volume),
+          palette.textPrimary,
+        ),
+      ],
+    ];
+    return Column(
+      children: [
+        for (final row in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Row(
+              children: [
+                for (final (label, value, color) in row)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            value,
+                            style: AppTextStyles.labelNumber.copyWith(
+                              color: color,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -537,38 +687,38 @@ class _CrosshairPainter extends CustomPainter {
     required this.index,
     required this.count,
     required this.axisWidth,
-    required this.y,
     required this.color,
   });
 
   final int index;
   final int count;
   final double axisWidth;
-  final double? y;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final chartW = size.width - axisWidth;
-    final step = chartW / math.max(1, count);
+    final step = (size.width - axisWidth) / math.max(1, count);
     final cx = index * step + step / 2;
+    final bottom = size.height - _timeAxisH;
+    final width = math.max(8.0, step);
+    // Dải mờ để thấy nến nào đang chọn mà không che nến.
+    canvas.drawRect(
+      Rect.fromLTWH(cx - width / 2, 0, width, bottom),
+      Paint()..color = color.withValues(alpha: 0.18),
+    );
     final paint = Paint()
       ..color = color
       ..strokeWidth = 1;
-
-    for (double py = 0; py < size.height; py += 6) {
-      canvas.drawLine(Offset(cx, py), Offset(cx, py + 3), paint);
-    }
-    if (y != null && y! >= 0 && y! <= size.height) {
-      for (double px = 0; px < chartW; px += 6) {
-        canvas.drawLine(Offset(px, y!), Offset(px + 3, y!), paint);
-      }
+    for (double y = 0; y < bottom; y += 6) {
+      canvas.drawLine(Offset(cx, y), Offset(cx, y + 3), paint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _CrosshairPainter oldDelegate) =>
-      oldDelegate.index != index || oldDelegate.y != y;
+      oldDelegate.index != index ||
+      oldDelegate.count != count ||
+      oldDelegate.color != color;
 }
 
 class _OscillatorPainter extends CustomPainter {

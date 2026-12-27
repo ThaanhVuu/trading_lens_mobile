@@ -1,0 +1,87 @@
+import 'package:byte_trading_mobile/core/widget/chart/candle_chart.dart';
+import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  // Nến i đóng cửa ở 10.000 + 100i, nên số trên bảng cho biết nến nào.
+  List<ChartBar> bars(int n) => [
+    for (var i = 0; i < n; i++)
+      ChartBar(
+        time: DateTime(2026, 1, 1 + i),
+        open: 9950 + i * 100,
+        high: 10050 + i * 100,
+        low: 9900 + i * 100,
+        close: 10000 + i * 100,
+        volume: 1000 + i,
+      ),
+  ];
+
+  Future<void> pump(WidgetTester tester, int n) => tester.pumpWidget(
+    CupertinoApp(
+      locale: const Locale('vi'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: CupertinoPageScaffold(
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 286, child: CandleChart(bars: bars(n))),
+        ),
+      ),
+    ),
+  );
+
+  // Vùng nến rộng 240 (286 trừ cột giá).
+  Offset at(WidgetTester tester, double x) =>
+      tester.getTopLeft(
+        find.descendant(
+          of: find.byType(CandleChart),
+          matching: find.byType(LayoutBuilder),
+        ),
+      ) +
+      Offset(x, 100);
+
+  testWidgets('tap keeps a candle selected, tap again clears it', (
+    tester,
+  ) async {
+    await pump(tester, 24);
+    expect(find.text('12.300'), findsOneWidget);
+
+    await tester.tapAt(at(tester, 55)); // 10 px mỗi nến: nến thứ 6
+    await tester.pumpAndSettle();
+    expect(find.text('06/01/2026'), findsOneWidget);
+    expect(find.text('10.500'), findsOneWidget);
+    expect(find.text('+0,96 %'), findsOneWidget);
+
+    await tester.tapAt(at(tester, 55));
+    await tester.pumpAndSettle();
+    expect(find.text('24/01/2026'), findsOneWidget);
+  });
+
+  testWidgets('selection survives releasing a long press and a new candle', (
+    tester,
+  ) async {
+    await pump(tester, 24);
+    await tester.longPressAt(at(tester, 55));
+    await tester.pumpAndSettle();
+    expect(find.text('06/01/2026'), findsOneWidget);
+
+    await pump(tester, 25);
+    expect(find.text('06/01/2026'), findsOneWidget);
+  });
+
+  testWidgets('arrows step past the left edge of the window', (tester) async {
+    await pump(tester, 60); // khung 48 nến, nến đầu khung là 13/01
+    await tester.tapAt(at(tester, 2));
+    await tester.pumpAndSettle();
+    expect(find.text('13/01/2026'), findsOneWidget);
+
+    await tester.tap(find.byIcon(CupertinoIcons.chevron_left));
+    await tester.pumpAndSettle();
+    expect(find.text('12/01/2026'), findsOneWidget);
+    // Khung đã kéo theo: nến đầu khung giờ là 12/01, chạm vào là bỏ chọn.
+    await tester.tapAt(at(tester, 2));
+    await tester.pumpAndSettle();
+    expect(find.text('12/01/2026'), findsNothing);
+  });
+}

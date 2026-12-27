@@ -162,10 +162,10 @@ class SyncCubit extends Cubit<SyncState> {
   }
 
   Future<void> runClusterEod() =>
-      _trigger(jobs: SyncJobType.clusterEod, label: 'cụm EOD');
+      _trigger(jobs: SyncJobType.clusterEod, label: 'giá cuối ngày');
 
   Future<void> runClusterMinutes() =>
-      _trigger(jobs: SyncJobType.clusterMinutes, label: 'cụm Phút');
+      _trigger(jobs: SyncJobType.clusterMinutes, label: 'giá theo phút');
 
   Future<void> runClusterReference() =>
       _trigger(jobs: SyncJobType.clusterReference, label: 'dữ liệu gốc');

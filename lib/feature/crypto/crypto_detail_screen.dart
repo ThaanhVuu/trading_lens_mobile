@@ -166,6 +166,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                     CandleChart(
                       bars: _bars!,
                       axisFormat: MarketFormat.usdtAxis,
+                      priceFormat: MarketFormat.usdtAxis,
                     ),
                   Text(
                     context.l10n.cryptoUtc,

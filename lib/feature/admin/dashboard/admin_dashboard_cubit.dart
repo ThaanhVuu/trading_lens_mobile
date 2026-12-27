@@ -264,8 +264,11 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
     _updatePolling(syncStatus?.running ?? false);
   }
 
-  Future<void> triggerQuickEod(UserProfile? user) =>
-      _runJobs(jobs: SyncJobType.clusterEod, label: 'cụm EOD', user: user);
+  Future<void> triggerQuickEod(UserProfile? user) => _runJobs(
+    jobs: SyncJobType.clusterEod,
+    label: 'giá cuối ngày',
+    user: user,
+  );
 
   Future<void> triggerQuickNews(UserProfile? user) =>
       _runJobs(jobs: SyncJobType.clusterNews, label: 'Tin tức', user: user);

@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
 import 'package:byte_trading_mobile/feature/crypto/crypto_section.dart';
@@ -70,10 +72,31 @@ class MarketScreen extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            l10n.marketTitle,
-                            style: AppTextStyles.title.copyWith(
-                              color: palette.textPrimary,
+                          child: HintTap(
+                            terms: const [
+                              MarketTerm.stock,
+                              MarketTerm.exchange,
+                              MarketTerm.volume,
+                              MarketTerm.priceLimits,
+                            ],
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: AppSizes.minTouch,
+                              ),
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      l10n.marketTitle,
+                                      style: AppTextStyles.title.copyWith(
+                                        color: palette.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  const HintIcon(size: 18),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -197,13 +220,10 @@ class _IndexPrice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         PriceFlashText(price: index.close, direction: direction, isIndex: true),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Text(
-            MarketFormat.signedPct(index.changePct, withArrow: true),
-            style: AppTextStyles.labelNumber.copyWith(
-              color: MarketFormat.colorFor(context.market, direction),
-            ),
+        Text(
+          MarketFormat.signedPct(index.changePct, withArrow: true),
+          style: AppTextStyles.labelNumber.copyWith(
+            color: MarketFormat.colorFor(context.market, direction),
           ),
         ),
       ],
@@ -353,13 +373,10 @@ class _IndexesGroupsSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Text(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: SectionTitle(
                   '${l10n.marketIndexes} (${state.indexes.length})',
-                  style: AppTextStyles.headline.copyWith(
-                    color: palette.textPrimary,
-                    fontSize: 15,
-                  ),
+                  terms: const [MarketTerm.marketIndex, MarketTerm.exchange],
                 ),
               ),
               for (final idx in state.indexes)

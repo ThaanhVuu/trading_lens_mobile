@@ -91,7 +91,7 @@ Quy tắc dùng:
 | Khối lượng | Cùng màu nến, độ mờ 35 % |
 | Lưới ngang | `outline` độ mờ 60 %, không lưới dọc |
 | Trục, nhãn | `textSecondary` |
-| Con trỏ (crosshair) | `textSecondary`, nét đứt, và nhãn giá nền `surfaceElevated` |
+| Nến đang chọn | Dải `textSecondary` mờ 18 % và nét đứt dọc |
 | Đường chỉ báo 1 / 2 / 3 | `accent` / `#FF9F43` / `#9AA6BC` (dark); đậm hơn một nấc ở light. Không dùng màu `up`/`down` cho chỉ báo. |
 | Đường giá tham chiếu | `ref`, nét đứt mảnh |
 
@@ -172,7 +172,8 @@ chữ `accent`. Chuyển giữa hai trạng thái có hoạt hình (mục 7).
 - Dải chọn khung thời gian: `1m 5m 15m 30m 1H 1D 1W 1M` (khớp khung nến kỹ thuật của backend `/symbols/{code}/chart`). Tự dựng theo
   neumorphism thay cho `CupertinoSlidingSegmentedControl`: một **rãnh lõm** bo tròn chứa các mục, mục
   đang chọn là một **viên nổi** bên trong rãnh, chữ `accent`; mục khác chữ `textSecondary`.
-- Chạm giữ hiện con trỏ và một bảng nhỏ O/H/L/C/Vol, không che nến đang xem.
+- Chạm một nến để chọn (chạm lại để bỏ), giữ và rê để lướt, nút ‹ › sang nến kề. Bảng Mở/Cao/Thấp/Đóng/%/KL
+  nằm cố định phía trên biểu đồ, chưa chọn thì là nến cuối.
 - Chỉ báo bật tắt bằng chip lựa chọn (5.2b) phía dưới; mặc định chỉ hiện nến + khối lượng.
 - Ghi rõ nguồn dữ liệu và thời điểm cập nhật ở cuối thẻ (`caption`).
 
@@ -203,6 +204,14 @@ kèm biểu tượng. Chỉ hiện sau khi bấm nút gửi; gõ lại vào ô t
 
 (Tạm thời, trước khi có khối lõm: ô phẳng nền `surface` viền `outline`. Viền này chỉ đạt khoảng 1,5:1,
 dưới mức 3:1 của mục 9, nên đây không phải thiết kế cuối.)
+
+### 5.5b Gợi ý cho người mới và bố trí thẻ
+- Thuật ngữ mới phải có trong `MarketTerm` (`core/widget/hint/`): lời thường, có ví dụ, không hứa lãi.
+  Tiêu đề thẻ dùng `SectionTitle(terms: …)`: cả dòng bấm được, hiện dấu (?) màu `accent`, mở bottom sheet.
+- Lối sang màn khác gom vào một hàng `QuickActions` (tối đa 4), không xếp nhiều nút lớn chồng nhau trong thẻ.
+- Dãy chip dùng `ChipScroller` (một dòng, cuộn ngang), không để xuống dòng.
+- Tin nhắn hỏi AI: hai phía đều là khối nổi; tin của người dùng tô `accent`, chữ `onAccent`. Đây là chỗ duy
+  nhất tô đặc `accent`.
 
 ### 5.6 Thanh điều hướng dưới
 Dùng `LiquidTabBar` (`core/widget/liquid_glass/`), một viên thuốc kính trong đặt **lơ lửng** phía

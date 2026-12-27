@@ -539,10 +539,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSyncTitle => 'Market Sync';
 
   @override
-  String get adminSyncRunEod => 'Run EOD batch';
+  String get adminSyncRunEod => 'End-of-day prices';
 
   @override
-  String get adminSyncRunMinutes => 'Run Minutes';
+  String get adminSyncRunMinutes => 'Minute prices';
 
   @override
   String get adminSyncRunReference => 'Run Reference';
@@ -1762,4 +1762,243 @@ class AppLocalizationsEn extends AppLocalizations {
   String studyMonthUp(int up, int years) {
     return 'up $up/$years years';
   }
+
+  @override
+  String get handbookTitle => 'Beginner’s guide';
+
+  @override
+  String get handbookShort => 'Guide';
+
+  @override
+  String get handbookIntro =>
+      'Never bought a stock? Start with the Basics, about 3 minutes. On other screens, tap (?) for an explanation.';
+
+  @override
+  String get handbookBasics => 'Basics';
+
+  @override
+  String get handbookPrices => 'Prices and charts';
+
+  @override
+  String get handbookValue => 'Is a company expensive?';
+
+  @override
+  String get handbookTools => 'Tools in this app';
+
+  @override
+  String get hintOpen => 'Explain';
+
+  @override
+  String get hintMore => 'Open the full guide';
+
+  @override
+  String get rankingShort => 'Ranking';
+
+  @override
+  String get backtestShort => 'Backtest';
+
+  @override
+  String get chartIndicators => 'Indicators';
+
+  @override
+  String get candleOpen => 'Open';
+
+  @override
+  String get candleHigh => 'High';
+
+  @override
+  String get candleLow => 'Low';
+
+  @override
+  String get candleClose => 'Close';
+
+  @override
+  String get candleChange => 'Vs previous';
+
+  @override
+  String get candleVolume => 'Volume';
+
+  @override
+  String get candlePrevious => 'Previous candle';
+
+  @override
+  String get candleNext => 'Next candle';
+
+  @override
+  String get chartZoomIn => 'Zoom in';
+
+  @override
+  String get chartZoomOut => 'Zoom out';
+
+  @override
+  String get chartPrice => 'Price chart';
+
+  @override
+  String industryLeader(String code) {
+    return 'Leader: $code';
+  }
+
+  @override
+  String get foreignShort => 'Foreign';
+
+  @override
+  String get termStockTitle => 'Stocks and codes';
+
+  @override
+  String get termStockBody =>
+      'Buying a stock means owning a small part of a company. Each company has a code, such as FPT or VNM. You gain when the price rises and you sell, or when the company pays dividends. The price can also fall, and you lose money.';
+
+  @override
+  String get termExchangeTitle => 'HOSE, HNX, UPCOM';
+
+  @override
+  String get termExchangeBody =>
+      'The three places stocks trade in Vietnam. HOSE has many large companies and the strictest listing rules. HNX is in the middle. UPCOM is easier to join, moves more, and many of its stocks trade rarely.';
+
+  @override
+  String get termMarketIndexTitle => 'VNINDEX and other indexes';
+
+  @override
+  String get termMarketIndexBody =>
+      'One number showing whether a group of stocks is rising or falling. VNINDEX covers all of HOSE, VN30 covers 30 large stocks. A rising VNINDEX does not mean your stock is rising.';
+
+  @override
+  String get termSessionTitle => 'Trading session';
+
+  @override
+  String get termSessionBody =>
+      'One day the market is open, Monday to Friday, about 9:00 to 15:00 with a lunch break. \"5 sessions\" is 5 trading days, about a week. What you buy today can be sold about 2 sessions later.';
+
+  @override
+  String get termVolumeTitle => 'Volume and liquidity';
+
+  @override
+  String get termVolumeBody =>
+      'Volume is the number of shares traded, liquidity is the money involved. The larger, the easier to buy and sell. Stocks with very low volume can be hard to sell and their price is easy to push around.';
+
+  @override
+  String get termRiskTitle => 'Before buying for real';
+
+  @override
+  String get termRiskBody =>
+      'Use only spare money and never borrow to buy. Do not put everything in one stock. Decide in advance how much loss you can take, and stick to it. Be wary of groups promising sure gains: nobody knows tomorrow’s price.';
+
+  @override
+  String get termPriceLimitsTitle => 'Ceiling, floor, reference';
+
+  @override
+  String get termPriceLimitsBody =>
+      'The reference is the base price of the day, usually the previous close. The ceiling and floor are the highest and lowest prices allowed that day: about 7% on HOSE, 10% on HNX, 15% on UPCOM. Purple is ceiling, blue is floor, yellow is unchanged, green is up, red is down.';
+
+  @override
+  String get termCandleTitle => 'Reading a candle chart';
+
+  @override
+  String get termCandleBody =>
+      'Each candle is a period, such as one day. The body joins the opening and closing price: green closed higher, red closed lower. The thin lines are the highest and lowest prices. The bars below are volume. Tap a candle to see its numbers, tap again to clear.';
+
+  @override
+  String get termBreadthTitle => 'Market breadth';
+
+  @override
+  String get termBreadthBody =>
+      'Counts how many stocks rose, stayed flat and fell. If the index rises while most stocks fall, a few large stocks are usually lifting it and the rest are weaker than it looks.';
+
+  @override
+  String get termForeignTitle => 'Foreign investors';
+
+  @override
+  String get termForeignBody =>
+      '\"Net\" is what they bought minus what they sold: positive means they bought more, negative means they sold more. Many people watch it, but foreign buying does not guarantee a rise.';
+
+  @override
+  String get termHeatmapTitle => 'Heatmap';
+
+  @override
+  String get termHeatmapBody =>
+      'Each tile is a group of companies in one industry. Green groups are rising, red are falling. The numbers with arrows count rising and falling stocks. Tap a tile to see them.';
+
+  @override
+  String get termPeTitle => 'P/E';
+
+  @override
+  String get termPeBody =>
+      'How many times yearly profit the price is. A P/E of 10 means you pay 10 for every 1 of yearly profit. Low often means cheap, but the company may be in trouble. Compare within the same industry.';
+
+  @override
+  String get termPbTitle => 'P/B';
+
+  @override
+  String get termPbBody =>
+      'How many times net assets per share (assets minus debt) the price is. Below 1 means the price is under book value. Often used for banks.';
+
+  @override
+  String get termRoeTitle => 'ROE';
+
+  @override
+  String get termRoeBody =>
+      'How much yearly profit each 100 of shareholder money earns. ROE of 20% means a profit of 20. Higher is better, but heavy borrowing can also raise it.';
+
+  @override
+  String get termEpsTitle => 'EPS';
+
+  @override
+  String get termEpsBody =>
+      'Yearly profit per share, in dong. EPS rising steadily over the years suggests the business is improving.';
+
+  @override
+  String get termBvpsTitle => 'BVPS';
+
+  @override
+  String get termBvpsBody =>
+      'The company’s net assets per share, its book value. Price divided by BVPS gives P/B.';
+
+  @override
+  String get termMarketCapTitle => 'Market cap';
+
+  @override
+  String get termMarketCapBody =>
+      'Price times the number of shares: what the whole company is worth on the market. Larger companies usually move less. A high share price does not mean a larger company.';
+
+  @override
+  String get termDividendTitle => 'Dividends and splits';
+
+  @override
+  String get termDividendBody =>
+      'A dividend is profit paid to shareholders, in cash or extra shares. On the ex-date the price is usually lowered to match, so a drop that day is not necessarily bad news.';
+
+  @override
+  String get termSignalTitle => 'Technical signal';
+
+  @override
+  String get termSignalBody =>
+      'An automatic reading of recent prices. RSI of 70 or more is overbought, 30 or less is oversold. A price above its 20-session average with rising momentum is an uptrend, the opposite is a downtrend. It describes the past and is not advice.';
+
+  @override
+  String get termForecastTitle => 'Price forecast';
+
+  @override
+  String get termForecastBody =>
+      'A model learns from past prices to guess the next few sessions. \"Confidence\" is its own score: 45% means even the model is unsure. Its error is about the same as guessing no change, so do not trade on this number alone.';
+
+  @override
+  String get termRankingTitle => 'Model ranking';
+
+  @override
+  String get termRankingBody =>
+      'A model scores easily traded stocks and sorts them. ▲ raised the score, ▼ lowered it. DL is a neural network and LightGBM uses decision trees: two ways of scoring. A high rank can still lose money.';
+
+  @override
+  String get termPerformanceTitle => 'Return, Sharpe, deepest drop';
+
+  @override
+  String get termPerformanceBody =>
+      'Return is the average gain per year. Deepest drop is the largest fall from a peak: −52% means 100 million once became 48 million. Sharpe compares gain with risk: above 1 is decent, near 0 or negative is not worth it.';
+
+  @override
+  String get termPracticeTitle => 'Practice before real money';
+
+  @override
+  String get termPracticeBody =>
+      'Practice trade: go back to a past day, pretend to buy and see the result. Virtual portfolio: log pretend trades and follow them at current prices. Backtest: try a trading rule on past prices. None of them use real money.';
 }

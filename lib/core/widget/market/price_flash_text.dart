@@ -1,5 +1,4 @@
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
-import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
@@ -33,15 +32,12 @@ class PriceFlashText extends StatelessWidget {
       value: price,
       volume: volume,
       direction: direction,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        child: Text(
-          isIndex
-              ? MarketFormat.indexValue(price)
-              : MarketFormat.price(price, withUnit: withUnit),
-          style: (style ?? AppTextStyles.bodyNumber).copyWith(color: color),
-          maxLines: 1,
-        ),
+      child: Text(
+        isIndex
+            ? MarketFormat.indexValue(price)
+            : MarketFormat.price(price, withUnit: withUnit),
+        style: (style ?? AppTextStyles.bodyNumber).copyWith(color: color),
+        maxLines: 1,
       ),
     );
   }

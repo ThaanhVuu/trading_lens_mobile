@@ -10,6 +10,9 @@ class NeuBox extends StatelessWidget {
   final double depth;
   final EdgeInsetsGeometry? padding;
 
+  /// Mặc định là `surface`. Tô `accent` thì chữ bên trong dùng `onAccent`.
+  final Color? color;
+
   const NeuBox({
     super.key,
     required this.child,
@@ -18,6 +21,7 @@ class NeuBox extends StatelessWidget {
     this.radius = AppRadius.md,
     this.depth = 6,
     this.padding,
+    this.color,
   });
 
   @override
@@ -32,7 +36,7 @@ class NeuBox extends StatelessWidget {
       // ôm vừa nội dung; nếu luôn căn giữa, khối sẽ kéo cao hết chỗ trống (vd. dialog).
       alignment: height != null ? Alignment.center : null,
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: color ?? palette.surface,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(

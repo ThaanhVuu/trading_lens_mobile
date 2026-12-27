@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -50,6 +52,12 @@ class _ForecastCardState extends State<ForecastCard>
     );
 
     return NeuSectionCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       child: FutureBuilder<Forecast>(
         future: _forecast,
         builder: (context, snapshot) {
@@ -71,11 +79,10 @@ class _ForecastCardState extends State<ForecastCard>
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              SectionTitle(
                 context.l10n.forecastTitle,
-                style: AppTextStyles.label.copyWith(color: palette.textPrimary),
+                terms: const [MarketTerm.forecast],
               ),
-              const SizedBox(height: AppSpacing.sm),
               body,
             ],
           );
@@ -119,7 +126,10 @@ class _ForecastCardState extends State<ForecastCard>
           onPressed: () => context.push(
             '/forecast-accuracy?market=${widget.crypto ? 'crypto' : 'stock'}',
           ),
-          child: Text(context.l10n.forecastHistory),
+          child: Text(
+            context.l10n.forecastHistory,
+            style: AppTextStyles.label.copyWith(color: palette.accent),
+          ),
         ),
       ],
     );

@@ -483,13 +483,13 @@ class _QuickActionsSection extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               _ActionPill(
-                label: 'Chạy cụm EOD',
+                label: 'Giá cuối ngày',
                 icon: CupertinoIcons.chart_bar_alt_fill,
                 color: palette.accent,
                 onPressed: disabled ? null : cubit.runClusterEod,
               ),
               _ActionPill(
-                label: 'Chạy cụm Phút',
+                label: 'Giá theo phút',
                 icon: CupertinoIcons.time,
                 color: palette.statusInfo,
                 onPressed: disabled ? null : cubit.runClusterMinutes,

@@ -96,94 +96,28 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              NeuPressable(
-                height: 52,
-                radius: AppRadius.md,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                onPressed: () => context.push(AppRouter.portfolio),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.briefcase,
-                      color: palette.accent,
-                      size: 20,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.portfolioTitle,
-                        style: AppTextStyles.headline.copyWith(
-                          color: palette.textPrimary,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      color: palette.textSecondary,
-                      size: 16,
-                    ),
-                  ],
+              _Menu([
+                (
+                  icon: CupertinoIcons.briefcase,
+                  label: l10n.portfolioTitle,
+                  onTap: () => context.push(AppRouter.portfolio),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              NeuPressable(
-                height: 52,
-                radius: AppRadius.md,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                onPressed: () => context.push(AppRouter.devices),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.device_phone_portrait,
-                      color: palette.accent,
-                      size: 20,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.devicesTitle,
-                        style: AppTextStyles.headline.copyWith(
-                          color: palette.textPrimary,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      color: palette.textSecondary,
-                      size: 16,
-                    ),
-                  ],
+                (
+                  icon: CupertinoIcons.book,
+                  label: l10n.handbookTitle,
+                  onTap: () => context.push(AppRouter.handbook),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              NeuPressable(
-                height: 52,
-                radius: AppRadius.md,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                onPressed: () => context.push(AppRouter.changePassword),
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.lock, color: palette.accent, size: 20),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.passwordChange,
-                        style: AppTextStyles.headline.copyWith(
-                          color: palette.textPrimary,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      color: palette.textSecondary,
-                      size: 16,
-                    ),
-                  ],
+                (
+                  icon: CupertinoIcons.device_phone_portrait,
+                  label: l10n.devicesTitle,
+                  onTap: () => context.push(AppRouter.devices),
                 ),
-              ),
+                (
+                  icon: CupertinoIcons.lock,
+                  label: l10n.passwordChange,
+                  onTap: () => context.push(AppRouter.changePassword),
+                ),
+              ]),
               if (user.canAccessAdmin) ...[
                 const SizedBox(height: AppSpacing.lg),
                 NeuPressable(
@@ -246,6 +180,14 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              _Menu([
+                (
+                  icon: CupertinoIcons.book,
+                  label: l10n.handbookTitle,
+                  onTap: () => context.push(AppRouter.handbook),
+                ),
+              ]),
             ],
             const SizedBox(height: AppSpacing.lg),
             NeuSectionCard(
@@ -325,6 +267,57 @@ class ProfileScreen extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Các mục đi tới màn khác, xếp hàng phẳng trong một thẻ.
+class _Menu extends StatelessWidget {
+  const _Menu(this.items);
+
+  final List<({IconData icon, String label, VoidCallback onTap})> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return NeuSectionCard(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        children: [
+          for (final (i, item) in items.indexed)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: item.onTap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 52),
+                decoration: BoxDecoration(
+                  border: i > 0
+                      ? Border(top: BorderSide(color: palette.outline))
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    Icon(item.icon, color: palette.accent, size: 20),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        style: AppTextStyles.body.copyWith(
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      CupertinoIcons.chevron_right,
+                      color: palette.textSecondary,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

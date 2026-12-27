@@ -1,3 +1,7 @@
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
+import 'package:byte_trading_mobile/core/widget/quick_actions.dart';
+import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/util/timeframe_label.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
@@ -15,7 +19,6 @@ import 'package:byte_trading_mobile/core/widget/market/change_chip.dart';
 import 'package:byte_trading_mobile/core/widget/market/price_flash_text.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
-import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
@@ -144,91 +147,136 @@ class StockDetailScreen extends StatelessWidget {
                 AppSpacing.xl,
               ),
               children: [
-                // Header price row
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                Text(
+                  '${detail.name} · ${detail.exchange}',
+                  style: AppTextStyles.label.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${detail.name} · ${detail.exchange}',
-                            style: AppTextStyles.label.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          PriceFlashText(
-                            price: price,
-                            volume: state.liveVolume ?? storedVolume,
-                            direction: dir,
-                            withUnit: true,
-                            style: AppTextStyles.displayPrice,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          ChangeChip(changePct: changePct, direction: dir),
-                        ],
-                      ),
+                    PriceFlashText(
+                      price: price,
+                      volume: state.liveVolume ?? storedVolume,
+                      direction: dir,
+                      withUnit: true,
+                      style: AppTextStyles.displayPrice,
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        _MiniRef(
-                          context.l10n.priceCeiling,
-                          ceiling,
-                          context.market.ceiling,
-                        ),
-                        _MiniRef(
-                          context.l10n.priceReference,
-                          reference,
-                          context.market.reference,
-                        ),
-                        _MiniRef(
-                          context.l10n.priceFloor,
-                          floor,
-                          context.market.floor,
-                        ),
-                        Text(
-                          '${context.l10n.totalVolume} ${MarketFormat.compactVolume(state.liveVolume ?? storedVolume)}',
-                          style: AppTextStyles.caption.copyWith(
-                            color: palette.textSecondary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
+                    IntrinsicWidth(
+                      child: ChangeChip(changePct: changePct, direction: dir),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
+                HintTap(
+                  terms: const [MarketTerm.priceLimits, MarketTerm.volume],
+                  child: Row(
+                    children: [
+                      for (final (label, value, color) in [
+                        (
+                          l10n.priceFloor,
+                          MarketFormat.price(floor),
+                          context.market.floor,
+                        ),
+                        (
+                          l10n.priceReference,
+                          MarketFormat.price(reference),
+                          context.market.reference,
+                        ),
+                        (
+                          l10n.priceCeiling,
+                          MarketFormat.price(ceiling),
+                          context.market.ceiling,
+                        ),
+                        (
+                          l10n.totalVolume,
+                          MarketFormat.compactVolume(
+                            state.liveVolume ?? storedVolume,
+                          ),
+                          palette.textPrimary,
+                        ),
+                      ])
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: _MiniStat(label, value, color),
+                          ),
+                        ),
+                      const HintIcon(),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                QuickActions([
+                  (
+                    icon: CupertinoIcons.chat_bubble_2,
+                    label: l10n.assistantTitle,
+                    onTap: () =>
+                        context.push(AppRouter.assistantFor(detail.code)),
+                  ),
+                  (
+                    icon: CupertinoIcons.time,
+                    label: l10n.simTitle,
+                    onTap: () => context.push(
+                      Uri(
+                        path: '/stocks/${detail.code}/simulate',
+                        queryParameters: state.chartTo == null
+                            ? null
+                            : {'date': apiDate(state.chartTo)},
+                      ).toString(),
+                    ),
+                  ),
+                  (
+                    icon: CupertinoIcons.briefcase,
+                    label: l10n.portfolioTitle,
+                    onTap: () => showTradeSheet(
+                      context,
+                      repository: getIt<PortfolioRepository>(),
+                      symbol: detail.code,
+                    ),
+                  ),
+                  (
+                    icon: CupertinoIcons.graph_square,
+                    label: l10n.backtestShort,
+                    onTap: () =>
+                        context.push('/stocks/${detail.code}/backtest'),
+                  ),
+                ]),
+                const SizedBox(height: AppSpacing.lg),
 
                 // Chart Card
                 NeuSectionCard(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: AsOfDateChip(
+                      SectionTitle(
+                        l10n.chartPrice,
+                        terms: const [MarketTerm.candle],
+                        trailing: AsOfDateChip(
                           date: state.chartTo,
                           onChanged: cubit.setChartDate,
                         ),
                       ),
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        children: [
-                          for (final tf in _timeframes)
-                            NeuChip(
-                              label: timeframeLabel(l10n, tf),
-                              height: 28,
-                              selected: state.timeframe == tf,
-                              onTap: () => cubit.selectTimeframe(tf),
-                            ),
-                        ],
+                      const SizedBox(height: AppSpacing.xs),
+                      NeuSegmentedGroove<String>(
+                        items: _timeframes,
+                        selected: state.timeframe,
+                        onChanged: cubit.selectTimeframe,
+                        labelBuilder: (tf) => timeframeLabel(l10n, tf),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.md),
                       LoadingOverlay(
                         loading:
                             state.chartLoading ||
@@ -289,9 +337,44 @@ class StockDetailScreen extends StatelessWidget {
                           ],
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.xs,
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => showIndicatorGuide(context),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: AppSizes.minTouch,
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                l10n.chartIndicators,
+                                style: AppTextStyles.label.copyWith(
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              const HintIcon(),
+                              const Spacer(),
+                              // Phát lại chỉ có cho đoạn mới nhất.
+                              if (state.chartTo == null)
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: cubit.toggleReplay,
+                                  child: Text(
+                                    state.replayActive
+                                        ? l10n.replayOff
+                                        : '▶ ${l10n.stockDetailReplay}',
+                                    style: AppTextStyles.label.copyWith(
+                                      color: palette.accent,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ChipScroller(
                         children: [
                           for (final name in [
                             ..._overlayIndicators,
@@ -317,141 +400,30 @@ class StockDetailScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: CupertinoButton(
-                          padding: EdgeInsets.zero,
-                          onPressed: () => showIndicatorGuide(context),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                CupertinoIcons.question_circle,
-                                size: 16,
-                                color: palette.accent,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                context.l10n.guideTitle,
-                                style: AppTextStyles.label.copyWith(
-                                  color: palette.accent,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: NeuPressable(
-                              height: 36,
-                              radius: AppRadius.pill,
-                              // Phát lại chỉ có cho đoạn mới nhất.
-                              onPressed: state.chartTo == null
-                                  ? cubit.toggleReplay
-                                  : null,
-                              child: Text(
-                                state.replayActive
-                                    ? context.l10n.replayOff
-                                    : '▶ ${l10n.stockDetailReplay}',
-                                style: AppTextStyles.label.copyWith(
-                                  color: palette.accent,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: NeuPressable(
-                              height: 36,
-                              radius: AppRadius.pill,
-                              onPressed: () => context.push(
-                                '/stocks/${detail.code}/backtest',
-                              ),
-                              child: Text(
-                                '${l10n.stockDetailBacktest} ▸',
-                                style: AppTextStyles.label.copyWith(
-                                  color: palette.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      NeuPressable(
-                        height: AppSizes.buttonHeight,
-                        radius: AppRadius.pill,
-                        onPressed: () => context.push(
-                          Uri(
-                            path: '/stocks/${detail.code}/simulate',
-                            queryParameters: state.chartTo == null
-                                ? null
-                                : {'date': apiDate(state.chartTo)},
-                          ).toString(),
-                        ),
-                        child: Text(
-                          '${l10n.simTitle} ▸',
-                          style: AppTextStyles.label.copyWith(
-                            color: palette.accent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      NeuPressable(
-                        height: AppSizes.buttonHeight,
-                        radius: AppRadius.pill,
-                        onPressed: () => showTradeSheet(
-                          context,
-                          repository: getIt<PortfolioRepository>(),
-                          symbol: detail.code,
-                        ),
-                        child: Text(
-                          '+ ${l10n.portfolioTitle}',
-                          style: AppTextStyles.label.copyWith(
-                            color: palette.accent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      NeuPressable(
-                        height: AppSizes.buttonHeight,
-                        radius: AppRadius.pill,
-                        onPressed: () =>
-                            context.push(AppRouter.assistantFor(detail.code)),
-                        child: Text(
-                          l10n.assistantTitle,
-                          style: AppTextStyles.label.copyWith(
-                            color: palette.accent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.xs),
                       const DisclaimerFooter(),
                     ],
                   ),
                 ),
 
                 if (detail.indicators?.signal != null) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.lg),
                   NeuSectionCard(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      0,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                    ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              SectionTitle(
                                 context.l10n.technicalSignal,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: palette.textSecondary,
-                                ),
+                                terms: const [MarketTerm.signal],
                               ),
                               Text(
                                 'RSI14: ${MarketFormat.decimal(detail.indicators?.rsi14, 1)} · '
@@ -482,7 +454,7 @@ class StockDetailScreen extends StatelessWidget {
                   ),
                 ],
 
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.lg),
                 ForecastCard(
                   key: ValueKey('forecast-${detail.code}'),
                   code: detail.code,
@@ -493,7 +465,7 @@ class StockDetailScreen extends StatelessWidget {
                   code: detail.code,
                   repository: getIt<OverviewRepository>(),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.lg),
                 NeuSegmentedGroove<int>(
                   items: const [0, 1, 2, 3],
                   selected: state.subTab,
@@ -505,7 +477,7 @@ class StockDetailScreen extends StatelessWidget {
                     _ => l10n.stockDetailValuation,
                   },
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.lg),
                 LoadingOverlay(
                   loading: state.tabLoading,
                   child: switch (state.subTab) {
@@ -613,23 +585,36 @@ class StockDetailScreen extends StatelessWidget {
   }
 }
 
-class _MiniRef extends StatelessWidget {
-  const _MiniRef(this.label, this.value, this.color);
+class _MiniStat extends StatelessWidget {
+  const _MiniStat(this.label, this.value, this.color);
 
   final String label;
-  final double? value;
+  final String value;
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      '$label ${MarketFormat.price(value)}',
-      style: AppTextStyles.caption.copyWith(
-        color: color,
-        fontFeatures: const [FontFeature.tabularFigures()],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // Bốn cột chia đều: chữ to quá thì thu lại, không xuống dòng.
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: AppTextStyles.caption.copyWith(
+            color: context.palette.textSecondary,
+          ),
+        ),
       ),
-    );
-  }
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          value,
+          style: AppTextStyles.labelNumber.copyWith(color: color),
+        ),
+      ),
+    ],
+  );
 }
 
 class _ValuationTab extends StatelessWidget {
@@ -647,50 +632,72 @@ class _ValuationTab extends StatelessWidget {
       );
     }
     final items = [
-      ('P/E (TTM)', MarketFormat.decimal(v.pe)),
-      ('P/B', MarketFormat.decimal(v.pb)),
+      ('P/E (TTM)', MarketFormat.decimal(v.pe), MarketTerm.pe),
+      ('P/B', MarketFormat.decimal(v.pb), MarketTerm.pb),
       (
         'ROE',
         v.roePct != null ? '${MarketFormat.decimal(v.roePct, 1)} %' : '—',
+        MarketTerm.roe,
       ),
-      ('EPS', MarketFormat.price(v.eps)),
-      ('BVPS', MarketFormat.price(v.bvps)),
-      (context.l10n.marketCap, MarketFormat.compactVnd(v.marketCap)),
+      ('EPS', MarketFormat.price(v.eps), MarketTerm.eps),
+      ('BVPS', MarketFormat.price(v.bvps), MarketTerm.bvps),
+      (
+        context.l10n.marketCap,
+        MarketFormat.compactVnd(v.marketCap),
+        MarketTerm.marketCap,
+      ),
     ];
 
+    // Ô cao theo cỡ chữ của máy, không thì chữ to bị tràn.
+    final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
     return NeuSectionCard(
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: scale > 1.2 ? 2 : 3,
           mainAxisSpacing: AppSpacing.sm,
           crossAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 1.45,
+          mainAxisExtent: 20 + 34 * scale,
         ),
         itemCount: items.length,
-        itemBuilder: (context, i) => NeuInset(
-          depth: 2,
-          radius: AppRadius.sm,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                items[i].$1,
-                style: AppTextStyles.caption.copyWith(
-                  color: context.palette.textSecondary,
+        itemBuilder: (context, i) => HintTap(
+          terms: [items[i].$3],
+          child: NeuInset(
+            depth: 2,
+            radius: AppRadius.sm,
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        items[i].$1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption.copyWith(
+                          color: context.palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    const HintIcon(size: 12),
+                  ],
                 ),
-              ),
-              Text(
-                items[i].$2,
-                style: AppTextStyles.labelNumber.copyWith(
-                  color: context.palette.textPrimary,
-                  fontWeight: FontWeight.w700,
+                Text(
+                  items[i].$2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelNumber.copyWith(
+                    color: context.palette.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -777,9 +784,9 @@ class _EventsTab extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  events[i].effective ??
-                                      events[i].disclosed ??
-                                      '',
+                                  MarketFormat.isoDate(
+                                    events[i].effective ?? events[i].disclosed,
+                                  ),
                                   style: AppTextStyles.caption.copyWith(
                                     color: palette.textSecondary,
                                   ),
@@ -829,7 +836,7 @@ class _EventsTab extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          s.reportDate,
+                          MarketFormat.isoDate(s.reportDate),
                           style: AppTextStyles.labelNumber.copyWith(
                             color: palette.textSecondary,
                           ),
@@ -886,7 +893,7 @@ class _SessionsTab extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      sessions[i].tradingDate,
+                      MarketFormat.isoDate(sessions[i].tradingDate),
                       style: AppTextStyles.labelNumber.copyWith(
                         color: palette.textPrimary,
                       ),
@@ -900,7 +907,7 @@ class _SessionsTab extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Text(
-                    'NN ${MarketFormat.compactVolume((sessions[i].foreignBuy ?? 0) - (sessions[i].foreignSell ?? 0))}',
+                    '${context.l10n.foreignShort} ${MarketFormat.compactVolume((sessions[i].foreignBuy ?? 0) - (sessions[i].foreignSell ?? 0))}',
                     style: AppTextStyles.caption.copyWith(
                       color:
                           ((sessions[i].foreignBuy ?? 0) -

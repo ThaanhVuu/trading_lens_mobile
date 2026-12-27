@@ -5,7 +5,7 @@ import 'package:equatable/equatable.dart';
 
 enum SyncJobType {
   symbols('SYMBOLS', 'Mã CK', 'Danh sách mã & sàn giao dịch'),
-  dailyOhlc('DAILY_OHLC', 'OHLC ngày', 'Nến EOD theo ngày'),
+  dailyOhlc('DAILY_OHLC', 'OHLC ngày', 'Giá mở, cao, thấp, đóng cửa'),
   minuteOhlc('MINUTE_OHLC', 'OHLC phút', 'Nến 1 phút trong phiên'),
   minutes('MINUTES', 'Dữ liệu phút', 'Khớp lệnh chi tiết theo phút'),
   sessions('SESSIONS', 'Phiên giao dịch', 'Thống kê phiên & tham chiếu'),

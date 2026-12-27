@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
+
 import 'dart:math' as math;
 
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -134,16 +136,18 @@ class _SimulateScreenState extends State<SimulateScreen> {
                 children: [
                   Text(l10n.simIntro, style: muted),
                   const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  Row(
                     children: [
-                      Text(l10n.simBuyDate, style: muted),
+                      Expanded(child: Text(l10n.simBuyDate, style: muted)),
                       AsOfDateChip(
                         date: _date,
                         emptyLabel: l10n.simToday,
                         onChanged: _setDate,
                       ),
+                    ],
+                  ),
+                  ChipScroller(
+                    children: [
                       for (final preset in [
                         (l10n.simAgoWeek, 7),
                         (l10n.simAgoMonth, 30),
@@ -171,16 +175,16 @@ class _SimulateScreenState extends State<SimulateScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             if (_loading) const NeuSkeleton(height: 220),
             if (_error != null)
               NeuErrorView(message: l10n.apiError(_error!), onRetry: _load),
             if (sim != null) ...[
               _result(context, sim),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
               _signals(context, sim),
             ],
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             const DisclaimerFooter(),
           ],
         ),
@@ -277,9 +281,8 @@ class _SimulateScreenState extends State<SimulateScreen> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
+          const SizedBox(height: AppSpacing.sm),
+          ChipScroller(
             children: [
               for (final n in const [1, 3, 5, 10, 20])
                 if (n < count)
@@ -340,8 +343,11 @@ class _SimulateScreenState extends State<SimulateScreen> {
           l10n.simRank(signal.rank ?? 0, signal.total ?? 0),
         ),
       };
-      return Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.sm),
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: palette.outline)),
+        ),
         child: Row(
           children: [
             Expanded(

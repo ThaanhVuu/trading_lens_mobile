@@ -1,3 +1,7 @@
+import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
+import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -32,17 +36,14 @@ class RankingScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                ChipScroller(
+                  clip: false,
                   children: [
                     for (final m in state.models)
-                      IntrinsicWidth(
-                        child: NeuChip(
-                          label: m.name,
-                          selected: m.id == state.selectedId,
-                          onTap: () => cubit.select(m.id),
-                        ),
+                      NeuChip(
+                        label: m.name,
+                        selected: m.id == state.selectedId,
+                        onTap: () => cubit.select(m.id),
                       ),
                   ],
                 ),
@@ -69,22 +70,15 @@ class RankingScreen extends StatelessWidget {
                     ),
                   ] else
                     const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      for (final (tab, label) in [
-                        (RankingTab.picks, l10n.rankingPicksTab),
-                        (RankingTab.journal, l10n.rankingJournalTab),
-                        (RankingTab.watchlist, l10n.rankingWatchlistTab),
-                      ])
-                        IntrinsicWidth(
-                          child: NeuChip(
-                            label: label,
-                            selected: state.tab == tab,
-                            onTap: () => cubit.setTab(tab),
-                          ),
-                        ),
-                    ],
+                  NeuSegmentedGroove<RankingTab>(
+                    items: RankingTab.values,
+                    selected: state.tab,
+                    onChanged: cubit.setTab,
+                    labelBuilder: (tab) => switch (tab) {
+                      RankingTab.picks => l10n.rankingPicksTab,
+                      RankingTab.journal => l10n.rankingJournalTab,
+                      RankingTab.watchlist => l10n.rankingWatchlistTab,
+                    },
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
@@ -120,7 +114,7 @@ class RankingScreen extends StatelessWidget {
           _Caption(
             text: l10n.rankingSession(MarketFormat.isoDate(picks.tradingDate)),
           ),
-          for (final pick in picks.picks) _PickCard(pick: pick),
+          _PickList(picks.picks),
         ];
       case RankingTab.journal:
         final journal = state.journal;
@@ -142,7 +136,7 @@ class RankingScreen extends StatelessWidget {
         if (state.watchlist.isEmpty) {
           return [_Caption(text: l10n.rankingWatchlistEmpty)];
         }
-        return [for (final pick in state.watchlist) _PickCard(pick: pick)];
+        return [_PickList(state.watchlist)];
     }
   }
 }
@@ -208,26 +202,53 @@ class _ModelCard extends StatelessWidget {
                     color: palette.textPrimary,
                   ),
                 ),
-                Text(
-                  '${l10n.rankingReturn} ${pct(m.cagr)}  ·  '
-                  '${l10n.rankingSharpe} ${MarketFormat.decimal(m.sharpe)}  ·  '
-                  '${l10n.rankingDrawdown} ${pct(m.maxDrawdown)}',
-                  style: AppTextStyles.labelNumber.copyWith(
-                    color: palette.textSecondary,
-                  ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    for (final (label, value) in [
+                      (l10n.rankingReturn, pct(m.cagr)),
+                      (l10n.rankingSharpe, MarketFormat.decimal(m.sharpe)),
+                      (l10n.rankingDrawdown, pct(m.maxDrawdown)),
+                    ])
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              style: AppTextStyles.caption.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                            Text(
+                              value,
+                              style: AppTextStyles.bodyNumber.copyWith(
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
           );
     return NeuSectionCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          SectionTitle(
             model.primary
                 ? '${model.name} · ${l10n.rankingPrimary}'
                 : model.name,
-            style: AppTextStyles.headline.copyWith(color: palette.textPrimary),
+            terms: const [MarketTerm.ranking, MarketTerm.performance],
           ),
           Text(
             model.description,
@@ -254,8 +275,33 @@ class _ModelCard extends StatelessWidget {
   }
 }
 
-class _PickCard extends StatelessWidget {
-  const _PickCard({required this.pick});
+/// Hàng phẳng trong một thẻ, không mỗi mã một thẻ (DESIGN.md mục 4).
+class _PickList extends StatelessWidget {
+  const _PickList(this.picks);
+
+  final List<RankingPick> picks;
+
+  @override
+  Widget build(BuildContext context) => NeuSectionCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (final (i, pick) in picks.indexed)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: i > 0
+                  ? Border(top: BorderSide(color: context.palette.outline))
+                  : null,
+            ),
+            child: _PickRow(pick: pick),
+          ),
+      ],
+    ),
+  );
+}
+
+class _PickRow extends StatelessWidget {
+  const _PickRow({required this.pick});
 
   final RankingPick pick;
 
@@ -270,59 +316,57 @@ class _PickCard extends StatelessWidget {
         : pick.total == null
         ? '#$rank'
         : l10n.rankingPosition('$rank', '${pick.total}');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => context.push('/stocks/${pick.code}'),
-        child: NeuSectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    pick.code,
-                    style: AppTextStyles.headline.copyWith(
-                      color: palette.textPrimary,
-                    ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push('/stocks/${pick.code}'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  pick.code,
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.textPrimary,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      pick.name ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    position,
-                    style: AppTextStyles.labelNumber.copyWith(
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    pick.name ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(
                       color: palette.textSecondary,
                     ),
                   ),
-                ],
-              ),
-              if (pick.reasons.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    for (final reason in pick.reasons)
-                      Text(
-                        '${reason.up ? '▲' : '▼'} ${reason.factor}',
-                        style: AppTextStyles.caption.copyWith(
-                          color: reason.up ? market.up : market.down,
-                        ),
-                      ),
-                  ],
+                ),
+                Text(
+                  position,
+                  style: AppTextStyles.labelNumber.copyWith(
+                    color: palette.textSecondary,
+                  ),
                 ),
               ],
+            ),
+            if (pick.reasons.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final reason in pick.reasons)
+                    Text(
+                      '${reason.up ? '▲' : '▼'} ${reason.factor}',
+                      style: AppTextStyles.caption.copyWith(
+                        color: reason.up ? market.up : market.down,
+                      ),
+                    ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

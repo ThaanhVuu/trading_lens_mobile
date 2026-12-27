@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -221,7 +223,10 @@ class _Summary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.portfolioValue, style: caption),
+          SectionTitle(
+            l10n.portfolioValue,
+            terms: const [MarketTerm.practice, MarketTerm.risk],
+          ),
           Text(
             MarketFormat.price(data.marketValue, withUnit: true),
             style: AppTextStyles.displayPrice.copyWith(

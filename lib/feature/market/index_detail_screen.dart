@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
+import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/state/request_status.dart';
@@ -104,7 +106,9 @@ class _IndexDetailBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: AppSpacing.md,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       MarketFormat.indexValue(state.value),
@@ -112,13 +116,20 @@ class _IndexDetailBody extends StatelessWidget {
                         color: palette.accent,
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ChangeChip(
-                      changePct: changePct,
-                      direction: MarketFormat.resolveDirection(
+                    IntrinsicWidth(
+                      child: ChangeChip(
                         changePct: changePct,
+                        direction: MarketFormat.resolveDirection(
+                          changePct: changePct,
+                        ),
                       ),
-                      height: 20,
+                    ),
+                    const HintTap(
+                      terms: [MarketTerm.marketIndex],
+                      child: SizedBox.square(
+                        dimension: AppSizes.minTouch,
+                        child: HintIcon(),
+                      ),
                     ),
                   ],
                 ),
@@ -143,10 +154,15 @@ class _IndexDetailBody extends StatelessWidget {
                         state.candles[state.candles.length ~/ 2],
                         state.candles.last,
                       ])
-                        Text(
-                          MarketFormat.isoDate(apiDate(c.date)),
-                          style: AppTextStyles.caption.copyWith(
-                            color: palette.textSecondary,
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              MarketFormat.isoDate(apiDate(c.date)),
+                              style: AppTextStyles.caption.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -155,7 +171,7 @@ class _IndexDetailBody extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
           NeuSectionCard(
             padding: EdgeInsets.zero,
             child: Column(

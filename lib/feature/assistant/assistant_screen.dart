@@ -4,6 +4,7 @@ import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_box.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
@@ -138,7 +139,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           if (_exchanges.isEmpty) _suggestions(context),
                           for (final exchange in _exchanges) ...[
                             _QuestionBubble(exchange.question),
-                            const SizedBox(height: AppSpacing.sm),
+                            const SizedBox(height: AppSpacing.md),
                             _reply(context, exchange),
                             const SizedBox(height: AppSpacing.lg),
                           ],
@@ -214,17 +215,25 @@ class _AssistantScreenState extends State<AssistantScreen> {
         onRetry: () => _ask(exchange),
       );
     }
-    return Row(
-      children: [
-        const CupertinoActivityIndicator(),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          l10n.assistantThinking,
-          style: AppTextStyles.label.copyWith(
-            color: context.palette.textSecondary,
-          ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: NeuSectionCard(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CupertinoActivityIndicator(),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                l10n.assistantThinking,
+                style: AppTextStyles.label.copyWith(
+                  color: context.palette.textSecondary,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -309,17 +318,16 @@ class _QuestionBubble extends StatelessWidget {
       alignment: Alignment.centerRight,
       child: Padding(
         padding: const EdgeInsets.only(left: AppSpacing.xl),
-        child: NeuInset(
-          radius: AppRadius.md,
+        child: NeuBox(
+          depth: 4,
+          color: context.palette.accent,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
           child: Text(
             question,
-            style: AppTextStyles.body.copyWith(
-              color: context.palette.textPrimary,
-            ),
+            style: AppTextStyles.body.copyWith(color: context.palette.onAccent),
           ),
         ),
       ),
@@ -334,74 +342,84 @@ class _AnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasFacts =
+        data.symbols.isNotEmpty ||
+        data.market != null ||
+        data.portfolio != null;
+    // Bảng và biểu đồ cần hết chiều ngang; chỉ có chữ thì chừa lề phải như tin nhắn.
+    final wide =
+        data.table != null || data.study != null || data.months != null;
+    return Padding(
+      padding: EdgeInsets.only(right: wide ? 0 : AppSpacing.xl),
+      child: NeuSectionCard(child: _content(context, hasFacts)),
+    );
+  }
+
+  Widget _content(BuildContext context, bool hasFacts) {
     final l10n = context.l10n;
     final palette = context.palette;
     final market = data.market;
     final portfolio = data.portfolio;
-    final hasFacts =
-        data.symbols.isNotEmpty || market != null || portfolio != null;
-    return NeuSectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          data.answer,
+          style: AppTextStyles.body.copyWith(color: palette.textPrimary),
+        ),
+        if (data.table case final table?) ResultTableView(table),
+        if (data.study case final study?) SignalStudyView(study),
+        if (data.months case final months?) MonthStatsView(months),
+        if (hasFacts) ...[
+          const SizedBox(height: AppSpacing.md),
           Text(
-            data.answer,
-            style: AppTextStyles.body.copyWith(color: palette.textPrimary),
+            l10n.assistantSources,
+            style: AppTextStyles.label.copyWith(
+              color: palette.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          if (data.table case final table?) ResultTableView(table),
-          if (data.study case final study?) SignalStudyView(study),
-          if (data.months case final months?) MonthStatsView(months),
-          if (hasFacts) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.assistantSources,
-              style: AppTextStyles.label.copyWith(
-                color: palette.textSecondary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-          for (final s in data.symbols)
-            _FactRow(
-              title: s.symbol,
-              value: MarketFormat.price(s.close, withUnit: true),
-              changePct: s.changePct,
-              onTap: () => context.push('/stocks/${s.symbol}'),
-              details: [
-                l10n.assistantSession(MarketFormat.isoDate(s.priceDate)),
-                if (s.pe != null) 'P/E ${MarketFormat.decimal(s.pe, 1)}',
-                if (s.pb != null) 'P/B ${MarketFormat.decimal(s.pb)}',
-                if (s.roePct != null)
-                  'ROE ${MarketFormat.decimal(s.roePct, 1)} %',
-                if (s.rsi != null) 'RSI ${MarketFormat.decimal(s.rsi, 1)}',
-                if (s.rank != null)
-                  '${l10n.assistantRank} ${s.rank}/${s.rankTotal}',
-              ].join(' · '),
-            ),
-          if (market != null)
-            _FactRow(
-              title: 'VNINDEX',
-              value: MarketFormat.indexValue(market.vnindex),
-              changePct: market.changePct,
-              details: [
-                l10n.assistantSession(MarketFormat.isoDate(market.tradingDate)),
-                l10n.assistantBreadth(
-                  market.advancing,
-                  market.declining,
-                  market.unchanged,
-                ),
-              ].join(' · '),
-            ),
-          if (portfolio != null)
-            _FactRow(
-              title: l10n.portfolioTitle,
-              value: MarketFormat.price(portfolio.marketValue, withUnit: true),
-              onTap: () => context.push(AppRouter.portfolio),
-              details:
-                  '${l10n.portfolioPnl}: ${MarketFormat.signedInt(portfolio.pnl)} đ',
-            ),
         ],
-      ),
+        for (final s in data.symbols)
+          _FactRow(
+            title: s.symbol,
+            value: MarketFormat.price(s.close, withUnit: true),
+            changePct: s.changePct,
+            onTap: () => context.push('/stocks/${s.symbol}'),
+            details: [
+              l10n.assistantSession(MarketFormat.isoDate(s.priceDate)),
+              if (s.pe != null) 'P/E ${MarketFormat.decimal(s.pe, 1)}',
+              if (s.pb != null) 'P/B ${MarketFormat.decimal(s.pb)}',
+              if (s.roePct != null)
+                'ROE ${MarketFormat.decimal(s.roePct, 1)} %',
+              if (s.rsi != null) 'RSI ${MarketFormat.decimal(s.rsi, 1)}',
+              if (s.rank != null)
+                '${l10n.assistantRank} ${s.rank}/${s.rankTotal}',
+            ].join(' · '),
+          ),
+        if (market != null)
+          _FactRow(
+            title: 'VNINDEX',
+            value: MarketFormat.indexValue(market.vnindex),
+            changePct: market.changePct,
+            details: [
+              l10n.assistantSession(MarketFormat.isoDate(market.tradingDate)),
+              l10n.assistantBreadth(
+                market.advancing,
+                market.declining,
+                market.unchanged,
+              ),
+            ].join(' · '),
+          ),
+        if (portfolio != null)
+          _FactRow(
+            title: l10n.portfolioTitle,
+            value: MarketFormat.price(portfolio.marketValue, withUnit: true),
+            onTap: () => context.push(AppRouter.portfolio),
+            details:
+                '${l10n.portfolioPnl}: ${MarketFormat.signedInt(portfolio.pnl)} đ',
+          ),
+      ],
     );
   }
 }

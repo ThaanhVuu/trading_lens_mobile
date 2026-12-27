@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/handbook/handbook_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/simulate_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
@@ -57,6 +58,7 @@ abstract final class AppRouter {
   static const devices = '/devices';
   static const portfolio = '/portfolio';
   static const assistant = '/assistant';
+  static const handbook = '/handbook';
   static String assistantFor(String symbol) => '$assistant?symbol=$symbol';
 
   static const adminDashboard = '/admin/dashboard';
@@ -211,6 +213,10 @@ GoRouter createRouter() {
           signedIn: authSession.state.isAuthenticated,
           symbol: state.uri.queryParameters['symbol'],
         ),
+      ),
+      GoRoute(
+        path: AppRouter.handbook,
+        builder: (context, state) => const HandbookScreen(),
       ),
       GoRoute(
         path: AppRouter.portfolio,
