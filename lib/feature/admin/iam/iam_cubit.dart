@@ -289,7 +289,7 @@ class IamCubit extends Cubit<IamState> {
   );
 
   Future<bool> toggleGroupStatus(PermissionGroupItem group) {
-    final nextStatus = group.isActive ? 'LOCK' : 'ACTIVE';
+    final nextStatus = group.isLocked ? 'ACTIVE' : 'LOCK';
     return _runAction(
       () => _repository.updateGroupStatus(
         id: group.id,
@@ -297,11 +297,17 @@ class IamCubit extends Cubit<IamState> {
         version: group.version,
       ),
       successMessage: nextStatus == 'LOCK'
-          ? 'Đã khóa nhóm "${group.name}".'
-          : 'Đã mở khóa nhóm "${group.name}".',
+          ? 'Đã khóa nhóm "${group.name}" và các nhóm con.'
+          : 'Đã mở khóa nhóm "${group.name}". Nhóm con đang khóa cần mở riêng.',
       reloadGroups: true,
     );
   }
+
+  Future<bool> deleteGroup(PermissionGroupItem group) => _runAction(
+    () => _repository.deleteGroup(id: group.id, version: group.version),
+    successMessage: 'Đã xóa nhóm "${group.name}".',
+    reloadGroups: true,
+  );
 
   Future<bool> updateUser({
     required String id,

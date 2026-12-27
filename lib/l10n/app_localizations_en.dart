@@ -605,6 +605,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'permission_group_expired': 'This permission group has expired.',
       'permission_group_parent_null': 'Select a parent group.',
       'permission_group_parent_locked': 'The parent group is locked.',
+      'permission_group_has_children':
+          'This group still has child groups. Delete them first.',
+      'permission_group_default_undeletable':
+          'New accounts join this group, so it cannot be deleted.',
       'user_email_empty': 'Enter your email address.',
       'user_email_invalid': 'Enter a valid email address.',
       'user_email_immutable':

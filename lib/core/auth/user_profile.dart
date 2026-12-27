@@ -82,9 +82,11 @@ class UserProfile extends Equatable {
   bool get canAccessIamGroups =>
       hasPerm('IAM_PERMISSION_READ') ||
       hasPerm('IAM_PERMISSION_CREATE') ||
-      hasPerm('IAM_PERMISSION_UPDATE');
+      hasPerm('IAM_PERMISSION_UPDATE') ||
+      hasPerm('IAM_PERMISSION_DELETE');
   bool get canCreateIamGroups => hasPerm('IAM_PERMISSION_CREATE');
   bool get canUpdateIamGroups => hasPerm('IAM_PERMISSION_UPDATE');
+  bool get canDeleteIamGroups => hasPerm('IAM_PERMISSION_DELETE');
 
   bool get canAccessAdmin =>
       canAccessSync || canAccessIamUsers || canAccessIamGroups;

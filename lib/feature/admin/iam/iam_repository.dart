@@ -50,6 +50,9 @@ class PermissionGroupItem extends Equatable {
 
   bool get isActive => (status ?? 'ACTIVE').toUpperCase() == 'ACTIVE';
 
+  /// Nhóm hết hạn không phải nhóm bị khoá: mở khoá không làm nó hoạt động lại.
+  bool get isLocked => status?.toUpperCase() == 'LOCK';
+
   Set<String> get permissionCodes =>
       permissions.map((e) => e.code).where((e) => e.isNotEmpty).toSet();
 
@@ -321,6 +324,17 @@ class IamRepository {
       await _dio.patch<void>(
         ApiEndpoints.permissionGroupStatus(id),
         data: {'status': status, 'version': version},
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<void> deleteGroup({required String id, int? version}) async {
+    try {
+      await _dio.delete<void>(
+        ApiEndpoints.permissionGroupById(id),
+        queryParameters: {'version': ?version},
       );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);

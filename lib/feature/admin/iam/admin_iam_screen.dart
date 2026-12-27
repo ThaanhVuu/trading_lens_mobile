@@ -24,17 +24,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class AdminIamScreen extends StatelessWidget {
-  const AdminIamScreen({super.key});
+  const AdminIamScreen({super.key, this.repository});
+
+  /// Bỏ trống thì gọi máy chủ thật; test truyền bản giả.
+  final IamRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     final user = context.read<AuthSessionCubit>().state.user;
     return BlocProvider<IamCubit>(
-      create: (_) => IamCubit(IamRepository(getIt<Dio>()))
-        ..loadInitial(
-          loadGroupsTab: user?.canAccessIamGroups ?? true,
-          loadUsersTab: user?.canAccessIamUsers ?? true,
-        ),
+      create: (_) =>
+          IamCubit(repository ?? IamRepository(getIt<Dio>()))..loadInitial(
+            loadGroupsTab: user?.canAccessIamGroups ?? true,
+            loadUsersTab: user?.canAccessIamUsers ?? true,
+          ),
       child: const _AdminIamView(),
     );
   }
@@ -133,6 +136,8 @@ class _AdminIamViewState extends State<_AdminIamView> {
                           onEditGroup: (group) =>
                               _openEditGroupSheet(context, cubit, group),
                           onToggleStatus: cubit.toggleGroupStatus,
+                          onDeleteGroup: (group) =>
+                              _confirmDeleteGroup(context, cubit, group),
                         )
                       else
                         _UsersTab(
@@ -180,6 +185,45 @@ class _AdminIamViewState extends State<_AdminIamView> {
         onPressed: () => Navigator.of(dialogContext).pop(),
       ),
     );
+  }
+
+  Future<void> _confirmDeleteGroup(
+    BuildContext context,
+    IamCubit cubit,
+    PermissionGroupItem group,
+  ) async {
+    final hasChildren = cubit.state.groups.any((g) => g.parentId == group.id);
+    if (hasChildren) {
+      _showErrorDialog(
+        context,
+        message:
+            'Nhóm "${group.name}" còn nhóm con. Hãy xóa các nhóm con trước.',
+      );
+      return;
+    }
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text('Xóa nhóm "${group.name}"?'),
+        content: const Text(
+          'Mọi người trong nhóm sẽ mất quyền của nhóm này, bị đăng xuất và '
+          'nhận email thông báo. Ai không còn nhóm nào khác sẽ chuyển về nhóm '
+          'mặc định. Không thể hoàn tác.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Hủy'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Xóa nhóm'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await cubit.deleteGroup(group);
   }
 
   void _openCreateGroupSheet(
@@ -237,6 +281,9 @@ class _AdminIamViewState extends State<_AdminIamView> {
                 id: group.id,
                 name: name,
                 permissions: permissions,
+                // Form không sửa thời hạn, phải gửi lại để không bị xoá mất.
+                startsAt: group.startsAt,
+                expiresAt: group.expiresAt,
                 status: status,
                 version: group.version,
               );
@@ -431,6 +478,7 @@ class _GroupsTreeTab extends StatelessWidget {
     required this.onCreateChild,
     required this.onEditGroup,
     required this.onToggleStatus,
+    required this.onDeleteGroup,
   });
 
   final IamState state;
@@ -440,6 +488,7 @@ class _GroupsTreeTab extends StatelessWidget {
   final ValueChanged<PermissionGroupItem> onCreateChild;
   final ValueChanged<PermissionGroupItem> onEditGroup;
   final ValueChanged<PermissionGroupItem> onToggleStatus;
+  final ValueChanged<PermissionGroupItem> onDeleteGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -470,6 +519,7 @@ class _GroupsTreeTab extends StatelessWidget {
     final actorGroupIds = user?.permissionGroupIds ?? const <String>{};
     final canCreate = user?.canCreateIamGroups ?? false;
     final canUpdate = user?.canUpdateIamGroups ?? false;
+    final canDelete = user?.canDeleteIamGroups ?? false;
     final rows = _buildFlatTree(state.groups);
 
     return NeuSectionCard(
@@ -504,10 +554,15 @@ class _GroupsTreeTab extends StatelessWidget {
                   canUpdate &&
                   rows[i].group.parentId != null &&
                   rows[i].group.ancestors.any(actorGroupIds.contains),
+              canDelete:
+                  canDelete &&
+                  rows[i].group.parentId != null &&
+                  rows[i].group.ancestors.any(actorGroupIds.contains),
               busy: state.submitting,
               onAddChild: () => onCreateChild(rows[i].group),
               onEdit: () => onEditGroup(rows[i].group),
               onToggleStatus: () => onToggleStatus(rows[i].group),
+              onDelete: () => onDeleteGroup(rows[i].group),
             ),
           ],
         ],
@@ -522,20 +577,24 @@ class _FlatTreeRow extends StatelessWidget {
     required this.isOwnGroup,
     required this.canAddChild,
     required this.canManage,
+    required this.canDelete,
     required this.busy,
     required this.onAddChild,
     required this.onEdit,
     required this.onToggleStatus,
+    required this.onDelete,
   });
 
   final _TreeNodeRow row;
   final bool isOwnGroup;
   final bool canAddChild;
   final bool canManage;
+  final bool canDelete;
   final bool busy;
   final VoidCallback onAddChild;
   final VoidCallback onEdit;
   final VoidCallback onToggleStatus;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -586,7 +645,15 @@ class _FlatTreeRow extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      StatusBadge(label: statusStr, tone: tone),
+                      StatusBadge(
+                        label: switch (statusStr) {
+                          'ACTIVE' => 'Hoạt động',
+                          'LOCK' => 'Đã khóa',
+                          'EXPIRED' => 'Hết hạn',
+                          _ => statusStr,
+                        },
+                        tone: tone,
+                      ),
                       if (isOwnGroup)
                         NeuInset(
                           depth: 2,
@@ -614,7 +681,7 @@ class _FlatTreeRow extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (canAddChild || canManage) ...[
+                  if (canAddChild || canManage || canDelete) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -633,13 +700,19 @@ class _FlatTreeRow extends StatelessWidget {
                             onTap: busy ? null : onEdit,
                           ),
                           _InlineActionLink(
-                            label: group.isActive ? 'Khóa' : 'Mở',
-                            color: group.isActive
-                                ? palette.danger
-                                : palette.statusSuccess,
+                            label: group.isLocked ? 'Mở khóa' : 'Khóa',
+                            color: group.isLocked
+                                ? palette.statusSuccess
+                                : palette.danger,
                             onTap: busy ? null : onToggleStatus,
                           ),
                         ],
+                        if (canDelete)
+                          _InlineActionLink(
+                            label: 'Xóa',
+                            color: palette.danger,
+                            onTap: busy ? null : onDelete,
+                          ),
                       ],
                     ),
                   ],

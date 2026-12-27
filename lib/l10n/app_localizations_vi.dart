@@ -604,6 +604,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'permission_group_expired': 'Nhóm quyền đã hết hạn.',
       'permission_group_parent_null': 'Vui lòng chọn nhóm cha.',
       'permission_group_parent_locked': 'Nhóm cha đã bị khóa.',
+      'permission_group_has_children':
+          'Nhóm này còn nhóm con. Hãy xóa các nhóm con trước.',
+      'permission_group_default_undeletable':
+          'Đây là nhóm mặc định của tài khoản mới nên không thể xóa.',
       'user_email_empty': 'Vui lòng nhập email.',
       'user_email_invalid': 'Vui lòng nhập địa chỉ email hợp lệ.',
       'user_email_immutable':
