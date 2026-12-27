@@ -2,10 +2,17 @@ import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
+import 'package:byte_trading_mobile/core/widget/status_badge.dart';
 import 'package:byte_trading_mobile/feature/overview/article_screen.dart';
 import 'package:byte_trading_mobile/feature/overview/calendar_detail_screen.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+
+StatusTone sentimentTone(String? sentiment) => switch (sentiment) {
+  'POSITIVE' => StatusTone.success,
+  'NEGATIVE' => StatusTone.danger,
+  _ => StatusTone.neutral,
+};
 
 /// Một bài báo; bấm để đọc ngay trong app.
 class NewsTile extends StatelessWidget {
@@ -39,13 +46,26 @@ class NewsTile extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            if (item.published != null)
-              Text(
-                MarketFormat.dateTime(item.published),
-                style: AppTextStyles.caption.copyWith(
-                  color: palette.textSecondary,
-                ),
-              ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (item.published != null)
+                  Text(
+                    MarketFormat.dateTime(item.published),
+                    style: AppTextStyles.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                for (final s in item.symbols)
+                  StatusBadge(
+                    label: s.symbol,
+                    tone: sentimentTone(s.sentiment),
+                  ),
+              ],
+            ),
           ],
         ),
       ),

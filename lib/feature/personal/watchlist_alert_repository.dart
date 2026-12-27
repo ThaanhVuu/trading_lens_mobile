@@ -76,6 +76,43 @@ String alertOperatorSymbol(String operator) => switch (operator) {
   _ => operator,
 };
 
+class AlertCondition {
+  const AlertCondition(
+    this.metric,
+    this.operator,
+    this.threshold, [
+    this.observed,
+  ]);
+
+  final String metric;
+  final String operator;
+  final double threshold;
+
+  /// Chỉ có trong lịch sử.
+  final double? observed;
+
+  static List<AlertCondition> listFrom(Object? json) => [
+    for (final c in json as List? ?? const [])
+      if (c is Map)
+        AlertCondition(
+          c['metric']?.toString() ?? '',
+          c['operator']?.toString() ?? 'GTE',
+          (c['threshold'] as num?)?.toDouble() ?? 0,
+          (c['observedValue'] as num?)?.toDouble(),
+        ),
+  ];
+
+  /// Chỉ có xảy ra hay không, không có ngưỡng.
+  static bool isEvent(String metric) =>
+      const {'MACD_CROSS_UP', 'MACD_CROSS_DOWN', 'NEWS'}.contains(metric);
+
+  Map<String, dynamic> toJson() => {
+    'metric': metric,
+    'operator': operator,
+    'threshold': threshold,
+  };
+}
+
 class PriceAlert {
   const PriceAlert({
     required this.id,
@@ -87,6 +124,7 @@ class PriceAlert {
     this.note,
     this.createdAt,
     this.triggeredAt,
+    this.extra = const [],
   });
 
   final String id;
@@ -98,6 +136,7 @@ class PriceAlert {
   final String? note;
   final DateTime? createdAt;
   final DateTime? triggeredAt;
+  final List<AlertCondition> extra;
 
   factory PriceAlert.fromJson(Map<String, dynamic> json) => PriceAlert(
     id: json['id']?.toString() ?? '',
@@ -113,6 +152,7 @@ class PriceAlert {
     triggeredAt: json['triggeredAt'] is String
         ? DateTime.tryParse(json['triggeredAt'] as String)
         : null,
+    extra: AlertCondition.listFrom(json['extra']),
   );
 }
 
@@ -127,6 +167,7 @@ class AlertEvent {
     required this.observedValue,
     this.tradingDate,
     this.triggeredAt,
+    this.extra = const [],
   });
 
   final String id;
@@ -138,6 +179,7 @@ class AlertEvent {
   final double observedValue;
   final String? tradingDate;
   final DateTime? triggeredAt;
+  final List<AlertCondition> extra;
 
   factory AlertEvent.fromJson(Map<String, dynamic> json) => AlertEvent(
     id: json['id']?.toString() ?? '',
@@ -151,6 +193,7 @@ class AlertEvent {
     triggeredAt: json['triggeredAt'] is String
         ? DateTime.tryParse(json['triggeredAt'] as String)
         : null,
+    extra: AlertCondition.listFrom(json['extra']),
   );
 }
 
@@ -244,6 +287,7 @@ class WatchlistAlertRepository {
     required String operator,
     required double threshold,
     String? note,
+    List<AlertCondition> extra = const [],
   }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
@@ -254,6 +298,7 @@ class WatchlistAlertRepository {
           'operator': operator,
           'threshold': threshold,
           if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+          if (extra.isNotEmpty) 'extra': [for (final c in extra) c.toJson()],
         },
       );
       return PriceAlert.fromJson(res.data ?? const {});

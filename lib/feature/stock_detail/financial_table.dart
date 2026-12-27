@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -164,40 +166,47 @@ class _FinancialTableState extends State<FinancialTable> {
                 ),
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final period in table.periods)
-                        SizedBox(
-                          width: _columnWidth,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              cell(
-                                Text(
-                                  _periodLabel(period, widget.quarterly),
-                                  style: header,
-                                ),
-                              ),
-                              for (final line in table.lines)
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final period in table.periods)
+                          SizedBox(
+                            // Ít kỳ thì giãn ra hết chiều ngang, nhiều kỳ thì cuộn.
+                            width: math.max(
+                              _columnWidth,
+                              box.maxWidth / table.periods.length,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
                                 cell(
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      formatStatementAmount(
-                                        line.amounts[period],
-                                      ),
-                                      style: AppTextStyles.labelNumber.copyWith(
-                                        color: palette.textPrimary,
+                                  Text(
+                                    _periodLabel(period, widget.quarterly),
+                                    style: header,
+                                  ),
+                                ),
+                                for (final line in table.lines)
+                                  cell(
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        formatStatementAmount(
+                                          line.amounts[period],
+                                        ),
+                                        style: AppTextStyles.labelNumber
+                                            .copyWith(
+                                              color: palette.textPrimary,
+                                            ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

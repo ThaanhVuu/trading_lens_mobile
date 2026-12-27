@@ -18,6 +18,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
+import 'package:byte_trading_mobile/feature/personal/alert_text.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_picker_sheet.dart';
@@ -478,7 +479,7 @@ class _AlertsTab extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${ev.symbol} · ${ev.metric} ${alertOperatorSymbol(ev.operator)} ${ev.threshold} (${context.l10n.actualValue}: ${ev.observedValue})',
+                            '${ev.symbol} · ${[AlertCondition(ev.metric, ev.operator, ev.threshold, ev.observedValue), ...ev.extra].map((c) => alertConditionText(l10n, c)).join(' + ')}',
                             style: AppTextStyles.labelNumber.copyWith(
                               color: palette.textPrimary,
                             ),
@@ -554,7 +555,7 @@ class _AlertRow extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  '${alert.metric} ${alertOperatorSymbol(alert.operator)} ${alert.threshold}'
+                  '${[AlertCondition(alert.metric, alert.operator, alert.threshold), ...alert.extra].map((c) => alertConditionText(context.l10n, c)).join(' + ')}'
                   '${alert.note != null && alert.note!.isNotEmpty ? ' · ${alert.note}' : ''}',
                   style: AppTextStyles.caption.copyWith(
                     color: palette.textSecondary,

@@ -76,6 +76,7 @@ abstract final class ApiEndpoints {
   static String stockStatements(String code) =>
       '/market/symbols/$code/statements';
   static String stockEvents(String code) => '/market/symbols/$code/events';
+  static String stockNews(String code) => '/market/symbols/$code/news';
   static String stockShares(String code) => '/market/symbols/$code/shares';
   static const backtest = '/market/backtest';
   static String stockSimulate(String code) => '/market/symbols/$code/simulate';
@@ -89,6 +90,13 @@ abstract final class ApiEndpoints {
   static String watchlistSymbols(String id) => '/market/watchlists/$id/symbols';
   static String watchlistSymbol(String id, String code) =>
       '/market/watchlists/$id/symbols/$code';
+
+  static const portfolio = '/market/portfolio';
+  static const portfolioHistory = '/market/portfolio/history';
+  static const portfolioTrades = '/market/portfolio/trades';
+  static String portfolioTrade(String id) => '/market/portfolio/trades/$id';
+
+  static const assistantAsk = '/market/assistant/ask';
 
   static const telegramLink = '/notification/telegram/link';
 

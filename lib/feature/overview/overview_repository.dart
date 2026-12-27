@@ -476,11 +476,23 @@ class HeatmapData {
 }
 
 class NewsItem {
-  const NewsItem({required this.title, required this.link, this.published});
+  const NewsItem({
+    required this.title,
+    required this.link,
+    this.published,
+    this.summary,
+    this.sentiment,
+    this.symbols = const [],
+  });
 
   final String title;
   final String link;
   final DateTime? published;
+
+  /// Null khi máy chủ chưa phân tích tin này.
+  final String? summary;
+  final String? sentiment;
+  final List<({String symbol, String sentiment})> symbols;
 
   factory NewsItem.fromJson(Map<String, dynamic> json) => NewsItem(
     title: json['title']?.toString() ?? '',
@@ -488,6 +500,16 @@ class NewsItem {
     published: json['published'] is String
         ? DateTime.tryParse(json['published'] as String)
         : null,
+    summary: json['summary']?.toString(),
+    sentiment: json['sentiment']?.toString(),
+    symbols: [
+      for (final s in json['symbols'] as List? ?? const [])
+        if (s is Map)
+          (
+            symbol: s['symbol']?.toString() ?? '',
+            sentiment: s['sentiment']?.toString() ?? 'NEUTRAL',
+          ),
+    ],
   );
 }
 
@@ -643,6 +665,21 @@ class OverviewRepository {
       final res = await _dio.get<List<dynamic>>(
         ApiEndpoints.news,
         queryParameters: {'limit': limit, 'page': page},
+      );
+      return (res.data ?? const [])
+          .whereType<Map>()
+          .map((e) => NewsItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<NewsItem>> fetchNewsOf(String code) async {
+    try {
+      final res = await _dio.get<List<dynamic>>(
+        ApiEndpoints.stockNews(code.toUpperCase()),
+        queryParameters: {'limit': 5},
       );
       return (res.data ?? const [])
           .whereType<Map>()

@@ -1173,7 +1173,7 @@ abstract class AppLocalizations {
   /// Translated error messages keyed by backend error code.
   ///
   /// In en, this message translates to:
-  /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} other{Something went wrong. Please try again.}}'**
+  /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} market_assistant_limit{No questions left today. Please come back tomorrow.} market_assistant_busy{The assistant is busy. Please try again in a minute.} market_assistant_unavailable{The assistant is not available. Please try again later.} market_portfolio_not_enough_shares{Not enough shares to sell on that date.} market_symbol_data_not_found{No price data for this symbol.} other{Something went wrong. Please try again.}}'**
   String apiError(String code);
 
   /// No description provided for @rankingTitle.
@@ -2519,6 +2519,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No ML/DL signal for this symbol on that date. Rankings start in 2021, price forecasts in 2026, and only liquid symbols are scored.'**
   String get simNoMl;
+
+  /// No description provided for @simGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are these signals?'**
+  String get simGuideTitle;
+
+  /// No description provided for @simGuideSma.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares the 10-session average price with the 30-session one on the buy date. 10 above 30 means buy, otherwise stay out.'**
+  String get simGuideSma;
+
+  /// No description provided for @simGuideEma.
+  ///
+  /// In en, this message translates to:
+  /// **'Like SMA but weighs recent sessions more, so it changes its mind sooner and is also wrong more easily.'**
+  String get simGuideEma;
+
+  /// No description provided for @simGuideMacd.
+  ///
+  /// In en, this message translates to:
+  /// **'Measures momentum. MACD line above its signal line means buy, otherwise stay out.'**
+  String get simGuideMacd;
+
+  /// No description provided for @simGuideRsi.
+  ///
+  /// In en, this message translates to:
+  /// **'From 0 to 100. 30 or below (oversold) means buy, 70 or above (overbought) means stay out, in between is no call.'**
+  String get simGuideRsi;
+
+  /// No description provided for @simGuideForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price forecast (ML)'**
+  String get simGuideForecastTitle;
+
+  /// No description provided for @simGuideForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'A machine learning model predicts the price after 1, 3 and 7 sessions. Each is judged at its own session, not the one you are viewing. Available from 2026 only.'**
+  String get simGuideForecast;
+
+  /// No description provided for @simGuideRankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking (ML and DL)'**
+  String get simGuideRankTitle;
+
+  /// No description provided for @simGuideRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Models score the liquid symbols and rank them from 1. Top 10 means buy; outside it is no call, which does not mean bad.'**
+  String get simGuideRank;
+
+  /// No description provided for @simGuideModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The models'**
+  String get simGuideModelsTitle;
+
+  /// No description provided for @simGuideModels.
+  ///
+  /// In en, this message translates to:
+  /// **'LightGBM: decision trees on price and volume. \"Financial reports\": adds ROE, growth and leverage. DL: a neural network reading 20 sessions of prices. \"News\": also reads headlines.'**
+  String get simGuideModels;
+
+  /// No description provided for @simGuideReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the result'**
+  String get simGuideReadTitle;
+
+  /// No description provided for @simGuideRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is what you would gain or lose by following it; stay out or no call gives 0. \"Right\" means it said buy and you profited, or said stay out and the price did not rise. Being right once does not make a signal good.'**
+  String get simGuideRead;
+
+  /// No description provided for @portfolioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual portfolio'**
+  String get portfolioTitle;
+
+  /// No description provided for @portfolioAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a trade'**
+  String get portfolioAdd;
+
+  /// No description provided for @portfolioBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get portfolioBuy;
+
+  /// No description provided for @portfolioSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get portfolioSell;
+
+  /// No description provided for @portfolioValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get portfolioValue;
+
+  /// No description provided for @portfolioPnl.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profit/loss'**
+  String get portfolioPnl;
+
+  /// No description provided for @portfolioRealized.
+  ///
+  /// In en, this message translates to:
+  /// **'Realized'**
+  String get portfolioRealized;
+
+  /// No description provided for @portfolioEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No trades yet. Record your first buy to track profit and loss.'**
+  String get portfolioEmpty;
+
+  /// No description provided for @portfolioQuantityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of shares'**
+  String get portfolioQuantityHint;
+
+  /// No description provided for @portfolioPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (blank: market price that day)'**
+  String get portfolioPriceHint;
+
+  /// No description provided for @portfolioToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get portfolioToday;
+
+  /// No description provided for @portfolioPositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get portfolioPositions;
+
+  /// No description provided for @portfolioTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade history'**
+  String get portfolioTrades;
+
+  /// No description provided for @portfolioHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} shares · cost {cost}'**
+  String portfolioHolding(String quantity, String cost);
+
+  /// No description provided for @portfolioChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit/loss by day'**
+  String get portfolioChart;
+
+  /// No description provided for @portfolioLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Colored line: portfolio. Gray line: same money in VNINDEX ({index}).'**
+  String portfolioLegend(String index);
+
+  /// No description provided for @portfolioNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated only, no real orders. Includes a 0.15% fee each way and 0.1% sales tax. Dividends and splits are not included.'**
+  String get portfolioNote;
+
+  /// No description provided for @portfolioDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this trade?'**
+  String get portfolioDeleteAsk;
+
+  /// No description provided for @alertMetricPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get alertMetricPrice;
+
+  /// No description provided for @alertMetricVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get alertMetricVolume;
+
+  /// No description provided for @alertMetricChange.
+  ///
+  /// In en, this message translates to:
+  /// **'% change'**
+  String get alertMetricChange;
+
+  /// No description provided for @alertMetricRsi.
+  ///
+  /// In en, this message translates to:
+  /// **'RSI'**
+  String get alertMetricRsi;
+
+  /// No description provided for @alertMetricVolumeRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume / 20-day avg'**
+  String get alertMetricVolumeRatio;
+
+  /// No description provided for @alertMetricMacdUp.
+  ///
+  /// In en, this message translates to:
+  /// **'MACD crosses up'**
+  String get alertMetricMacdUp;
+
+  /// No description provided for @alertMetricMacdDown.
+  ///
+  /// In en, this message translates to:
+  /// **'MACD crosses down'**
+  String get alertMetricMacdDown;
+
+  /// No description provided for @alertMetricNews.
+  ///
+  /// In en, this message translates to:
+  /// **'New article'**
+  String get alertMetricNews;
+
+  /// No description provided for @alertAddCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add condition'**
+  String get alertAddCondition;
+
+  /// No description provided for @alertAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts only when every condition holds.'**
+  String get alertAllHint;
+
+  /// No description provided for @alertRatioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple (e.g. 2)'**
+  String get alertRatioHint;
+
+  /// No description provided for @newsRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related news'**
+  String get newsRelated;
+
+  /// No description provided for @newsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'AI summary'**
+  String get newsSummary;
+
+  /// No description provided for @newsPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive'**
+  String get newsPositive;
+
+  /// No description provided for @newsNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative'**
+  String get newsNegative;
+
+  /// No description provided for @newsNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get newsNeutral;
+
+  /// No description provided for @newsAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can be wrong. Read the full article before deciding.'**
+  String get newsAiNote;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about stocks, the market and your virtual portfolio'**
+  String get assistantEntrySubtitle;
+
+  /// No description provided for @assistantHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about a stock or the market'**
+  String get assistantHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @assistantIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant answers only from data in the app.'**
+  String get assistantIntro;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the data…'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantNote.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can be wrong. Check it against the source data under each answer. Not investment advice.'**
+  String get assistantNote;
+
+  /// No description provided for @assistantRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions left today'**
+  String assistantRemaining(int count);
+
+  /// No description provided for @assistantRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get assistantRetry;
+
+  /// No description provided for @assistantSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Source data'**
+  String get assistantSources;
+
+  /// No description provided for @assistantSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {date}'**
+  String assistantSession(String date);
+
+  /// No description provided for @assistantRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get assistantRank;
+
+  /// No description provided for @assistantBreadth.
+  ///
+  /// In en, this message translates to:
+  /// **'{up} up, {down} down, {flat} unchanged'**
+  String assistantBreadth(int up, int down, int flat);
+
+  /// No description provided for @assistantAskMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'How is the market today?'**
+  String get assistantAskMarket;
+
+  /// No description provided for @assistantAskCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare FPT and HPG'**
+  String get assistantAskCompare;
+
+  /// No description provided for @assistantAskPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'How is my portfolio doing?'**
+  String get assistantAskPortfolio;
+
+  /// No description provided for @assistantAskOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'What stands out about {symbol}?'**
+  String assistantAskOverview(String symbol);
+
+  /// No description provided for @assistantAskRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does {symbol} have its current rank?'**
+  String assistantAskRank(String symbol);
+
+  /// No description provided for @assistantAskNews.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent news about {symbol}'**
+  String assistantAskNews(String symbol);
+
+  /// No description provided for @assistantAskScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Which stocks have P/E under 10 and ROE above 15%?'**
+  String get assistantAskScreen;
+
+  /// No description provided for @assistantAskTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Is buying when RSI is below 30 profitable?'**
+  String get assistantAskTest;
+
+  /// No description provided for @assistantAskMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Which months does VNINDEX usually rise?'**
+  String get assistantAskMonth;
+
+  /// No description provided for @assistantAskStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'What usually happens after {symbol} falls 5 sessions in a row?'**
+  String assistantAskStreak(String symbol);
+
+  /// No description provided for @assistantMoreRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {count} rows are shown.'**
+  String assistantMoreRows(int count);
+
+  /// No description provided for @assistantPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'P/E, ROE, EPS, revenue and profit use the last 4 quarters, or the latest annual report when quarters are missing.'**
+  String get assistantPeriods;
+
+  /// No description provided for @assistantSql.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the query'**
+  String get assistantSql;
+
+  /// No description provided for @assistantNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching rows.'**
+  String get assistantNoRows;
+
+  /// No description provided for @studyScope.
+  ///
+  /// In en, this message translates to:
+  /// **'All liquid HOSE and HNX stocks'**
+  String get studyScope;
+
+  /// No description provided for @studyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'{conditions}. Buy the next session, hold {sessions} sessions.'**
+  String studyRule(String conditions, int sessions);
+
+  /// No description provided for @studyTrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurrences'**
+  String get studyTrades;
+
+  /// No description provided for @studyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average return'**
+  String get studyAverage;
+
+  /// No description provided for @studyAfterCost.
+  ///
+  /// In en, this message translates to:
+  /// **'After fees and tax'**
+  String get studyAfterCost;
+
+  /// No description provided for @studyWinRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with a gain'**
+  String get studyWinRate;
+
+  /// No description provided for @studyBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying on any day'**
+  String get studyBaseline;
+
+  /// No description provided for @studyIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'VNINDEX, same periods'**
+  String get studyIndex;
+
+  /// No description provided for @studyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Best / worst'**
+  String get studyRange;
+
+  /// No description provided for @studyYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Average by year'**
+  String get studyYears;
+
+  /// No description provided for @studyVerdictFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Too few cases to conclude'**
+  String get studyVerdictFew;
+
+  /// No description provided for @studyVerdictNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear difference'**
+  String get studyVerdictNone;
+
+  /// No description provided for @studyVerdictBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Better than any day'**
+  String get studyVerdictBetter;
+
+  /// No description provided for @studyVerdictWorse.
+  ///
+  /// In en, this message translates to:
+  /// **'Worse than any day'**
+  String get studyVerdictWorse;
+
+  /// No description provided for @studyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Data since 2016, excluding cash dividends and cases that cross a split date. The past does not guarantee the future.'**
+  String get studyNote;
+
+  /// No description provided for @studyMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month}'**
+  String studyMonth(int month);
+
+  /// No description provided for @studyMonthUp.
+  ///
+  /// In en, this message translates to:
+  /// **'up {up}/{years} years'**
+  String studyMonthUp(int up, int years);
 }
 
 class _AppLocalizationsDelegate

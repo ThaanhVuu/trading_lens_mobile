@@ -14,6 +14,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/stock_detail/indicator_guide.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -407,6 +408,28 @@ class _SimulateScreenState extends State<SimulateScreen> {
             style: AppTextStyles.headline.copyWith(
               color: palette.textPrimary,
               fontSize: 15,
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => showSignalGuide(context),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    CupertinoIcons.question_circle,
+                    size: 16,
+                    color: palette.accent,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    l10n.simGuideTitle,
+                    style: AppTextStyles.label.copyWith(color: palette.accent),
+                  ),
+                ],
+              ),
             ),
           ),
           for (final signal in sim.signals) row(signal),

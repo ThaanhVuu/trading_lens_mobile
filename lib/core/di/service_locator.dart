@@ -24,6 +24,8 @@ import 'package:byte_trading_mobile/feature/personal/device_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_cubit.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:byte_trading_mobile/feature/portfolio/portfolio_repository.dart';
+import 'package:byte_trading_mobile/feature/assistant/assistant_repository.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_repository.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
@@ -79,6 +81,8 @@ Future<void> setupServiceLocator() async {
     WatchlistAlertRepository(dio),
   );
   getIt.registerSingleton<SyncRepository>(SyncRepository(dio));
+  getIt.registerSingleton<PortfolioRepository>(PortfolioRepository(dio));
+  getIt.registerSingleton<AssistantRepository>(AssistantRepository(dio));
   getIt.registerSingleton<RankingRepository>(RankingRepository(dio));
   getIt.registerSingleton<ForecastRepository>(ForecastRepository(dio));
   getIt.registerSingleton<SystemRepository>(SystemRepository(dio));

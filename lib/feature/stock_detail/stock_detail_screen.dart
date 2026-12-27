@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/util/timeframe_label.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
@@ -25,6 +26,10 @@ import 'package:byte_trading_mobile/feature/stock_detail/indicator_guide.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
+import 'package:byte_trading_mobile/feature/overview/related_news_card.dart';
+import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
+import 'package:byte_trading_mobile/feature/portfolio/portfolio_repository.dart';
+import 'package:byte_trading_mobile/feature/portfolio/trade_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -397,6 +402,37 @@ class StockDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
+                      NeuPressable(
+                        height: AppSizes.buttonHeight,
+                        radius: AppRadius.pill,
+                        onPressed: () => showTradeSheet(
+                          context,
+                          repository: getIt<PortfolioRepository>(),
+                          symbol: detail.code,
+                        ),
+                        child: Text(
+                          '+ ${l10n.portfolioTitle}',
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      NeuPressable(
+                        height: AppSizes.buttonHeight,
+                        radius: AppRadius.pill,
+                        onPressed: () =>
+                            context.push(AppRouter.assistantFor(detail.code)),
+                        child: Text(
+                          l10n.assistantTitle,
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       const DisclaimerFooter(),
                     ],
                   ),
@@ -451,6 +487,11 @@ class StockDetailScreen extends StatelessWidget {
                   key: ValueKey('forecast-${detail.code}'),
                   code: detail.code,
                   repository: getIt<ForecastRepository>(),
+                ),
+                RelatedNewsCard(
+                  key: ValueKey('news-${detail.code}'),
+                  code: detail.code,
+                  repository: getIt<OverviewRepository>(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 NeuSegmentedGroove<int>(

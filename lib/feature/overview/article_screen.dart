@@ -5,6 +5,9 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
+import 'package:byte_trading_mobile/core/widget/status_badge.dart';
+import 'package:byte_trading_mobile/feature/overview/news_tiles.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -81,6 +84,51 @@ class _ArticleScreenState extends State<ArticleScreen> {
               Text(
                 MarketFormat.dateTime(widget.item.published),
                 style: caption,
+              ),
+            ],
+            if (widget.item.summary case final summary?) ...[
+              const SizedBox(height: AppSpacing.md),
+              NeuSectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          l10n.newsSummary,
+                          style: AppTextStyles.headline.copyWith(
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        StatusBadge(
+                          label: switch (widget.item.sentiment) {
+                            'POSITIVE' => l10n.newsPositive,
+                            'NEGATIVE' => l10n.newsNegative,
+                            _ => l10n.newsNeutral,
+                          },
+                          tone: sentimentTone(widget.item.sentiment),
+                        ),
+                        for (final s in widget.item.symbols)
+                          StatusBadge(
+                            label: s.symbol,
+                            tone: sentimentTone(s.sentiment),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      summary,
+                      style: AppTextStyles.body.copyWith(
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(l10n.newsAiNote, style: caption),
+                  ],
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.md),

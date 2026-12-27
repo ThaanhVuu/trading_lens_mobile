@@ -21,51 +21,84 @@ List<(String, String)> _below(AppLocalizations l10n) => [
 ];
 
 /// Giải thích chỉ báo bằng lời thường, cho người không chuyên.
-Future<void> showIndicatorGuide(
-  BuildContext context,
-) => showNeuBottomSheet<void>(
-  context: context,
-  title: context.l10n.guideTitle,
-  builder: (ctx) {
-    final palette = ctx.palette;
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Text(
-        text,
-        style: AppTextStyles.label.copyWith(color: palette.accent),
-      ),
-    );
-    Widget item((String, String) entry) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            entry.$1,
-            style: AppTextStyles.body.copyWith(
-              color: palette.textPrimary,
-              fontWeight: FontWeight.w700,
+Future<void> showIndicatorGuide(BuildContext context) =>
+    showNeuBottomSheet<void>(
+      context: context,
+      title: context.l10n.guideTitle,
+      builder: (ctx) {
+        final palette = ctx.palette;
+        Widget heading(String text) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Text(
+            text,
+            style: AppTextStyles.label.copyWith(color: palette.accent),
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            heading(ctx.l10n.guideOnPrice),
+            for (final e in _onPrice(ctx.l10n)) _GuideItem(e),
+            heading(ctx.l10n.guideBelow),
+            for (final e in _below(ctx.l10n)) _GuideItem(e),
+            Text(
+              ctx.l10n.guideFooter,
+              style: AppTextStyles.caption.copyWith(
+                color: palette.textSecondary,
+              ),
             ),
-          ),
-          Text(
-            entry.$2,
-            style: AppTextStyles.label.copyWith(color: palette.textSecondary),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+
+/// Giải thích các tín hiệu ở màn đầu tư thử.
+Future<void> showSignalGuide(BuildContext context) => showNeuBottomSheet<void>(
+  context: context,
+  title: context.l10n.simGuideTitle,
+  builder: (ctx) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final entry in [
+        ('SMA 10/30', ctx.l10n.simGuideSma),
+        ('EMA 10/30', ctx.l10n.simGuideEma),
+        ('MACD 12/26/9', ctx.l10n.simGuideMacd),
+        ('RSI 14', ctx.l10n.simGuideRsi),
+        (ctx.l10n.simGuideForecastTitle, ctx.l10n.simGuideForecast),
+        (ctx.l10n.simGuideRankTitle, ctx.l10n.simGuideRank),
+        (ctx.l10n.simGuideModelsTitle, ctx.l10n.simGuideModels),
+        (ctx.l10n.simGuideReadTitle, ctx.l10n.simGuideRead),
+      ])
+        _GuideItem(entry),
+    ],
+  ),
+);
+
+class _GuideItem extends StatelessWidget {
+  const _GuideItem(this.entry);
+
+  final (String, String) entry;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        heading(ctx.l10n.guideOnPrice),
-        for (final e in _onPrice(ctx.l10n)) item(e),
-        heading(ctx.l10n.guideBelow),
-        for (final e in _below(ctx.l10n)) item(e),
         Text(
-          ctx.l10n.guideFooter,
-          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+          entry.$1,
+          style: AppTextStyles.body.copyWith(
+            color: context.palette.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          entry.$2,
+          style: AppTextStyles.label.copyWith(
+            color: context.palette.textSecondary,
+          ),
         ),
       ],
-    );
-  },
-);
+    ),
+  );
+}

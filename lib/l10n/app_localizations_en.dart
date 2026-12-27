@@ -626,6 +626,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'common_internal_error': 'Server error. Please try again later.',
       'common_service_unavailable': 'The service is temporarily unavailable.',
       'common_stale_data': 'Data has changed. Refresh and try again.',
+      'market_assistant_limit':
+          'No questions left today. Please come back tomorrow.',
+      'market_assistant_busy':
+          'The assistant is busy. Please try again in a minute.',
+      'market_assistant_unavailable':
+          'The assistant is not available. Please try again later.',
+      'market_portfolio_not_enough_shares':
+          'Not enough shares to sell on that date.',
+      'market_symbol_data_not_found': 'No price data for this symbol.',
       'other': 'Something went wrong. Please try again.',
     });
     return '$_temp0';
@@ -1434,4 +1443,323 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get simNoMl =>
       'No ML/DL signal for this symbol on that date. Rankings start in 2021, price forecasts in 2026, and only liquid symbols are scored.';
+
+  @override
+  String get simGuideTitle => 'What are these signals?';
+
+  @override
+  String get simGuideSma =>
+      'Compares the 10-session average price with the 30-session one on the buy date. 10 above 30 means buy, otherwise stay out.';
+
+  @override
+  String get simGuideEma =>
+      'Like SMA but weighs recent sessions more, so it changes its mind sooner and is also wrong more easily.';
+
+  @override
+  String get simGuideMacd =>
+      'Measures momentum. MACD line above its signal line means buy, otherwise stay out.';
+
+  @override
+  String get simGuideRsi =>
+      'From 0 to 100. 30 or below (oversold) means buy, 70 or above (overbought) means stay out, in between is no call.';
+
+  @override
+  String get simGuideForecastTitle => 'Price forecast (ML)';
+
+  @override
+  String get simGuideForecast =>
+      'A machine learning model predicts the price after 1, 3 and 7 sessions. Each is judged at its own session, not the one you are viewing. Available from 2026 only.';
+
+  @override
+  String get simGuideRankTitle => 'Ranking (ML and DL)';
+
+  @override
+  String get simGuideRank =>
+      'Models score the liquid symbols and rank them from 1. Top 10 means buy; outside it is no call, which does not mean bad.';
+
+  @override
+  String get simGuideModelsTitle => 'The models';
+
+  @override
+  String get simGuideModels =>
+      'LightGBM: decision trees on price and volume. \"Financial reports\": adds ROE, growth and leverage. DL: a neural network reading 20 sessions of prices. \"News\": also reads headlines.';
+
+  @override
+  String get simGuideReadTitle => 'Reading the result';
+
+  @override
+  String get simGuideRead =>
+      'The amount is what you would gain or lose by following it; stay out or no call gives 0. \"Right\" means it said buy and you profited, or said stay out and the price did not rise. Being right once does not make a signal good.';
+
+  @override
+  String get portfolioTitle => 'Virtual portfolio';
+
+  @override
+  String get portfolioAdd => 'Record a trade';
+
+  @override
+  String get portfolioBuy => 'Buy';
+
+  @override
+  String get portfolioSell => 'Sell';
+
+  @override
+  String get portfolioValue => 'Current value';
+
+  @override
+  String get portfolioPnl => 'Open profit/loss';
+
+  @override
+  String get portfolioRealized => 'Realized';
+
+  @override
+  String get portfolioEmpty =>
+      'No trades yet. Record your first buy to track profit and loss.';
+
+  @override
+  String get portfolioQuantityHint => 'Number of shares';
+
+  @override
+  String get portfolioPriceHint => 'Price (blank: market price that day)';
+
+  @override
+  String get portfolioToday => 'Today';
+
+  @override
+  String get portfolioPositions => 'Holdings';
+
+  @override
+  String get portfolioTrades => 'Trade history';
+
+  @override
+  String portfolioHolding(String quantity, String cost) {
+    return '$quantity shares · cost $cost';
+  }
+
+  @override
+  String get portfolioChart => 'Profit/loss by day';
+
+  @override
+  String portfolioLegend(String index) {
+    return 'Colored line: portfolio. Gray line: same money in VNINDEX ($index).';
+  }
+
+  @override
+  String get portfolioNote =>
+      'Simulated only, no real orders. Includes a 0.15% fee each way and 0.1% sales tax. Dividends and splits are not included.';
+
+  @override
+  String get portfolioDeleteAsk => 'Delete this trade?';
+
+  @override
+  String get alertMetricPrice => 'Price';
+
+  @override
+  String get alertMetricVolume => 'Volume';
+
+  @override
+  String get alertMetricChange => '% change';
+
+  @override
+  String get alertMetricRsi => 'RSI';
+
+  @override
+  String get alertMetricVolumeRatio => 'Volume / 20-day avg';
+
+  @override
+  String get alertMetricMacdUp => 'MACD crosses up';
+
+  @override
+  String get alertMetricMacdDown => 'MACD crosses down';
+
+  @override
+  String get alertMetricNews => 'New article';
+
+  @override
+  String get alertAddCondition => '+ Add condition';
+
+  @override
+  String get alertAllHint => 'Alerts only when every condition holds.';
+
+  @override
+  String get alertRatioHint => 'Multiple (e.g. 2)';
+
+  @override
+  String get newsRelated => 'Related news';
+
+  @override
+  String get newsSummary => 'AI summary';
+
+  @override
+  String get newsPositive => 'Positive';
+
+  @override
+  String get newsNegative => 'Negative';
+
+  @override
+  String get newsNeutral => 'Neutral';
+
+  @override
+  String get newsAiNote =>
+      'AI can be wrong. Read the full article before deciding.';
+
+  @override
+  String get assistantTitle => 'Ask AI';
+
+  @override
+  String get assistantEntrySubtitle =>
+      'Ask about stocks, the market and your virtual portfolio';
+
+  @override
+  String get assistantHint => 'Ask about a stock or the market';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantIntro =>
+      'The assistant answers only from data in the app.';
+
+  @override
+  String get assistantThinking => 'Checking the data…';
+
+  @override
+  String get assistantNote =>
+      'AI can be wrong. Check it against the source data under each answer. Not investment advice.';
+
+  @override
+  String assistantRemaining(int count) {
+    return '$count questions left today';
+  }
+
+  @override
+  String get assistantRetry => 'Ask again';
+
+  @override
+  String get assistantSources => 'Source data';
+
+  @override
+  String assistantSession(String date) {
+    return 'Session $date';
+  }
+
+  @override
+  String get assistantRank => 'Rank';
+
+  @override
+  String assistantBreadth(int up, int down, int flat) {
+    return '$up up, $down down, $flat unchanged';
+  }
+
+  @override
+  String get assistantAskMarket => 'How is the market today?';
+
+  @override
+  String get assistantAskCompare => 'Compare FPT and HPG';
+
+  @override
+  String get assistantAskPortfolio => 'How is my portfolio doing?';
+
+  @override
+  String assistantAskOverview(String symbol) {
+    return 'What stands out about $symbol?';
+  }
+
+  @override
+  String assistantAskRank(String symbol) {
+    return 'Why does $symbol have its current rank?';
+  }
+
+  @override
+  String assistantAskNews(String symbol) {
+    return 'Recent news about $symbol';
+  }
+
+  @override
+  String get assistantAskScreen =>
+      'Which stocks have P/E under 10 and ROE above 15%?';
+
+  @override
+  String get assistantAskTest => 'Is buying when RSI is below 30 profitable?';
+
+  @override
+  String get assistantAskMonth => 'Which months does VNINDEX usually rise?';
+
+  @override
+  String assistantAskStreak(String symbol) {
+    return 'What usually happens after $symbol falls 5 sessions in a row?';
+  }
+
+  @override
+  String assistantMoreRows(int count) {
+    return 'Only the first $count rows are shown.';
+  }
+
+  @override
+  String get assistantPeriods =>
+      'P/E, ROE, EPS, revenue and profit use the last 4 quarters, or the latest annual report when quarters are missing.';
+
+  @override
+  String get assistantSql => 'Show the query';
+
+  @override
+  String get assistantNoRows => 'No matching rows.';
+
+  @override
+  String get studyScope => 'All liquid HOSE and HNX stocks';
+
+  @override
+  String studyRule(String conditions, int sessions) {
+    return '$conditions. Buy the next session, hold $sessions sessions.';
+  }
+
+  @override
+  String get studyTrades => 'Occurrences';
+
+  @override
+  String get studyAverage => 'Average return';
+
+  @override
+  String get studyAfterCost => 'After fees and tax';
+
+  @override
+  String get studyWinRate => 'Share with a gain';
+
+  @override
+  String get studyBaseline => 'Buying on any day';
+
+  @override
+  String get studyIndex => 'VNINDEX, same periods';
+
+  @override
+  String get studyRange => 'Best / worst';
+
+  @override
+  String get studyYears => 'Average by year';
+
+  @override
+  String get studyVerdictFew => 'Too few cases to conclude';
+
+  @override
+  String get studyVerdictNone => 'No clear difference';
+
+  @override
+  String get studyVerdictBetter => 'Better than any day';
+
+  @override
+  String get studyVerdictWorse => 'Worse than any day';
+
+  @override
+  String get studyNote =>
+      'Data since 2016, excluding cash dividends and cases that cross a split date. The past does not guarantee the future.';
+
+  @override
+  String studyMonth(int month) {
+    return 'Month $month';
+  }
+
+  @override
+  String studyMonthUp(int up, int years) {
+    return 'up $up/$years years';
+  }
 }

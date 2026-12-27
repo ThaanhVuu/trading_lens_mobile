@@ -86,7 +86,17 @@ class OverviewScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.md),
                           _BreadthCard(overview: state.overview!),
                           const SizedBox(height: AppSpacing.md),
-                          const _RankingEntryCard(),
+                          _EntryCard(
+                            title: l10n.assistantTitle,
+                            subtitle: l10n.assistantEntrySubtitle,
+                            route: AppRouter.assistant,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          _EntryCard(
+                            title: l10n.rankingTitle,
+                            subtitle: l10n.rankingEntrySubtitle,
+                            route: AppRouter.ranking,
+                          ),
                           const SizedBox(height: AppSpacing.md),
                           _TopMoversCard(
                             overview: state.overview!,
@@ -795,16 +805,23 @@ class _CalendarCard extends StatelessWidget {
 }
 
 /// Lối vào màn hình xếp hạng cổ phiếu bằng mô hình.
-class _RankingEntryCard extends StatelessWidget {
-  const _RankingEntryCard();
+class _EntryCard extends StatelessWidget {
+  const _EntryCard({
+    required this.title,
+    required this.subtitle,
+    required this.route,
+  });
+
+  final String title;
+  final String subtitle;
+  final String route;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => context.push(AppRouter.ranking),
+      onTap: () => context.push(route),
       child: NeuSectionCard(
         child: Row(
           children: [
@@ -813,14 +830,14 @@ class _RankingEntryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.rankingTitle,
+                    title,
                     style: AppTextStyles.headline.copyWith(
                       color: palette.textPrimary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    l10n.rankingEntrySubtitle,
+                    subtitle,
                     style: AppTextStyles.caption.copyWith(
                       color: palette.textSecondary,
                     ),

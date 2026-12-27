@@ -13,6 +13,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/personal/alert_text.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -126,6 +127,7 @@ Future<void> showCreateAlertSheet(
     required String operator,
     required double threshold,
     String? note,
+    List<AlertCondition> extra,
   })?
   onSubmit,
 }) async {
@@ -151,9 +153,7 @@ Future<void> showCreateAlertSheet(
   // Không dispose: sheet còn vẽ ô này trong lúc chạy hiệu ứng đóng.
   final symbol = TextEditingController(text: initialSymbol);
   String code = initialSymbol ?? '';
-  String metric = 'PRICE';
-  String operator = 'GTE';
-  String threshold = '';
+  final conditions = [_ConditionDraft()];
   String note = '';
 
   await showNeuBottomSheet<void>(
@@ -173,51 +173,33 @@ Future<void> showCreateAlertSheet(
               onCodeChanged: (v) => code = v,
             ),
             const SizedBox(height: AppSpacing.sm),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(
-                children: [
-                  for (final m in const [
-                    'PRICE',
-                    'VOLUME',
-                    'CHANGE_PCT',
-                    'RSI',
-                  ]) ...[
-                    NeuChip(
-                      label: m,
-                      selected: metric == m,
-                      onTap: () => setState(() => metric = m),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                ],
+            for (final draft in conditions) ...[
+              _ConditionEditor(
+                key: ObjectKey(draft),
+                draft: draft,
+                onChanged: () => setState(() {}),
+                onRemove: conditions.length > 1
+                    ? () => setState(() => conditions.remove(draft))
+                    : null,
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                for (final op in const ['GTE', 'GT', 'LTE', 'LT'])
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.xs),
-                      child: NeuChip(
-                        label: alertOperatorSymbol(op),
-                        selected: operator == op,
-                        onTap: () => setState(() => operator = op),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            InputField(
-              placeholder: context.l10n.alertThresholdHint,
-              icon: CupertinoIcons.slider_horizontal_3,
-              keyboardType: TextInputType.number,
-              onChanged: (v) => threshold = v,
-            ),
-            const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            if (conditions.length > 1)
+              Text(
+                l10n.alertAllHint,
+                style: AppTextStyles.caption.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            if (conditions.length < 5)
+              CupertinoButton(
+                onPressed: () =>
+                    setState(() => conditions.add(_ConditionDraft())),
+                child: Text(
+                  l10n.alertAddCondition,
+                  style: AppTextStyles.label.copyWith(color: palette.accent),
+                ),
+              ),
             InputField(
               placeholder: context.l10n.alertNoteHint,
               icon: CupertinoIcons.text_alignleft,
@@ -228,18 +210,21 @@ Future<void> showCreateAlertSheet(
               height: AppSizes.buttonHeight,
               radius: AppRadius.pill,
               onPressed: () async {
-                final th = double.tryParse(threshold.trim());
-                if (code.trim().isEmpty || th == null) return;
+                final ready = [for (final d in conditions) ?d.build()];
+                if (code.trim().isEmpty || ready.length < conditions.length) {
+                  return;
+                }
                 final submit =
                     onSubmit ?? getIt<WatchlistAlertRepository>().createAlert;
                 await _submit(
                   ctx,
                   () => submit(
                     symbol: code.trim().toUpperCase(),
-                    metric: metric,
-                    operator: operator,
-                    threshold: th,
+                    metric: ready.first.metric,
+                    operator: ready.first.operator,
+                    threshold: ready.first.threshold,
                     note: note.trim().isEmpty ? null : note.trim(),
+                    extra: ready.sublist(1),
                   ),
                 );
               },
@@ -256,6 +241,110 @@ Future<void> showCreateAlertSheet(
       },
     ),
   );
+}
+
+class _ConditionDraft {
+  String metric = 'PRICE';
+  String operator = 'GTE';
+  String threshold = '';
+
+  /// Null khi chưa nhập ngưỡng hợp lệ.
+  AlertCondition? build() {
+    if (AlertCondition.isEvent(metric)) return AlertCondition(metric, 'GTE', 1);
+    final value = double.tryParse(threshold.trim().replaceAll(',', '.'));
+    return value == null ? null : AlertCondition(metric, operator, value);
+  }
+}
+
+class _ConditionEditor extends StatelessWidget {
+  const _ConditionEditor({
+    super.key,
+    required this.draft,
+    required this.onChanged,
+    this.onRemove,
+  });
+
+  final _ConditionDraft draft;
+  final VoidCallback onChanged;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                child: Row(
+                  children: [
+                    for (final m in alertMetrics) ...[
+                      NeuChip(
+                        label: alertMetricLabel(l10n, m),
+                        selected: draft.metric == m,
+                        onTap: () {
+                          draft.metric = m;
+                          onChanged();
+                        },
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (onRemove != null)
+              CupertinoButton(
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                onPressed: onRemove,
+                child: Icon(
+                  CupertinoIcons.minus_circle_fill,
+                  size: 20,
+                  color: context.palette.danger,
+                ),
+              ),
+          ],
+        ),
+        if (!AlertCondition.isEvent(draft.metric)) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              for (final op in const ['GTE', 'GT', 'LTE', 'LT'])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                    child: NeuChip(
+                      label: alertOperatorSymbol(op),
+                      selected: draft.operator == op,
+                      onTap: () {
+                        draft.operator = op;
+                        onChanged();
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          InputField(
+            placeholder: draft.metric == 'VOLUME_RATIO'
+                ? l10n.alertRatioHint
+                : l10n.alertThresholdHint,
+            icon: CupertinoIcons.slider_horizontal_3,
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+              signed: true,
+            ),
+            onChanged: (v) => draft.threshold = v,
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// Gửi rồi đóng sheet; lỗi thì báo và giữ sheet để sửa.

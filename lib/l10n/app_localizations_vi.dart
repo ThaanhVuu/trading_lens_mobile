@@ -625,6 +625,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'common_internal_error': 'Máy chủ gặp lỗi. Vui lòng thử lại sau.',
       'common_service_unavailable': 'Dịch vụ tạm thời không khả dụng.',
       'common_stale_data': 'Dữ liệu đã thay đổi. Vui lòng tải lại và thử lại.',
+      'market_assistant_limit':
+          'Bạn đã hết lượt hỏi hôm nay. Mai quay lại nhé.',
+      'market_assistant_busy':
+          'Trợ lý đang bận. Vui lòng thử lại sau một phút.',
+      'market_assistant_unavailable':
+          'Trợ lý chưa sẵn sàng. Vui lòng thử lại sau.',
+      'market_portfolio_not_enough_shares':
+          'Không đủ cổ phiếu để bán ở ngày đó.',
+      'market_symbol_data_not_found': 'Không có dữ liệu giá cho mã này.',
       'other': 'Có lỗi xảy ra. Vui lòng thử lại.',
     });
     return '$_temp0';
@@ -1415,4 +1424,320 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get simNoMl =>
       'Không có tín hiệu ML/DL cho mã này ở ngày đã chọn. Xếp hạng có từ 2021, dự báo giá từ 2026, và chỉ chấm mã thanh khoản đủ lớn.';
+
+  @override
+  String get simGuideTitle => 'Các tín hiệu này là gì?';
+
+  @override
+  String get simGuideSma =>
+      'So giá trung bình 10 phiên với 30 phiên tính tới ngày mua. Đường 10 nằm trên thì nên mua, nằm dưới thì đứng ngoài.';
+
+  @override
+  String get simGuideEma =>
+      'Giống SMA nhưng coi trọng các phiên gần đây hơn, nên đổi ý sớm hơn và cũng dễ báo nhầm hơn.';
+
+  @override
+  String get simGuideMacd =>
+      'Đo đà giá. Đường MACD nằm trên đường tín hiệu thì nên mua, nằm dưới thì đứng ngoài.';
+
+  @override
+  String get simGuideRsi =>
+      'Từ 0 đến 100. Từ 30 trở xuống (bị bán nhiều) thì nên mua, từ 70 trở lên (được mua nhiều) thì đứng ngoài, ở giữa là không rõ.';
+
+  @override
+  String get simGuideForecastTitle => 'Dự báo giá (ML)';
+
+  @override
+  String get simGuideForecast =>
+      'Mô hình học máy đoán giá sau 1, 3 và 7 phiên. Được chấm đúng sai tại đúng mốc đó, không theo số phiên bạn đang xem. Chỉ có từ năm 2026.';
+
+  @override
+  String get simGuideRankTitle => 'Xếp hạng (ML và DL)';
+
+  @override
+  String get simGuideRank =>
+      'Mô hình chấm điểm các mã thanh khoản rồi xếp từ 1. Vào top 10 thì nên mua, ngoài top 10 là không rõ, không có nghĩa là xấu.';
+
+  @override
+  String get simGuideModelsTitle => 'Các mô hình';
+
+  @override
+  String get simGuideModels =>
+      'LightGBM: cây quyết định trên giá và khối lượng. \"Báo cáo tài chính\": thêm ROE, tăng trưởng, đòn bẩy. DL: mạng nơ-ron đọc 20 phiên giá. \"Tin tức\": đọc thêm tiêu đề tin.';
+
+  @override
+  String get simGuideReadTitle => 'Cách đọc kết quả';
+
+  @override
+  String get simGuideRead =>
+      'Số tiền là lãi lỗ nếu làm theo tín hiệu; đứng ngoài hoặc không rõ thì 0 đ. \"Đúng\" khi bảo mua mà có lãi, hoặc bảo đứng ngoài mà giá không tăng. Đúng một lần chưa nói lên tín hiệu đó tốt.';
+
+  @override
+  String get portfolioTitle => 'Danh mục ảo';
+
+  @override
+  String get portfolioAdd => 'Ghi giao dịch';
+
+  @override
+  String get portfolioBuy => 'Mua';
+
+  @override
+  String get portfolioSell => 'Bán';
+
+  @override
+  String get portfolioValue => 'Giá trị hiện tại';
+
+  @override
+  String get portfolioPnl => 'Lãi/lỗ đang giữ';
+
+  @override
+  String get portfolioRealized => 'Đã chốt';
+
+  @override
+  String get portfolioEmpty =>
+      'Chưa có giao dịch nào. Ghi lần mua đầu tiên để theo dõi lãi lỗ.';
+
+  @override
+  String get portfolioQuantityHint => 'Số lượng cổ phiếu';
+
+  @override
+  String get portfolioPriceHint => 'Giá (bỏ trống: giá thị trường ngày đó)';
+
+  @override
+  String get portfolioToday => 'Hôm nay';
+
+  @override
+  String get portfolioPositions => 'Đang giữ';
+
+  @override
+  String get portfolioTrades => 'Lịch sử giao dịch';
+
+  @override
+  String portfolioHolding(String quantity, String cost) {
+    return '$quantity cp · vốn $cost';
+  }
+
+  @override
+  String get portfolioChart => 'Lãi/lỗ theo ngày';
+
+  @override
+  String portfolioLegend(String index) {
+    return 'Đường màu: danh mục. Đường xám: cùng số tiền bỏ vào VNINDEX ($index).';
+  }
+
+  @override
+  String get portfolioNote =>
+      'Mua bán giả lập, không đặt lệnh thật. Đã tính phí 0,15% mỗi chiều và thuế bán 0,1%. Chưa tính cổ tức và chia tách.';
+
+  @override
+  String get portfolioDeleteAsk => 'Xóa giao dịch này?';
+
+  @override
+  String get alertMetricPrice => 'Giá';
+
+  @override
+  String get alertMetricVolume => 'Khối lượng';
+
+  @override
+  String get alertMetricChange => '% thay đổi';
+
+  @override
+  String get alertMetricRsi => 'RSI';
+
+  @override
+  String get alertMetricVolumeRatio => 'KL / TB 20 phiên';
+
+  @override
+  String get alertMetricMacdUp => 'MACD cắt lên';
+
+  @override
+  String get alertMetricMacdDown => 'MACD cắt xuống';
+
+  @override
+  String get alertMetricNews => 'Có tin mới';
+
+  @override
+  String get alertAddCondition => '+ Thêm điều kiện';
+
+  @override
+  String get alertAllHint => 'Chỉ báo khi mọi điều kiện cùng đúng.';
+
+  @override
+  String get alertRatioHint => 'Gấp mấy lần (vd: 2)';
+
+  @override
+  String get newsRelated => 'Tin liên quan';
+
+  @override
+  String get newsSummary => 'Tóm tắt bằng AI';
+
+  @override
+  String get newsPositive => 'Tích cực';
+
+  @override
+  String get newsNegative => 'Tiêu cực';
+
+  @override
+  String get newsNeutral => 'Trung tính';
+
+  @override
+  String get newsAiNote => 'AI có thể sai. Đọc bài gốc trước khi quyết định.';
+
+  @override
+  String get assistantTitle => 'Hỏi AI';
+
+  @override
+  String get assistantEntrySubtitle =>
+      'Hỏi về mã, thị trường và danh mục ảo của bạn';
+
+  @override
+  String get assistantHint => 'Hỏi về một mã hoặc thị trường';
+
+  @override
+  String get assistantSend => 'Gửi';
+
+  @override
+  String get assistantIntro => 'Trợ lý chỉ trả lời dựa trên số liệu trong app.';
+
+  @override
+  String get assistantThinking => 'Đang xem số liệu…';
+
+  @override
+  String get assistantNote =>
+      'AI có thể sai. Đối chiếu với số liệu gốc dưới mỗi câu trả lời. Không phải khuyến nghị đầu tư.';
+
+  @override
+  String assistantRemaining(int count) {
+    return 'Còn $count câu hỏi hôm nay';
+  }
+
+  @override
+  String get assistantRetry => 'Hỏi lại';
+
+  @override
+  String get assistantSources => 'Số liệu gốc';
+
+  @override
+  String assistantSession(String date) {
+    return 'Phiên $date';
+  }
+
+  @override
+  String get assistantRank => 'Hạng';
+
+  @override
+  String assistantBreadth(int up, int down, int flat) {
+    return '$up mã tăng, $down mã giảm, $flat đứng giá';
+  }
+
+  @override
+  String get assistantAskMarket => 'Thị trường hôm nay thế nào?';
+
+  @override
+  String get assistantAskCompare => 'So sánh FPT và HPG';
+
+  @override
+  String get assistantAskPortfolio => 'Danh mục của tôi thế nào?';
+
+  @override
+  String assistantAskOverview(String symbol) {
+    return '$symbol có gì đáng chú ý?';
+  }
+
+  @override
+  String assistantAskRank(String symbol) {
+    return 'Vì sao $symbol có hạng như hiện tại?';
+  }
+
+  @override
+  String assistantAskNews(String symbol) {
+    return 'Tin gần đây về $symbol';
+  }
+
+  @override
+  String get assistantAskScreen => 'Mã nào P/E dưới 10 và ROE trên 15%?';
+
+  @override
+  String get assistantAskTest => 'RSI dưới 30 thì mua có lãi không?';
+
+  @override
+  String get assistantAskMonth => 'Tháng nào VNINDEX hay tăng?';
+
+  @override
+  String assistantAskStreak(String symbol) {
+    return '$symbol giảm 5 phiên liền thì sau đó thường thế nào?';
+  }
+
+  @override
+  String assistantMoreRows(int count) {
+    return 'Chỉ hiện $count dòng đầu.';
+  }
+
+  @override
+  String get assistantPeriods =>
+      'P/E, ROE, EPS, doanh thu và lợi nhuận tính theo 4 quý gần nhất; mã chưa đủ 4 quý thì theo báo cáo năm gần nhất.';
+
+  @override
+  String get assistantSql => 'Xem câu truy vấn';
+
+  @override
+  String get assistantNoRows => 'Không có dòng nào phù hợp.';
+
+  @override
+  String get studyScope => 'Mọi mã HOSE, HNX đủ thanh khoản';
+
+  @override
+  String studyRule(String conditions, int sessions) {
+    return '$conditions. Mua phiên sau, giữ $sessions phiên.';
+  }
+
+  @override
+  String get studyTrades => 'Số lần';
+
+  @override
+  String get studyAverage => 'Lãi TB mỗi lần';
+
+  @override
+  String get studyAfterCost => 'Sau phí, thuế';
+
+  @override
+  String get studyWinRate => 'Tỷ lệ có lãi';
+
+  @override
+  String get studyBaseline => 'Mua ngày bất kỳ';
+
+  @override
+  String get studyIndex => 'VNINDEX cùng lúc';
+
+  @override
+  String get studyRange => 'Tốt nhất / tệ nhất';
+
+  @override
+  String get studyYears => 'Trung bình từng năm';
+
+  @override
+  String get studyVerdictFew => 'Quá ít lần để kết luận';
+
+  @override
+  String get studyVerdictNone => 'Không khác biệt rõ ràng';
+
+  @override
+  String get studyVerdictBetter => 'Tốt hơn mua ngày bất kỳ';
+
+  @override
+  String get studyVerdictWorse => 'Kém hơn mua ngày bất kỳ';
+
+  @override
+  String get studyNote =>
+      'Tính trên dữ liệu từ 2016, chưa cộng cổ tức tiền mặt, bỏ các lần đi qua ngày chia tách. Quá khứ không bảo đảm tương lai.';
+
+  @override
+  String studyMonth(int month) {
+    return 'Tháng $month';
+  }
+
+  @override
+  String studyMonthUp(int up, int years) {
+    return 'tăng $up/$years năm';
+  }
 }

@@ -100,6 +100,37 @@ class ProfileScreen extends StatelessWidget {
                 height: 52,
                 radius: AppRadius.md,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                onPressed: () => context.push(AppRouter.portfolio),
+                child: Row(
+                  children: [
+                    Icon(
+                      CupertinoIcons.briefcase,
+                      color: palette.accent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.portfolioTitle,
+                        style: AppTextStyles.headline.copyWith(
+                          color: palette.textPrimary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      CupertinoIcons.chevron_right,
+                      color: palette.textSecondary,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              NeuPressable(
+                height: 52,
+                radius: AppRadius.md,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 onPressed: () => context.push(AppRouter.devices),
                 child: Row(
                   children: [

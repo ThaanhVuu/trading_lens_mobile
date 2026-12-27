@@ -31,6 +31,10 @@ import 'package:byte_trading_mobile/feature/stock_detail/backtest_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:byte_trading_mobile/feature/assistant/assistant_repository.dart';
+import 'package:byte_trading_mobile/feature/assistant/assistant_screen.dart';
+import 'package:byte_trading_mobile/feature/portfolio/portfolio_repository.dart';
+import 'package:byte_trading_mobile/feature/portfolio/portfolio_screen.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -51,6 +55,9 @@ abstract final class AppRouter {
   static const profile = '/profile';
   static const ranking = '/ranking';
   static const devices = '/devices';
+  static const portfolio = '/portfolio';
+  static const assistant = '/assistant';
+  static String assistantFor(String symbol) => '$assistant?symbol=$symbol';
 
   static const adminDashboard = '/admin/dashboard';
   static const adminSync = '/admin/sync';
@@ -196,6 +203,21 @@ GoRouter createRouter() {
         path: AppRouter.devices,
         builder: (context, state) =>
             DevicesScreen(repository: getIt<DeviceRepository>()),
+      ),
+      GoRoute(
+        path: AppRouter.assistant,
+        builder: (context, state) => AssistantScreen(
+          repository: getIt<AssistantRepository>(),
+          signedIn: authSession.state.isAuthenticated,
+          symbol: state.uri.queryParameters['symbol'],
+        ),
+      ),
+      GoRoute(
+        path: AppRouter.portfolio,
+        builder: (context, state) => PortfolioScreen(
+          repository: getIt<PortfolioRepository>(),
+          signedIn: authSession.state.isAuthenticated,
+        ),
       ),
       GoRoute(
         path: '/stocks/:code',
