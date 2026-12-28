@@ -88,8 +88,13 @@ class UserProfile extends Equatable {
   bool get canUpdateIamGroups => hasPerm('IAM_PERMISSION_UPDATE');
   bool get canDeleteIamGroups => hasPerm('IAM_PERMISSION_DELETE');
 
+  bool get canManageThemes => hasPerm('MARKET_THEME_MANAGE');
+
   bool get canAccessAdmin =>
-      canAccessSync || canAccessIamUsers || canAccessIamGroups;
+      canAccessSync ||
+      canAccessIamUsers ||
+      canAccessIamGroups ||
+      canManageThemes;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final rawGroups = (json['permissionGroups'] as List?) ?? const [];

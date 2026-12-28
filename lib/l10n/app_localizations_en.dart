@@ -657,6 +657,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'market_portfolio_not_enough_shares':
           'Not enough shares to sell on that date.',
       'market_symbol_data_not_found': 'No price data for this symbol.',
+      'market_theme_label_invalid':
+          'The theme needs a name of at most 60 characters.',
+      'market_theme_source_invalid':
+          'Enter a source name and a link starting with https://',
+      'market_theme_symbols_invalid': 'A theme needs 1 to 100 symbols.',
+      'market_theme_symbols_unknown': 'Some symbols are not listed.',
+      'market_theme_existed': 'A group with this name already exists.',
+      'market_symbol_invalid': 'Invalid symbol.',
+      'market_group_not_found': 'This group no longer exists.',
       'other': 'Something went wrong. Please try again.',
     });
     return '$_temp0';
@@ -990,7 +999,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get methodMa => '20 average';
 
   @override
-  String get accuracyTitle => 'Forecast accuracy';
+  String get accuracyTitle => 'How often is the AI right';
 
   @override
   String get accuracyLoadFailed => 'Could not load the figures';
@@ -2522,4 +2531,198 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarOtherWhy => 'Everything else published on the same day.';
+
+  @override
+  String themeSource(String name) {
+    return 'Source: $name';
+  }
+
+  @override
+  String get themesTitle => 'Market themes';
+
+  @override
+  String get themeNew => 'Add theme';
+
+  @override
+  String get themeEdit => 'Edit theme';
+
+  @override
+  String get themeName => 'Theme name';
+
+  @override
+  String get themeNameHint => 'e.g. Industrial parks';
+
+  @override
+  String get themeSourceName => 'Source and date';
+
+  @override
+  String get themeSourceNameHint => 'e.g. Mirae Asset, 7/2026';
+
+  @override
+  String get themeSourceLink => 'Link to the original';
+
+  @override
+  String themeSymbols(int count) {
+    return 'Symbols ($count), tap one to remove it';
+  }
+
+  @override
+  String get themeSymbolsHint => 'Type or paste symbols';
+
+  @override
+  String get themeAddSymbol => 'Add';
+
+  @override
+  String themeRemoveSymbol(String code) {
+    return 'Remove $code';
+  }
+
+  @override
+  String get themeDelete => 'Delete this theme';
+
+  @override
+  String themeDeleteTitle(String name) {
+    return 'Delete theme \"$name\"?';
+  }
+
+  @override
+  String get themeDeleteBody =>
+      'The theme disappears for every user. The stocks themselves are not affected. This cannot be undone.';
+
+  @override
+  String get economyTitle => 'Key figures';
+
+  @override
+  String get economyUnit => 'Versus a year earlier';
+
+  @override
+  String get economyThis => 'This period';
+
+  @override
+  String get economyPrevious => 'Previous';
+
+  @override
+  String get economyPending => 'Not yet out';
+
+  @override
+  String get economyNote =>
+      'First figures from the National Statistics Office report; they may be revised later. Tap a row to see the original sentence.';
+
+  @override
+  String economyQuote(String quote) {
+    return 'The report says: “$quote”';
+  }
+
+  @override
+  String economyName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GDP': 'GDP growth (quarter)',
+      'CPI': 'Inflation (CPI)',
+      'INDUSTRY': 'Industrial output, year to date',
+      'RETAIL': 'Retail and services',
+      'EXPORT': 'Exports',
+      'TRADE_BALANCE': 'Trade balance',
+      'other': 'Other figure',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String economySurplus(String value) {
+    return 'Surplus \$${value}bn';
+  }
+
+  @override
+  String economyDeficit(String value) {
+    return 'Deficit \$${value}bn';
+  }
+
+  @override
+  String get examIntro =>
+      'The AI learned only from data up to the end of 2025, then predicted each 2026 session it had never seen. Here is how it scored.';
+
+  @override
+  String examHorizon(int count) {
+    return 'After $count sessions';
+  }
+
+  @override
+  String examHeadline(int hits) {
+    return 'Right direction $hits times out of 100';
+  }
+
+  @override
+  String get examAi => 'AI';
+
+  @override
+  String get examAlwaysFlat => 'Always saying “flat”';
+
+  @override
+  String get examRandom => 'Random guess';
+
+  @override
+  String examBasis(String count) {
+    return 'Based on $count predictions. These were scored afterwards; they were not published in advance.';
+  }
+
+  @override
+  String get examCallsTitle => 'What happened when the AI said…';
+
+  @override
+  String get examCallsNote => 'Each bar shows where the price really went.';
+
+  @override
+  String get examUp => 'Up';
+
+  @override
+  String get examFlat => 'Flat';
+
+  @override
+  String get examDown => 'Down';
+
+  @override
+  String examCall(String said, int hits) {
+    return 'AI said “$said”: right $hits times out of 100';
+  }
+
+  @override
+  String examCallDetail(int up, int flat, int down) {
+    return 'Actually up $up%, flat $flat%, down $down%';
+  }
+
+  @override
+  String get examPriceTitle => 'Predicting the price';
+
+  @override
+  String examPrice(String ai, String naive) {
+    return 'The AI price is off by $ai% on average. Simply using today’s price is off by $naive%.';
+  }
+
+  @override
+  String get examPriceSame =>
+      'The two are about equal: do not rely on the exact price the AI gives.';
+
+  @override
+  String get examPriceBetter => 'The AI price is closer.';
+
+  @override
+  String get examPriceWorse => 'The AI price is worse; do not rely on it.';
+
+  @override
+  String get examRankingTitle => 'What if you bought the AI ranking';
+
+  @override
+  String examRanking(String ai, String index) {
+    return 'Simulated since the start of 2026: AI portfolio $ai, VNINDEX $index.';
+  }
+
+  @override
+  String get examRankingNote =>
+      'This is a simulation, not real money. Past results do not guarantee the future.';
+
+  @override
+  String get examOpenRanking => 'Open the ranking ▸';
+
+  @override
+  String get accuracyBacktestTitle => '2021–2025 test results';
 }

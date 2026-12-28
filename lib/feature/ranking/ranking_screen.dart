@@ -50,6 +50,15 @@ class RankingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _Note(text: l10n.rankingDisclaimer, color: palette.statusInfo),
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () =>
+                      context.push('/forecast-accuracy?market=stock'),
+                  child: Text(
+                    '${l10n.accuracyTitle} ▸',
+                    style: AppTextStyles.label.copyWith(color: palette.accent),
+                  ),
+                ),
                 if (state.picks?.bearish ?? false) ...[
                   const SizedBox(height: AppSpacing.sm),
                   _Note(

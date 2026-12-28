@@ -4,19 +4,25 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/forecast/accuracy_exam.dart';
 import 'package:byte_trading_mobile/feature/forecast/forecast_repository.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// Kết quả thử trên 2021–2025 so với baseline, và kết quả của dự báo đã công bố.
+/// AI đoán đúng bao nhiêu: bài thi 2026, dự báo đã công bố và kết quả thử 2021–2025.
 class ForecastAccuracyScreen extends StatefulWidget {
   const ForecastAccuracyScreen({
     super.key,
     required this.market,
     required this.repository,
+    this.ranking,
   });
 
   final String market;
   final ForecastRepository repository;
+
+  /// Có thì hiện thêm kết quả của bảng xếp hạng cổ phiếu.
+  final RankingRepository? ranking;
 
   @override
   State<ForecastAccuracyScreen> createState() => _ForecastAccuracyScreenState();
@@ -87,8 +93,18 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
-        Text(context.l10n.accuracyIntro, style: secondary),
-        const SizedBox(height: AppSpacing.md),
+        // Vài lần đoán chưa nói lên điều gì (tiền số mới có dự báo vài ngày).
+        if (data.exam.fold(0, (sum, r) => sum + r.rows) >= 1000) ...[
+          Text(context.l10n.examIntro, style: secondary),
+          const SizedBox(height: AppSpacing.md),
+          ExamSection(exam: data.exam),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (widget.ranking case final ranking?
+            when widget.market == 'stock') ...[
+          RankingExamCard(repository: ranking),
+          const SizedBox(height: AppSpacing.md),
+        ],
         NeuSectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,6 +126,15 @@ class _ForecastAccuracyScreenState extends State<ForecastAccuracyScreen> {
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          context.l10n.accuracyBacktestTitle,
+          style: AppTextStyles.headline.copyWith(
+            color: context.palette.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(context.l10n.accuracyIntro, style: secondary),
         for (final (group, horizon) in keys) ...[
           const SizedBox(height: AppSpacing.md),
           NeuSectionCard(

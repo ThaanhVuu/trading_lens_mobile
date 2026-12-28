@@ -11,19 +11,17 @@ class GroupMembersState extends Equatable {
   const GroupMembersState({
     this.status = RequestStatus.loading,
     this.errorKey,
-    this.label,
-    this.observedOn,
+    this.group,
     this.rows = const [],
   });
 
   final RequestStatus status;
   final String? errorKey;
-  final String? label;
-  final String? observedOn;
+  final GroupMembers? group;
   final List<BoardRow> rows;
 
   @override
-  List<Object?> get props => [status, errorKey, label, observedOn, rows];
+  List<Object?> get props => [status, errorKey, group, rows];
 }
 
 /// Bảng giá các mã trong một nhóm ngành, cập nhật theo giá trực tiếp.
@@ -67,8 +65,7 @@ class GroupMembersCubit extends Cubit<GroupMembersState> {
       emit(
         GroupMembersState(
           status: RequestStatus.success,
-          label: group.label,
-          observedOn: group.observedOn,
+          group: group,
           rows: [
             for (final row in rows)
               latest[row.code] == null
@@ -103,12 +100,7 @@ class GroupMembersCubit extends Cubit<GroupMembersState> {
     final rows = List<BoardRow>.of(state.rows);
     rows[i] = rows[i].copyWithTick(tick);
     emit(
-      GroupMembersState(
-        status: state.status,
-        label: state.label,
-        observedOn: state.observedOn,
-        rows: rows,
-      ),
+      GroupMembersState(status: state.status, group: state.group, rows: rows),
     );
   }
 

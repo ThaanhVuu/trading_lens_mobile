@@ -1209,7 +1209,7 @@ abstract class AppLocalizations {
   /// Translated error messages keyed by backend error code.
   ///
   /// In en, this message translates to:
-  /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} permission_group_has_children{This group still has child groups. Delete them first.} permission_group_default_undeletable{New accounts join this group, so it cannot be deleted.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} market_assistant_limit{No questions left today. Please come back tomorrow.} market_assistant_busy{The assistant is busy. Please try again in a minute.} market_assistant_unavailable{The assistant is not available. Please try again later.} market_portfolio_not_enough_shares{Not enough shares to sell on that date.} market_symbol_data_not_found{No price data for this symbol.} other{Something went wrong. Please try again.}}'**
+  /// **'{code, select, auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} permission_group_has_children{This group still has child groups. Delete them first.} permission_group_default_undeletable{New accounts join this group, so it cannot be deleted.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} market_assistant_limit{No questions left today. Please come back tomorrow.} market_assistant_busy{The assistant is busy. Please try again in a minute.} market_assistant_unavailable{The assistant is not available. Please try again later.} market_portfolio_not_enough_shares{Not enough shares to sell on that date.} market_symbol_data_not_found{No price data for this symbol.} market_theme_label_invalid{The theme needs a name of at most 60 characters.} market_theme_source_invalid{Enter a source name and a link starting with https://} market_theme_symbols_invalid{A theme needs 1 to 100 symbols.} market_theme_symbols_unknown{Some symbols are not listed.} market_theme_existed{A group with this name already exists.} market_symbol_invalid{Invalid symbol.} market_group_not_found{This group no longer exists.} other{Something went wrong. Please try again.}}'**
   String apiError(String code);
 
   /// No description provided for @rankingTitle.
@@ -1761,7 +1761,7 @@ abstract class AppLocalizations {
   /// No description provided for @accuracyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Forecast accuracy'**
+  /// **'How often is the AI right'**
   String get accuracyTitle;
 
   /// No description provided for @accuracyLoadFailed.
@@ -4385,6 +4385,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything else published on the same day.'**
   String get calendarOtherWhy;
+
+  /// No description provided for @themeSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {name}'**
+  String themeSource(String name);
+
+  /// No description provided for @themesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Market themes'**
+  String get themesTitle;
+
+  /// No description provided for @themeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add theme'**
+  String get themeNew;
+
+  /// No description provided for @themeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit theme'**
+  String get themeEdit;
+
+  /// No description provided for @themeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme name'**
+  String get themeName;
+
+  /// No description provided for @themeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Industrial parks'**
+  String get themeNameHint;
+
+  /// No description provided for @themeSourceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Source and date'**
+  String get themeSourceName;
+
+  /// No description provided for @themeSourceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Mirae Asset, 7/2026'**
+  String get themeSourceNameHint;
+
+  /// No description provided for @themeSourceLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to the original'**
+  String get themeSourceLink;
+
+  /// No description provided for @themeSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols ({count}), tap one to remove it'**
+  String themeSymbols(int count);
+
+  /// No description provided for @themeSymbolsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste symbols'**
+  String get themeSymbolsHint;
+
+  /// No description provided for @themeAddSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get themeAddSymbol;
+
+  /// No description provided for @themeRemoveSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {code}'**
+  String themeRemoveSymbol(String code);
+
+  /// No description provided for @themeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this theme'**
+  String get themeDelete;
+
+  /// No description provided for @themeDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete theme \"{name}\"?'**
+  String themeDeleteTitle(String name);
+
+  /// No description provided for @themeDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The theme disappears for every user. The stocks themselves are not affected. This cannot be undone.'**
+  String get themeDeleteBody;
+
+  /// No description provided for @economyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Key figures'**
+  String get economyTitle;
+
+  /// No description provided for @economyUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Versus a year earlier'**
+  String get economyUnit;
+
+  /// No description provided for @economyThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This period'**
+  String get economyThis;
+
+  /// No description provided for @economyPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get economyPrevious;
+
+  /// No description provided for @economyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet out'**
+  String get economyPending;
+
+  /// No description provided for @economyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'First figures from the National Statistics Office report; they may be revised later. Tap a row to see the original sentence.'**
+  String get economyNote;
+
+  /// No description provided for @economyQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'The report says: “{quote}”'**
+  String economyQuote(String quote);
+
+  /// No description provided for @economyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, GDP{GDP growth (quarter)} CPI{Inflation (CPI)} INDUSTRY{Industrial output, year to date} RETAIL{Retail and services} EXPORT{Exports} TRADE_BALANCE{Trade balance} other{Other figure}}'**
+  String economyName(String code);
+
+  /// No description provided for @economySurplus.
+  ///
+  /// In en, this message translates to:
+  /// **'Surplus \${value}bn'**
+  String economySurplus(String value);
+
+  /// No description provided for @economyDeficit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit \${value}bn'**
+  String economyDeficit(String value);
+
+  /// No description provided for @examIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI learned only from data up to the end of 2025, then predicted each 2026 session it had never seen. Here is how it scored.'**
+  String get examIntro;
+
+  /// No description provided for @examHorizon.
+  ///
+  /// In en, this message translates to:
+  /// **'After {count} sessions'**
+  String examHorizon(int count);
+
+  /// No description provided for @examHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Right direction {hits} times out of 100'**
+  String examHeadline(int hits);
+
+  /// No description provided for @examAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get examAi;
+
+  /// No description provided for @examAlwaysFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Always saying “flat”'**
+  String get examAlwaysFlat;
+
+  /// No description provided for @examRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random guess'**
+  String get examRandom;
+
+  /// No description provided for @examBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {count} predictions. These were scored afterwards; they were not published in advance.'**
+  String examBasis(String count);
+
+  /// No description provided for @examCallsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened when the AI said…'**
+  String get examCallsTitle;
+
+  /// No description provided for @examCallsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bar shows where the price really went.'**
+  String get examCallsNote;
+
+  /// No description provided for @examUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get examUp;
+
+  /// No description provided for @examFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get examFlat;
+
+  /// No description provided for @examDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get examDown;
+
+  /// No description provided for @examCall.
+  ///
+  /// In en, this message translates to:
+  /// **'AI said “{said}”: right {hits} times out of 100'**
+  String examCall(String said, int hits);
+
+  /// No description provided for @examCallDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Actually up {up}%, flat {flat}%, down {down}%'**
+  String examCallDetail(int up, int flat, int down);
+
+  /// No description provided for @examPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Predicting the price'**
+  String get examPriceTitle;
+
+  /// No description provided for @examPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI price is off by {ai}% on average. Simply using today’s price is off by {naive}%.'**
+  String examPrice(String ai, String naive);
+
+  /// No description provided for @examPriceSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The two are about equal: do not rely on the exact price the AI gives.'**
+  String get examPriceSame;
+
+  /// No description provided for @examPriceBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI price is closer.'**
+  String get examPriceBetter;
+
+  /// No description provided for @examPriceWorse.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI price is worse; do not rely on it.'**
+  String get examPriceWorse;
+
+  /// No description provided for @examRankingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What if you bought the AI ranking'**
+  String get examRankingTitle;
+
+  /// No description provided for @examRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated since the start of 2026: AI portfolio {ai}, VNINDEX {index}.'**
+  String examRanking(String ai, String index);
+
+  /// No description provided for @examRankingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a simulation, not real money. Past results do not guarantee the future.'**
+  String get examRankingNote;
+
+  /// No description provided for @examOpenRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the ranking ▸'**
+  String get examOpenRanking;
+
+  /// No description provided for @accuracyBacktestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2021–2025 test results'**
+  String get accuracyBacktestTitle;
 }
 
 class _AppLocalizationsDelegate

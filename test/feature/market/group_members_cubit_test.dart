@@ -74,7 +74,7 @@ void main() {
     await cubit.load();
 
     expect(cubit.state.status, RequestStatus.success);
-    expect(cubit.state.label, 'Bán lẻ');
+    expect(cubit.state.group?.label, 'Bán lẻ');
     expect(hub.watching, {'MWG'});
 
     hub.ticks.add(const PriceTick(code: 'MWG', close: 103, changePct: 3));

@@ -7,6 +7,7 @@ import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/overview/calendar_topic.dart';
+import 'package:byte_trading_mobile/feature/overview/economy_card.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -25,6 +26,7 @@ class CalendarDetailScreen extends StatefulWidget {
 
 class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
   CalendarDetail? _detail;
+  List<EconomicIndicator> _economy = const [];
   String? _errorKey;
   final _open = <CalendarTopic>{};
 
@@ -32,6 +34,7 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
   void initState() {
     super.initState();
     _load();
+    _loadEconomy();
   }
 
   Future<void> _load() async {
@@ -43,6 +46,16 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
       if (mounted) setState(() => _detail = detail);
     } on ApiException catch (e) {
       if (mounted) setState(() => _errorKey = e.l10nKey);
+    }
+  }
+
+  /// Phần bổ sung: không tải được thì chỉ ẩn bảng, danh sách vẫn xem bình thường.
+  Future<void> _loadEconomy() async {
+    try {
+      final economy = await getIt<OverviewRepository>().fetchEconomy();
+      if (mounted) setState(() => _economy = economy);
+    } on ApiException {
+      return;
     }
   }
 
@@ -99,6 +112,10 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
               ),
             ],
             const SizedBox(height: AppSpacing.md),
+            if (_economy.isNotEmpty && date != null) ...[
+              EconomyCard(indicators: _economy, releaseDate: date),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             if (_errorKey != null)
               NeuErrorView(message: l10n.apiError(_errorKey!), onRetry: _load)
             else if (detail == null)

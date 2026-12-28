@@ -11,10 +11,12 @@ import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubi
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_screen.dart';
 import 'package:byte_trading_mobile/feature/admin/iam/admin_iam_screen.dart';
 import 'package:byte_trading_mobile/feature/admin/sync/admin_sync_screen.dart';
+import 'package:byte_trading_mobile/feature/admin/themes/admin_themes_screen.dart';
 import 'package:byte_trading_mobile/feature/auth/login/login_route.dart';
 import 'package:byte_trading_mobile/feature/market/group_members_screen.dart';
 import 'package:byte_trading_mobile/feature/market/index_detail_screen.dart';
 import 'package:byte_trading_mobile/feature/market/market_cubit.dart';
+import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:byte_trading_mobile/feature/market/market_screen.dart';
 import 'package:byte_trading_mobile/feature/onboarding/onboarding_repository.dart';
 import 'package:byte_trading_mobile/feature/onboarding/onboarding_route.dart';
@@ -37,6 +39,7 @@ import 'package:byte_trading_mobile/feature/assistant/assistant_screen.dart';
 import 'package:byte_trading_mobile/feature/portfolio/portfolio_repository.dart';
 import 'package:byte_trading_mobile/feature/portfolio/portfolio_screen.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_cubit.dart';
+import 'package:byte_trading_mobile/feature/ranking/ranking_repository.dart';
 import 'package:byte_trading_mobile/feature/ranking/ranking_screen.dart';
 import 'package:byte_trading_mobile/feature/digest/digest_repository.dart';
 import 'package:byte_trading_mobile/feature/digest/digest_screen.dart';
@@ -75,6 +78,7 @@ abstract final class AppRouter {
   static const adminDashboard = '/admin/dashboard';
   static const adminSync = '/admin/sync';
   static const adminIam = '/admin/iam';
+  static const adminThemes = '/admin/themes';
 }
 
 GoRouter createRouter() {
@@ -204,6 +208,11 @@ GoRouter createRouter() {
 
       // Detail Push Routes
       GoRoute(
+        path: AppRouter.adminThemes,
+        builder: (context, state) =>
+            AdminThemesScreen(repository: getIt<MarketRepository>()),
+      ),
+      GoRoute(
         path: AppRouter.ranking,
         builder: (context, state) => BlocProvider(
           create: (_) =>
@@ -293,6 +302,7 @@ GoRouter createRouter() {
         builder: (context, state) => ForecastAccuracyScreen(
           market: state.uri.queryParameters['market'] ?? 'stock',
           repository: getIt<ForecastRepository>(),
+          ranking: getIt<RankingRepository>(),
         ),
       ),
       GoRoute(

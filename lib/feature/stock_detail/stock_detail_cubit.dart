@@ -22,6 +22,8 @@ class StockDetailState extends Equatable {
     this.liveValue,
     this.liveDate,
     this.liveReference,
+    this.liveCeiling,
+    this.liveFloor,
     this.failedIndicator,
     this.chartLoading = false,
     this.tabLoading = false,
@@ -53,6 +55,8 @@ class StockDetailState extends Equatable {
   /// Phiên (`yyyy-MM-dd`) và giá tham chiếu của giá trực tiếp.
   final String? liveDate;
   final double? liveReference;
+  final double? liveCeiling;
+  final double? liveFloor;
 
   /// Chỉ báo vừa bật nhưng không tải được.
   final String? failedIndicator;
@@ -86,6 +90,8 @@ class StockDetailState extends Equatable {
     double? liveValue,
     String? liveDate,
     double? liveReference,
+    double? liveCeiling,
+    double? liveFloor,
     String? failedIndicator,
     bool clearFailedIndicator = false,
     bool? chartLoading,
@@ -118,6 +124,8 @@ class StockDetailState extends Equatable {
     liveValue: liveValue ?? this.liveValue,
     liveDate: liveDate ?? this.liveDate,
     liveReference: liveReference ?? this.liveReference,
+    liveCeiling: liveCeiling ?? this.liveCeiling,
+    liveFloor: liveFloor ?? this.liveFloor,
     failedIndicator: clearFailedIndicator
         ? null
         : (failedIndicator ?? this.failedIndicator),
@@ -150,6 +158,8 @@ class StockDetailState extends Equatable {
     liveValue,
     liveDate,
     liveReference,
+    liveCeiling,
+    liveFloor,
     failedIndicator,
     chartLoading,
     tabLoading,
@@ -199,6 +209,8 @@ class StockDetailCubit extends Cubit<StockDetailState> {
             liveValue: tick.tradedValue,
             liveDate: tick.tradingDate,
             liveReference: tick.reference,
+            liveCeiling: tick.ceiling,
+            liveFloor: tick.floor,
           ),
         );
         _reloadLive();

@@ -36,6 +36,7 @@ abstract final class ApiEndpoints {
   static const news = '/market/news';
   static const article = '/market/news/article';
   static const calendar = '/market/calendar';
+  static const economy = '/market/economy';
   static String calendarDetail(String date) => '/market/calendar/$date';
 
   // ── Market: Board, Search, Indexes, Groups, Screener ──────────────────────
@@ -55,6 +56,8 @@ abstract final class ApiEndpoints {
   static const indexes = '/market/indexes';
   static String indexMembers(String code) => '/market/indexes/$code/members';
   static const groups = '/market/groups';
+  static const adminThemes = '/market/admin/themes';
+  static String adminTheme(String slug) => '/market/admin/themes/$slug';
   static String groupSymbols(String slug) => '/market/groups/$slug/symbols';
   static const industryClassification = '/market/industry-classification';
 

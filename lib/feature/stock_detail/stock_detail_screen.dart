@@ -119,8 +119,8 @@ class StockDetailScreen extends StatelessWidget {
             final reference = outdated
                 ? state.liveReference
                 : session?.reference;
-            final ceiling = outdated ? null : session?.ceiling;
-            final floor = outdated ? null : session?.floorPrice;
+            final ceiling = outdated ? state.liveCeiling : session?.ceiling;
+            final floor = outdated ? state.liveFloor : session?.floorPrice;
             final storedVolume = outdated ? null : session?.volume;
             final dir = MarketFormat.resolveDirection(
               close: price,

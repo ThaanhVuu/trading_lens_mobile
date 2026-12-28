@@ -505,6 +505,43 @@ class CalendarDetail {
   );
 }
 
+/// Một số liệu kinh tế của một kỳ, kèm câu gốc trong báo cáo.
+class EconomicPoint {
+  const EconomicPoint({
+    required this.period,
+    required this.value,
+    this.quote = '',
+  });
+
+  /// Ngày đầu của tháng số liệu; GDP theo quý thì là tháng cuối quý.
+  final DateTime period;
+  final double value;
+  final String quote;
+
+  factory EconomicPoint.fromJson(Map<String, dynamic> json) => EconomicPoint(
+    period: DateTime.parse(json['period'].toString()),
+    value: (json['value'] as num).toDouble(),
+    quote: json['quote']?.toString() ?? '',
+  );
+}
+
+/// [points] xếp từ kỳ mới nhất.
+class EconomicIndicator {
+  const EconomicIndicator({required this.code, required this.points});
+
+  final String code;
+  final List<EconomicPoint> points;
+
+  factory EconomicIndicator.fromJson(Map<String, dynamic> json) =>
+      EconomicIndicator(
+        code: json['code'].toString(),
+        points: [
+          for (final p in (json['points'] as List?) ?? const [])
+            EconomicPoint.fromJson(Map<String, dynamic>.from(p as Map)),
+        ],
+      );
+}
+
 class OverviewRepository {
   OverviewRepository(this._dio);
 
@@ -602,6 +639,18 @@ class OverviewRepository {
         options: Options(receiveTimeout: const Duration(seconds: 100)),
       );
       return CalendarDetail.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<List<EconomicIndicator>> fetchEconomy() async {
+    try {
+      final res = await _dio.get<List<dynamic>>(ApiEndpoints.economy);
+      return [
+        for (final item in res.data ?? const [])
+          EconomicIndicator.fromJson(Map<String, dynamic>.from(item as Map)),
+      ];
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

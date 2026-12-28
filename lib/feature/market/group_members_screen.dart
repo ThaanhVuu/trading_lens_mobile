@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -8,6 +9,7 @@ import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_tile.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/admin/themes/theme_editor_screen.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/market/group_members_cubit.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
@@ -15,6 +17,7 @@ import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class GroupMembersScreen extends StatelessWidget {
   const GroupMembersScreen({super.key, required this.slug});
@@ -37,7 +40,8 @@ class GroupMembersScreen extends StatelessWidget {
           navigationBar: CupertinoNavigationBar(
             backgroundColor: palette.background,
             border: null,
-            middle: Text(state.label ?? ''),
+            middle: Text(state.group?.label ?? ''),
+            trailing: _editButton(context, state.group),
           ),
           child: SafeArea(
             child: switch (state.status) {
@@ -57,6 +61,24 @@ class GroupMembersScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Chỉ hiện với quản trị viên và chỉ ở chủ đề; nhóm ngành theo nhà cung cấp.
+Widget? _editButton(BuildContext context, GroupMembers? group) {
+  final canManage =
+      context.watch<AuthSessionCubit>().state.user?.canManageThemes ?? false;
+  if (!canManage || group == null || !group.isTheme) return null;
+  return CupertinoButton(
+    padding: EdgeInsets.zero,
+    onPressed: () async {
+      final cubit = context.read<GroupMembersCubit>();
+      final result = await openThemeEditor(context, group: group);
+      if (!context.mounted) return;
+      if (result == ThemeEditResult.saved) await cubit.load();
+      if (result == ThemeEditResult.deleted && context.mounted) context.pop();
+    },
+    child: Text(context.l10n.commonEdit),
+  );
 }
 
 class _MemberList extends StatelessWidget {
@@ -83,7 +105,7 @@ class _MemberList extends StatelessWidget {
                   children: [
                     Text(
                       context.l10n.groupTitle(
-                        state.label ?? '',
+                        state.group?.label ?? '',
                         state.rows.length,
                       ),
                       style: AppTextStyles.headline.copyWith(
@@ -91,17 +113,20 @@ class _MemberList extends StatelessWidget {
                         fontSize: 15,
                       ),
                     ),
-                    if (state.observedOn != null) ...[
+                    if (state.group?.observedOn case final observedOn?) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         context.l10n.updatedOn(
-                          MarketFormat.isoDate(state.observedOn),
+                          MarketFormat.isoDate(observedOn),
                         ),
                         style: AppTextStyles.caption.copyWith(
                           color: palette.textSecondary,
                         ),
                       ),
                     ],
+                    if (state.group case final group?
+                        when group.sourceName != null)
+                      _SourceLink(name: group.sourceName!, url: group.source),
                   ],
                 ),
               ),
@@ -122,6 +147,54 @@ class _MemberList extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Danh sách mã trong chủ đề lấy từ báo cáo nào; bấm để mở bài gốc.
+class _SourceLink extends StatelessWidget {
+  const _SourceLink({required this.name, this.url});
+
+  final String name;
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    final uri = Uri.tryParse(url ?? '');
+    final canOpen = uri != null && uri.hasScheme;
+    return Semantics(
+      link: canOpen,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: canOpen
+            ? () => launchUrl(uri, mode: LaunchMode.externalApplication)
+            : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  context.l10n.themeSource(name),
+                  style: AppTextStyles.label.copyWith(
+                    color: canOpen
+                        ? context.palette.accent
+                        : context.palette.textSecondary,
+                  ),
+                ),
+              ),
+              if (canOpen) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  CupertinoIcons.arrow_up_right_square,
+                  size: 16,
+                  color: context.palette.accent,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

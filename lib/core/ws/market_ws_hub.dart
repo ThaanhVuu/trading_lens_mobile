@@ -17,6 +17,8 @@ class PriceTick extends Equatable {
     this.volume = 0,
     this.tradedValue,
     this.emittedAt,
+    this.ceiling,
+    this.floor,
   });
 
   final String code;
@@ -29,6 +31,8 @@ class PriceTick extends Equatable {
   final int volume;
   final double? tradedValue;
   final DateTime? emittedAt;
+  final double? ceiling;
+  final double? floor;
 
   factory PriceTick.fromJson(Map<String, dynamic> json) {
     return PriceTick(
@@ -44,6 +48,8 @@ class PriceTick extends Equatable {
       emittedAt: json['emittedAt'] is String
           ? DateTime.tryParse(json['emittedAt'] as String)
           : null,
+      ceiling: (json['ceiling'] as num?)?.toDouble(),
+      floor: (json['floor'] as num?)?.toDouble(),
     );
   }
 
@@ -59,6 +65,8 @@ class PriceTick extends Equatable {
     volume,
     tradedValue,
     emittedAt,
+    ceiling,
+    floor,
   ];
 }
 

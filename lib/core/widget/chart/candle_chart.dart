@@ -274,6 +274,8 @@ class _CandleChartState extends State<CandleChart> {
     final endIndex = (total - _endOffset).clamp(count, total);
     final startIndex = endIndex - count;
     final visibleBars = widget.bars.sublist(startIndex, endIndex);
+    // Giá tham chiếu là của hôm nay: xem quãng cũ mà vẫn vẽ thì nó ép dẹt nến.
+    final reference = endIndex == total ? widget.referencePrice : null;
     // Nến ngày trở lên luôn ở 00:00.
     final intraday = widget.bars.any((b) => b.time.hour != 0);
 
@@ -342,11 +344,7 @@ class _CandleChartState extends State<CandleChart> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final chartW = math.max(10.0, constraints.maxWidth - _axisWidth);
-              final scale = _PriceScale(
-                visibleBars,
-                widget.referencePrice,
-                widget.height,
-              );
+              final scale = _PriceScale(visibleBars, reference, widget.height);
               final crossY = scale.clampY(
                 _crossY ?? scale.yOf(activeBar.close),
               );
@@ -392,7 +390,7 @@ class _CandleChartState extends State<CandleChart> {
                           scale: scale,
                           startIndex: startIndex,
                           axisWidth: _axisWidth,
-                          referencePrice: widget.referencePrice,
+                          referencePrice: reference,
                           axisFormat: widget.axisFormat,
                           overlays: widget.overlays,
                           palette: palette,
@@ -720,7 +718,10 @@ class _CandleBasePainter extends CustomPainter {
     _paintTimeAxis(canvas, chartW, plotH, step);
     _paintLastPrice(canvas, chartW);
 
-    // Indicator overlay lines
+    // Dải Bollinger hay trung bình của quãng biến động mạnh có thể vượt xa thang
+    // giá đang xem; phần đó phải bị cắt ở mép, không vẽ đè lên nút và ô RSI.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, chartW, scale.height));
     for (final ov in overlays) {
       final path = Path();
       var started = false;
@@ -747,6 +748,7 @@ class _CandleBasePainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
     }
+    canvas.restore();
   }
 
   /// Đường chấm và nhãn giá mới nhất. Xem quãng cũ mà giá này ngoài khung thì bỏ.

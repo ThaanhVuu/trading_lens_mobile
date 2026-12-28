@@ -119,4 +119,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('11/01/2026'), findsOneWidget);
   });
+
+  testWidgets('indicator lines are cut at the edge of the price area', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      CupertinoApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 286,
+            child: CandleChart(
+              bars: bars(24),
+              height: 200,
+              overlays: [
+                IndicatorOverlaySeries(
+                  label: 'BOLLINGER',
+                  color: const Color(0xFF123456),
+                  valuesByIndex: {for (var i = 0; i < 24; i++) i: 90000.0 - i},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(CandleChart),
+        matching: find.byType(CustomPaint),
+      ),
+      paints
+        ..clipRect(rect: const Rect.fromLTWH(0, 0, 240, 156))
+        ..path(color: const Color(0xFF123456)),
+    );
+  });
 }

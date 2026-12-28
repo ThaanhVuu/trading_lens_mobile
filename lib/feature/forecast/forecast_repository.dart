@@ -104,11 +104,65 @@ class LiveRow {
   );
 }
 
+/// Trong bài thi 2026, những lần AI nói [direction] thì giá thật đi hướng nào (%).
+class ExamRow {
+  const ExamRow({
+    required this.horizon,
+    required this.direction,
+    required this.rows,
+    required this.up,
+    required this.flat,
+    required this.down,
+    required this.mae,
+    required this.naiveMae,
+  });
+
+  final int horizon;
+  final String direction;
+  final int rows;
+  final double up;
+  final double flat;
+  final double down;
+
+  /// Sai số giá trung bình của AI, và của cách giữ nguyên giá hôm nay (%).
+  final double mae;
+  final double naiveMae;
+
+  double get hit => switch (direction) {
+    'UP' => up,
+    'DOWN' => down,
+    _ => flat,
+  };
+
+  factory ExamRow.fromJson(Map<String, dynamic> json) => ExamRow(
+    horizon: (json['horizon'] as num).toInt(),
+    direction: json['direction'].toString(),
+    rows: (json['rows'] as num).toInt(),
+    up: _num(json['up']) ?? 0,
+    flat: _num(json['flat']) ?? 0,
+    down: _num(json['down']) ?? 0,
+    mae: _num(json['mae']) ?? 0,
+    naiveMae: _num(json['naiveMae']) ?? 0,
+  );
+}
+
+/// Trung bình có trọng số của [value] trên [rows].
+double examAverage(List<ExamRow> rows, double Function(ExamRow r) value) {
+  final total = rows.fold(0, (sum, r) => sum + r.rows);
+  if (total == 0) return 0;
+  return rows.fold(0.0, (sum, r) => sum + value(r) * r.rows) / total;
+}
+
 class ForecastAccuracy {
-  const ForecastAccuracy({this.backtest = const [], this.live = const []});
+  const ForecastAccuracy({
+    this.backtest = const [],
+    this.live = const [],
+    this.exam = const [],
+  });
 
   final List<BacktestRow> backtest;
   final List<LiveRow> live;
+  final List<ExamRow> exam;
 
   factory ForecastAccuracy.fromJson(Map<String, dynamic> json) =>
       ForecastAccuracy(
@@ -120,6 +174,10 @@ class ForecastAccuracy {
         live: ((json['live'] as List?) ?? const [])
             .map((e) => LiveRow.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(),
+        exam: [
+          for (final e in (json['exam'] as List?) ?? const [])
+            ExamRow.fromJson(Map<String, dynamic>.from(e as Map)),
+        ],
       );
 }
 

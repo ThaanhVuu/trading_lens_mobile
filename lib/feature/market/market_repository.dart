@@ -177,6 +177,7 @@ class GroupSummary {
     required this.kind,
     required this.symbolCount,
     this.source,
+    this.sourceName,
     this.observedOn,
   });
 
@@ -185,6 +186,7 @@ class GroupSummary {
   final String kind;
   final int symbolCount;
   final String? source;
+  final String? sourceName;
   final String? observedOn;
 
   factory GroupSummary.fromJson(Map<String, dynamic> json) => GroupSummary(
@@ -193,6 +195,7 @@ class GroupSummary {
     kind: json['kind']?.toString() ?? '',
     symbolCount: (json['symbolCount'] as num?)?.toInt() ?? 0,
     source: json['source']?.toString(),
+    sourceName: json['sourceName']?.toString(),
     observedOn: json['observedOn']?.toString(),
   );
 }
@@ -203,12 +206,22 @@ class GroupMembers {
     required this.label,
     this.observedOn,
     required this.symbols,
+    this.kind,
+    this.source,
+    this.sourceName,
   });
 
   final String code;
   final String label;
   final String? observedOn;
   final List<String> symbols;
+  final String? kind;
+
+  /// Đường dẫn bài gốc và tên nơi phát hành; tên chỉ có ở chủ đề.
+  final String? source;
+  final String? sourceName;
+
+  bool get isTheme => kind == 'THEME';
 
   factory GroupMembers.fromJson(Map<String, dynamic> json) => GroupMembers(
     code: json['code']?.toString() ?? '',
@@ -217,6 +230,9 @@ class GroupMembers {
     symbols: ((json['symbols'] as List?) ?? const [])
         .map((e) => e.toString())
         .toList(),
+    kind: json['kind']?.toString(),
+    source: json['source']?.toString(),
+    sourceName: json['sourceName']?.toString(),
   );
 }
 
@@ -455,6 +471,39 @@ class MarketRepository {
           .whereType<Map>()
           .map((e) => GroupSummary.fromJson(Map<String, dynamic>.from(e)))
           .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Tạo chủ đề mới, hoặc sửa chủ đề [slug].
+  Future<void> saveTheme({
+    String? slug,
+    required String label,
+    required List<String> symbols,
+    required String source,
+    required String sourceName,
+  }) async {
+    final data = {
+      'label': label,
+      'symbols': symbols,
+      'source': source,
+      'sourceName': sourceName,
+    };
+    try {
+      if (slug == null) {
+        await _dio.post<void>(ApiEndpoints.adminThemes, data: data);
+      } else {
+        await _dio.put<void>(ApiEndpoints.adminTheme(slug), data: data);
+      }
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<void> deleteTheme(String slug) async {
+    try {
+      await _dio.delete<void>(ApiEndpoints.adminTheme(slug));
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

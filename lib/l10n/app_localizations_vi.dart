@@ -656,6 +656,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'market_portfolio_not_enough_shares':
           'Không đủ cổ phiếu để bán ở ngày đó.',
       'market_symbol_data_not_found': 'Không có dữ liệu giá cho mã này.',
+      'market_theme_label_invalid':
+          'Tên chủ đề không được trống và tối đa 60 ký tự.',
+      'market_theme_source_invalid':
+          'Cần tên nguồn và đường dẫn bắt đầu bằng https://',
+      'market_theme_symbols_invalid': 'Chủ đề cần từ 1 đến 100 mã.',
+      'market_theme_symbols_unknown': 'Có mã không có trên sàn.',
+      'market_theme_existed': 'Đã có nhóm mang tên này.',
+      'market_symbol_invalid': 'Mã cổ phiếu không hợp lệ.',
+      'market_group_not_found': 'Nhóm này không còn nữa.',
       'other': 'Có lỗi xảy ra. Vui lòng thử lại.',
     });
     return '$_temp0';
@@ -952,7 +961,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chỉ để tham khảo, không phải khuyến nghị đầu tư. Giá ước tính sai số ngang với việc đoán giá giữ nguyên.';
 
   @override
-  String get forecastHistory => 'Độ chính xác lịch sử';
+  String get forecastHistory => 'AI đoán đúng bao nhiêu';
 
   @override
   String get forecastUp => '▲ Tăng';
@@ -988,7 +997,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get methodMa => 'Trung bình 20';
 
   @override
-  String get accuracyTitle => 'Độ chính xác dự báo';
+  String get accuracyTitle => 'AI đoán đúng bao nhiêu';
 
   @override
   String get accuracyLoadFailed => 'Không tải được số liệu';
@@ -2497,4 +2506,198 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendarOtherWhy => 'Các số liệu còn lại công bố cùng ngày.';
+
+  @override
+  String themeSource(String name) {
+    return 'Theo $name';
+  }
+
+  @override
+  String get themesTitle => 'Chủ đề thị trường';
+
+  @override
+  String get themeNew => 'Thêm chủ đề';
+
+  @override
+  String get themeEdit => 'Sửa chủ đề';
+
+  @override
+  String get themeName => 'Tên chủ đề';
+
+  @override
+  String get themeNameHint => 'Ví dụ: Khu công nghiệp';
+
+  @override
+  String get themeSourceName => 'Nguồn và thời điểm';
+
+  @override
+  String get themeSourceNameHint => 'Ví dụ: Mirae Asset, 7/2026';
+
+  @override
+  String get themeSourceLink => 'Đường dẫn bài gốc';
+
+  @override
+  String themeSymbols(int count) {
+    return 'Các mã ($count), bấm vào mã để bỏ';
+  }
+
+  @override
+  String get themeSymbolsHint => 'Gõ hoặc dán nhiều mã';
+
+  @override
+  String get themeAddSymbol => 'Thêm';
+
+  @override
+  String themeRemoveSymbol(String code) {
+    return 'Bỏ mã $code';
+  }
+
+  @override
+  String get themeDelete => 'Xóa chủ đề này';
+
+  @override
+  String themeDeleteTitle(String name) {
+    return 'Xóa chủ đề \"$name\"?';
+  }
+
+  @override
+  String get themeDeleteBody =>
+      'Chủ đề sẽ biến mất với mọi người dùng. Các mã cổ phiếu không bị ảnh hưởng. Không thể hoàn tác.';
+
+  @override
+  String get economyTitle => 'Số liệu chính';
+
+  @override
+  String get economyUnit => 'So với cùng kỳ năm trước';
+
+  @override
+  String get economyThis => 'Kỳ này';
+
+  @override
+  String get economyPrevious => 'Kỳ trước';
+
+  @override
+  String get economyPending => 'Chưa công bố';
+
+  @override
+  String get economyNote =>
+      'Số công bố lần đầu trong báo cáo của Cục Thống kê, có thể được điều chỉnh sau. Bấm vào từng dòng để xem câu gốc.';
+
+  @override
+  String economyQuote(String quote) {
+    return 'Báo cáo viết: “$quote”';
+  }
+
+  @override
+  String economyName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'GDP': 'Tăng trưởng GDP (quý)',
+      'CPI': 'Lạm phát (CPI)',
+      'INDUSTRY': 'Sản xuất công nghiệp, từ đầu năm',
+      'RETAIL': 'Bán lẻ và dịch vụ',
+      'EXPORT': 'Xuất khẩu',
+      'TRADE_BALANCE': 'Cán cân thương mại',
+      'other': 'Số liệu khác',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String economySurplus(String value) {
+    return 'Dư $value tỷ USD';
+  }
+
+  @override
+  String economyDeficit(String value) {
+    return 'Thiếu $value tỷ USD';
+  }
+
+  @override
+  String get examIntro =>
+      'AI chỉ học dữ liệu đến hết năm 2025, rồi đoán từng phiên của năm 2026 mà nó chưa từng thấy. Dưới đây là kết quả chấm điểm.';
+
+  @override
+  String examHorizon(int count) {
+    return 'Sau $count phiên';
+  }
+
+  @override
+  String examHeadline(int hits) {
+    return 'Đúng hướng $hits trên 100 lần';
+  }
+
+  @override
+  String get examAi => 'AI';
+
+  @override
+  String get examAlwaysFlat => 'Lúc nào cũng nói “đi ngang”';
+
+  @override
+  String get examRandom => 'Đoán bừa';
+
+  @override
+  String examBasis(String count) {
+    return 'Tính trên $count lần đoán. Phần này được chấm lại sau, không phải dự báo đã đưa ra từ trước.';
+  }
+
+  @override
+  String get examCallsTitle => 'Khi AI nói, thực tế ra sao';
+
+  @override
+  String get examCallsNote => 'Mỗi thanh cho biết giá thật đã đi hướng nào.';
+
+  @override
+  String get examUp => 'Tăng';
+
+  @override
+  String get examFlat => 'Đi ngang';
+
+  @override
+  String get examDown => 'Giảm';
+
+  @override
+  String examCall(String said, int hits) {
+    return 'AI nói “$said”: đúng $hits trên 100 lần';
+  }
+
+  @override
+  String examCallDetail(int up, int flat, int down) {
+    return 'Thực tế tăng $up%, đi ngang $flat%, giảm $down%';
+  }
+
+  @override
+  String get examPriceTitle => 'Đoán mức giá';
+
+  @override
+  String examPrice(String ai, String naive) {
+    return 'Giá AI đoán lệch trung bình $ai%. Nếu cứ lấy giá hôm nay làm dự báo thì lệch $naive%.';
+  }
+
+  @override
+  String get examPriceSame =>
+      'Hai cách ngang nhau: đừng dựa vào con số giá cụ thể mà AI đưa ra.';
+
+  @override
+  String get examPriceBetter => 'AI đoán giá sát hơn.';
+
+  @override
+  String get examPriceWorse => 'AI đoán giá kém hơn, không nên dựa vào.';
+
+  @override
+  String get examRankingTitle => 'Mua theo bảng xếp hạng AI thì sao';
+
+  @override
+  String examRanking(String ai, String index) {
+    return 'Giả lập từ đầu năm 2026: danh mục AI chọn $ai, VNINDEX $index.';
+  }
+
+  @override
+  String get examRankingNote =>
+      'Đây là giả lập, không phải tiền thật. Kết quả cũ không bảo đảm cho tương lai.';
+
+  @override
+  String get examOpenRanking => 'Xem bảng xếp hạng ▸';
+
+  @override
+  String get accuracyBacktestTitle => 'Kết quả thử 2021–2025';
 }
