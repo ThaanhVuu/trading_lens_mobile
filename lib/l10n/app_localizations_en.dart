@@ -624,8 +624,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminIamAddChild => 'Add child';
 
   @override
+  String tooManyAttempts(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Too many attempts. Try again in $_temp0.';
+  }
+
+  @override
   String apiError(String code) {
     String _temp0 = intl.Intl.selectLogic(code, {
+      'auth_too_many_attempts':
+          'Too many attempts. Wait a while and try again.',
       'auth_invalid_credentials': 'Incorrect username, email or password.',
       'auth_dpop_proof_required':
           'Device verification failed. Please try again.',

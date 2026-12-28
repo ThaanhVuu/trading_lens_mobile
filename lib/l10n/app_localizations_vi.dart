@@ -624,8 +624,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminIamAddChild => '+ Nhóm con';
 
   @override
+  String tooManyAttempts(int minutes) {
+    return 'Bạn đã thử quá nhiều lần. Hãy thử lại sau $minutes phút.';
+  }
+
+  @override
   String apiError(String code) {
     String _temp0 = intl.Intl.selectLogic(code, {
+      'auth_too_many_attempts':
+          'Bạn đã thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.',
       'auth_invalid_credentials':
           'Tên đăng nhập, email hoặc mật khẩu không đúng.',
       'auth_dpop_proof_required':

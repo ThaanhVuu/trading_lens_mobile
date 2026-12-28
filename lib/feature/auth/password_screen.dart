@@ -65,7 +65,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
     try {
       await action();
     } on ApiException catch (e) {
-      error = l10n.apiError(e.l10nKey);
+      error = l10n.apiErrorText(e.l10nKey);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

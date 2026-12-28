@@ -40,7 +40,7 @@ class LoginScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => NeuAlertDialog(
         title: l10n.loginErrorTitle,
-        message: l10n.apiError(errorKey),
+        message: l10n.apiErrorText(errorKey),
         buttonText: l10n.commonOk,
         onPressed: () => Navigator.of(dialogContext).pop(),
       ),

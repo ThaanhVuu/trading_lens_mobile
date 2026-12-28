@@ -224,7 +224,7 @@ class _OtpDialogState<T extends Object> extends State<OtpDialog<T>> {
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         _errorKey != null
-                            ? l10n.apiError(_errorKey!)
+                            ? l10n.apiErrorText(_errorKey!)
                             : l10n.authOtpResent,
                         textAlign: TextAlign.center,
                         style: AppTextStyles.label.copyWith(

@@ -85,7 +85,7 @@ class _SelectAccountScreenState extends State<SelectAccountScreen> {
         context: context,
         builder: (ctx) => NeuAlertDialog(
           title: l10n.authSelectAccountTitle,
-          message: l10n.apiError(e.l10nKey),
+          message: l10n.apiErrorText(e.l10nKey),
           buttonText: l10n.commonOk,
           onPressed: () => Navigator.of(ctx).pop(),
         ),
