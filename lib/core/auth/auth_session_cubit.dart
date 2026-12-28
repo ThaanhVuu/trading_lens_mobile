@@ -93,16 +93,19 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
     await refreshProfile();
   }
 
-  Future<void> logout({bool allDevices = false}) async {
+  /// Đăng xuất mọi máy mà máy chủ không nhận được thì trả về sai và giữ nguyên
+  /// phiên, để người dùng không tưởng nhầm các máy khác đã bị đăng xuất.
+  Future<bool> logout({bool allDevices = false}) async {
     try {
       await _dio.post<void>(
         allDevices ? ApiEndpoints.logoutAll : ApiEndpoints.logout,
       );
     } catch (_) {
+      if (allDevices) return false;
       // Clear local session regardless of network outcome.
-    } finally {
-      await forceLogout();
     }
+    await forceLogout();
+    return true;
   }
 
   Future<void> forceLogout() async {

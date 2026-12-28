@@ -284,12 +284,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               CupertinoButton(
-                onPressed: () async {
-                  await context.read<AuthSessionCubit>().logout(
-                    allDevices: true,
-                  );
-                  if (context.mounted) context.go(AppRouter.login);
-                },
+                onPressed: () => _logoutAll(context),
                 child: Text(
                   l10n.authLogoutAll,
                   style: AppTextStyles.body.copyWith(
@@ -304,6 +299,47 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _logoutAll(BuildContext context) async {
+  final l10n = context.l10n;
+  final confirmed = await showCupertinoDialog<bool>(
+    context: context,
+    builder: (ctx) => CupertinoAlertDialog(
+      title: Text(l10n.authLogoutAllTitle),
+      content: Text(l10n.authLogoutAllMessage),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.devicesCancel),
+        ),
+        CupertinoDialogAction(
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l10n.authLogout),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  final done = await context.read<AuthSessionCubit>().logout(allDevices: true);
+  if (!context.mounted) return;
+  if (done) {
+    context.go(AppRouter.login);
+    return;
+  }
+  await showCupertinoDialog<void>(
+    context: context,
+    builder: (ctx) => CupertinoAlertDialog(
+      content: Text(l10n.authLogoutAllFailed),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('OK'),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Các mục đi tới màn khác, xếp hàng phẳng trong một thẻ.

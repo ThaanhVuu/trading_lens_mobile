@@ -267,6 +267,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLogoutAll => 'Sign out all devices';
 
   @override
+  String get authLogoutAllTitle => 'Sign out all devices?';
+
+  @override
+  String get authLogoutAllMessage =>
+      'Every device, including this one, will be signed out and forgotten. The next sign-in on each will need an OTP sent by email.';
+
+  @override
+  String get authLogoutAllFailed =>
+      'Could not sign out your devices. Check your connection and try again.';
+
+  @override
   String get authGuestPrompt => 'Sign in to save watchlists and price alerts.';
 
   @override

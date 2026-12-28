@@ -267,6 +267,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLogoutAll => 'Đăng xuất mọi thiết bị';
 
   @override
+  String get authLogoutAllTitle => 'Đăng xuất mọi thiết bị?';
+
+  @override
+  String get authLogoutAllMessage =>
+      'Mọi máy, kể cả máy này, sẽ bị đăng xuất và không còn được nhớ. Lần đăng nhập sau trên từng máy phải nhập mã OTP gửi về email.';
+
+  @override
+  String get authLogoutAllFailed =>
+      'Chưa đăng xuất được các thiết bị. Kiểm tra mạng rồi thử lại.';
+
+  @override
   String get authGuestPrompt =>
       'Đăng nhập để lưu danh sách theo dõi và cảnh báo giá.';
 

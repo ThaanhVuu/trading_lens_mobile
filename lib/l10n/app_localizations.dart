@@ -570,6 +570,24 @@ abstract class AppLocalizations {
   /// **'Sign out all devices'**
   String get authLogoutAll;
 
+  /// No description provided for @authLogoutAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out all devices?'**
+  String get authLogoutAllTitle;
+
+  /// No description provided for @authLogoutAllMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every device, including this one, will be signed out and forgotten. The next sign-in on each will need an OTP sent by email.'**
+  String get authLogoutAllMessage;
+
+  /// No description provided for @authLogoutAllFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out your devices. Check your connection and try again.'**
+  String get authLogoutAllFailed;
+
   /// No description provided for @authGuestPrompt.
   ///
   /// In en, this message translates to:
