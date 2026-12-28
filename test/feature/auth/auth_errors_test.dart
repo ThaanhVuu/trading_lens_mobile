@@ -128,7 +128,7 @@ void main() {
           ),
           'register' => (
             const RegisterScreen(),
-            ['test', 'test@example.test', 'test'],
+            ['test', 'test@example.test', 'test', 'test'],
             l10n.authRegister,
           ),
           _ => (

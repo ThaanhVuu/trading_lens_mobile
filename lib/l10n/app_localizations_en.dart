@@ -461,7 +461,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordFillAll => 'Fill in all fields.';
 
   @override
-  String get passwordMismatch => 'The two new passwords do not match.';
+  String get passwordMismatch => 'The two passwords do not match.';
+
+  @override
+  String get passwordContinue => 'Confirm';
+
+  @override
+  String get passwordChangeHint =>
+      'A 6-digit code will be sent to your email in the next step.';
+
+  @override
+  String get authPasswordConfirm => 'Repeat password';
 
   @override
   String get passwordDone => 'Password updated. Please sign in again.';

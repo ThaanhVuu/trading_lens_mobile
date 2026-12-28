@@ -7,24 +7,23 @@ import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
-import 'package:byte_trading_mobile/feature/auth/auth_models.dart';
 import 'package:byte_trading_mobile/feature/auth/auth_repository.dart';
 import 'package:byte_trading_mobile/feature/auth/otp/otp_code_field.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Trả về phiên đăng nhập khi OTP đúng, `null` khi người dùng đóng hộp thoại.
-Future<AuthenticatedSession?> showOtpDialog(
+/// Trả về kết quả của [onVerify] khi OTP đúng, `null` khi người dùng đóng hộp thoại.
+Future<T?> showOtpDialog<T extends Object>(
   BuildContext context, {
   required String title,
   required String message,
-  required Future<AuthenticatedSession> Function(String otp) onVerify,
+  required Future<T> Function(String otp) onVerify,
   required Future<void> Function() onResend,
   Duration cooldown = otpResendCooldown,
-}) => showCupertinoDialog<AuthenticatedSession>(
+}) => showCupertinoDialog<T>(
   context: context,
-  builder: (_) => OtpDialog(
+  builder: (_) => OtpDialog<T>(
     title: title,
     message: message,
     onVerify: onVerify,
@@ -33,7 +32,7 @@ Future<AuthenticatedSession?> showOtpDialog(
   ),
 );
 
-class OtpDialog extends StatefulWidget {
+class OtpDialog<T extends Object> extends StatefulWidget {
   const OtpDialog({
     super.key,
     required this.title,
@@ -48,16 +47,16 @@ class OtpDialog extends StatefulWidget {
 
   final String title;
   final String message;
-  final Future<AuthenticatedSession> Function(String otp) onVerify;
+  final Future<T> Function(String otp) onVerify;
 
   /// Yêu cầu backend gửi mã mới.
   final Future<void> Function() onResend;
 
   @override
-  State<OtpDialog> createState() => _OtpDialogState();
+  State<OtpDialog<T>> createState() => _OtpDialogState<T>();
 }
 
-class _OtpDialogState extends State<OtpDialog> {
+class _OtpDialogState<T extends Object> extends State<OtpDialog<T>> {
   final _code = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;

@@ -462,7 +462,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get passwordFillAll => 'Nhập đủ các ô.';
 
   @override
-  String get passwordMismatch => 'Hai mật khẩu mới không khớp.';
+  String get passwordMismatch => 'Hai mật khẩu không khớp.';
+
+  @override
+  String get passwordContinue => 'Xác nhận';
+
+  @override
+  String get passwordChangeHint =>
+      'Mã xác nhận 6 số sẽ được gửi vào email của bạn ở bước sau.';
+
+  @override
+  String get authPasswordConfirm => 'Nhập lại mật khẩu';
 
   @override
   String get passwordDone => 'Đã đổi mật khẩu. Hãy đăng nhập lại.';

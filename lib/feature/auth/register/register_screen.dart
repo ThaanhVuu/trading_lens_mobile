@@ -24,18 +24,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _username = '';
   String _email = '';
   String _password = '';
+  String _confirm = '';
   bool _loading = false;
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    if (_username.trim().isEmpty ||
+    final missing =
+        _username.trim().isEmpty ||
         _email.trim().isEmpty ||
-        _password.isEmpty) {
+        _password.isEmpty ||
+        _confirm.isEmpty;
+    if (missing || _password != _confirm) {
       await showCupertinoDialog<void>(
         context: context,
         builder: (ctx) => NeuAlertDialog(
           title: l10n.authRegisterTitle,
-          message: l10n.empty,
+          message: missing ? l10n.empty : l10n.passwordMismatch,
           buttonText: l10n.commonOk,
           onPressed: () => Navigator.of(ctx).pop(),
         ),
@@ -122,6 +126,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               InputField(
                 onChanged: (v) => _password = v,
                 placeholder: l10n.loginPasswordTextFieldPlaceHolder,
+                icon: CupertinoIcons.lock,
+                obscureText: true,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              InputField(
+                onChanged: (v) => _confirm = v,
+                placeholder: l10n.authPasswordConfirm,
                 icon: CupertinoIcons.lock,
                 obscureText: true,
                 textInputAction: TextInputAction.done,

@@ -9,13 +9,15 @@ import 'package:byte_trading_mobile/core/widget/input_field.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_alert_dialog.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/feature/auth/auth_repository.dart';
+import 'package:byte_trading_mobile/feature/auth/otp/otp_dialog.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Quên mật khẩu ([change] = false) hoặc đổi mật khẩu khi đã đăng nhập.
-/// Bước một gửi OTP vào email, bước hai nhập mã và mật khẩu mới.
+/// Quên: gửi OTP trước, rồi nhập mã và mật khẩu mới. Đổi: nhập đủ mật khẩu trước,
+/// máy chủ kiểm tra đạt mới gửi OTP để xác nhận.
 class PasswordScreen extends StatefulWidget {
   const PasswordScreen({
     super.key,
@@ -54,65 +56,98 @@ class _PasswordScreenState extends State<PasswordScreen> {
     ),
   );
 
-  Future<void> _run(Future<void> Function() action) async {
+  /// Trả về sai khi thất bại, lúc đó đã báo lỗi.
+  Future<bool> _run(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context);
     final title = widget.change ? l10n.passwordChange : l10n.authForgetPassword;
     setState(() => _loading = true);
+    String? error;
     try {
       await action();
     } on ApiException catch (e) {
-      if (mounted) await _alert(title, l10n.apiError(e.l10nKey));
+      error = l10n.apiError(e.l10nKey);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+    if (error != null && mounted) await _alert(title, error);
+    return error == null;
   }
 
   Future<void> _sendCode() async {
     final l10n = AppLocalizations.of(context);
-    if (!widget.change && _username.trim().isEmpty) {
+    if (_username.trim().isEmpty) {
       return _alert(l10n.authForgetPassword, l10n.passwordFillAll);
     }
     await _run(() async {
-      widget.change
-          ? await widget.repository.requestPasswordChange()
-          : await widget.repository.forgotPassword(_username.trim());
+      await widget.repository.forgotPassword(_username.trim());
       if (mounted) setState(() => _sent = true);
     });
   }
 
-  Future<void> _submit() async {
+  Future<void> _reset() async {
     final l10n = AppLocalizations.of(context);
-    final title = widget.change ? l10n.passwordChange : l10n.authForgetPassword;
-    if (_otp.trim().isEmpty ||
-        _password.isEmpty ||
-        (widget.change && _current.isEmpty)) {
-      return _alert(title, l10n.passwordFillAll);
+    if (_otp.trim().isEmpty || _password.isEmpty) {
+      return _alert(l10n.authForgetPassword, l10n.passwordFillAll);
     }
-    if (_password != _confirm) return _alert(title, l10n.passwordMismatch);
+    if (_password != _confirm) {
+      return _alert(l10n.authForgetPassword, l10n.passwordMismatch);
+    }
+    final done = await _run(
+      () => widget.repository.resetPassword(
+        username: _username.trim(),
+        otp: _otp.trim(),
+        newPassword: _password,
+      ),
+    );
+    if (done) await _done(l10n.authForgetPassword);
+  }
 
-    await _run(() async {
-      widget.change
-          // Máy chủ thu hồi mọi phiên, nên đăng xuất luôn ở máy này.
-          ? await context.read<AuthSessionCubit>().endSession(
-              () => widget.repository.changePassword(
-                currentPassword: _current,
-                otp: _otp.trim(),
-                newPassword: _password,
-              ),
-            )
-          : await widget.repository.resetPassword(
-              username: _username.trim(),
-              otp: _otp.trim(),
-              newPassword: _password,
-            );
-      if (!mounted) return;
-      await _alert(
-        title,
-        l10n.passwordDone,
-        icon: CupertinoIcons.checkmark_circle,
-      );
-      if (mounted) context.go(AppRouter.login);
-    });
+  Future<void> _change() async {
+    final l10n = AppLocalizations.of(context);
+    if (_current.isEmpty || _password.isEmpty || _confirm.isEmpty) {
+      return _alert(l10n.passwordChange, l10n.passwordFillAll);
+    }
+    if (_password != _confirm) {
+      return _alert(l10n.passwordChange, l10n.passwordMismatch);
+    }
+    final repository = widget.repository;
+    final current = _current;
+    final password = _password;
+    Future<void> requestCode() => repository.requestPasswordChange(
+      currentPassword: current,
+      newPassword: password,
+    );
+    if (!await _run(requestCode) || !mounted) return;
+    final session = context.read<AuthSessionCubit>();
+    final changed = await showOtpDialog<bool>(
+      context,
+      title: l10n.authOtpTitle,
+      message: l10n.passwordSentOwnHint,
+      onVerify: (otp) async {
+        // Máy chủ thu hồi mọi phiên, nên đăng xuất luôn ở máy này.
+        await session.endSession(
+          () => repository.changePassword(
+            currentPassword: current,
+            otp: otp,
+            newPassword: password,
+          ),
+        );
+        return true;
+      },
+      onResend: requestCode,
+      cooldown: repository.passwordCooldownLeft,
+    );
+    if (changed == true) await _done(l10n.passwordChange);
+  }
+
+  Future<void> _done(String title) async {
+    if (!mounted) return;
+    await _alert(
+      title,
+      AppLocalizations.of(context).passwordDone,
+      icon: CupertinoIcons.checkmark_circle,
+    );
+    if (mounted) context.go(AppRouter.login);
   }
 
   Widget _field(
@@ -151,11 +186,11 @@ class _PasswordScreenState extends State<PasswordScreen> {
           padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             Text(
-              !_sent
-                  ? l10n.passwordHint
-                  : widget.change
-                  ? l10n.passwordSentOwnHint
-                  : l10n.passwordSentHint,
+              widget.change
+                  ? l10n.passwordChangeHint
+                  : _sent
+                  ? l10n.passwordSentHint
+                  : l10n.passwordHint,
               style: AppTextStyles.body.copyWith(color: palette.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -165,20 +200,21 @@ class _PasswordScreenState extends State<PasswordScreen> {
                 CupertinoIcons.person,
                 (v) => _username = v,
               ),
-            if (_sent) ...[
-              if (widget.change)
-                _field(
-                  l10n.passwordCurrent,
-                  CupertinoIcons.lock,
-                  (v) => _current = v,
-                  secret: true,
-                ),
+            if (widget.change)
+              _field(
+                l10n.passwordCurrent,
+                CupertinoIcons.lock,
+                (v) => _current = v,
+                secret: true,
+              )
+            else if (_sent)
               _field(
                 l10n.authOtpPlaceholder,
                 CupertinoIcons.number,
                 (v) => _otp = v,
                 keyboard: TextInputType.number,
               ),
+            if (widget.change || _sent) ...[
               _field(
                 l10n.passwordNew,
                 CupertinoIcons.lock,
@@ -196,11 +232,21 @@ class _PasswordScreenState extends State<PasswordScreen> {
             NeuPressable(
               height: AppSizes.inputHeight,
               radius: AppRadius.pill,
-              onPressed: _loading ? null : (_sent ? _submit : _sendCode),
+              onPressed: _loading
+                  ? null
+                  : widget.change
+                  ? _change
+                  : _sent
+                  ? _reset
+                  : _sendCode,
               child: _loading
                   ? CupertinoActivityIndicator(color: palette.accent)
                   : Text(
-                      _sent ? l10n.passwordSubmit : l10n.passwordSendCode,
+                      widget.change
+                          ? l10n.passwordContinue
+                          : _sent
+                          ? l10n.passwordSubmit
+                          : l10n.passwordSendCode,
                       style: AppTextStyles.headline.copyWith(
                         color: palette.accent,
                       ),

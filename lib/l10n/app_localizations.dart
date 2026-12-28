@@ -951,8 +951,26 @@ abstract class AppLocalizations {
   /// No description provided for @passwordMismatch.
   ///
   /// In en, this message translates to:
-  /// **'The two new passwords do not match.'**
+  /// **'The two passwords do not match.'**
   String get passwordMismatch;
+
+  /// No description provided for @passwordContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get passwordContinue;
+
+  /// No description provided for @passwordChangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A 6-digit code will be sent to your email in the next step.'**
+  String get passwordChangeHint;
+
+  /// No description provided for @authPasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get authPasswordConfirm;
 
   /// No description provided for @passwordDone.
   ///

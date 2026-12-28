@@ -212,17 +212,44 @@ class AuthRepository {
     'newPassword': newPassword,
   });
 
-  Future<void> requestPasswordChange() => _post(ApiEndpoints.passwordChangeOtp);
+  static const _passwordKey = 'password-change';
+
+  /// Thời gian còn lại trước khi được gửi lại mã đổi mật khẩu.
+  Duration get passwordCooldownLeft => _left(_pending[_passwordKey]);
+
+  /// Máy chủ kiểm tra hai mật khẩu, đạt thì mới gửi OTP vào email.
+  Future<void> requestPasswordChange({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _post(ApiEndpoints.passwordChangeOtp, {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      });
+      _remember(_passwordKey);
+    } on ApiException catch (e) {
+      // Hai mật khẩu đã đạt, chỉ là mã vừa gửi vẫn còn dùng được.
+      if (e.code == 'common.too_many_requests' &&
+          _active(_passwordKey) != null) {
+        return;
+      }
+      rethrow;
+    }
+  }
 
   Future<void> changePassword({
     required String currentPassword,
     required String otp,
     required String newPassword,
-  }) => _post(ApiEndpoints.passwordChange, {
-    'currentPassword': currentPassword,
-    'otp': otp,
-    'newPassword': newPassword,
-  });
+  }) async {
+    await _post(ApiEndpoints.passwordChange, {
+      'currentPassword': currentPassword,
+      'otp': otp,
+      'newPassword': newPassword,
+    });
+    _pending.remove(_passwordKey);
+  }
 
   Future<void> _post(String path, [Map<String, dynamic>? data]) async {
     try {
