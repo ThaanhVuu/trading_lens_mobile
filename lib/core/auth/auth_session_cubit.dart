@@ -10,16 +10,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 enum AuthStatus { unknown, unauthenticated, authenticated }
 
 class AuthSessionState extends Equatable {
-  const AuthSessionState({this.status = AuthStatus.unknown, this.user});
+  const AuthSessionState({
+    this.status = AuthStatus.unknown,
+    this.user,
+    this.endedByServer = false,
+  });
 
   final AuthStatus status;
   final UserProfile? user;
+
+  /// Phiên bị kết thúc từ nơi khác (máy khác đăng xuất máy này, đổi quyền, hết
+  /// hạn), không phải do người dùng bấm ở đây. Cần báo cho họ biết.
+  final bool endedByServer;
 
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
 
   @override
-  List<Object?> get props => [status, user];
+  List<Object?> get props => [status, user, endedByServer];
 }
 
 class AuthSessionCubit extends Cubit<AuthSessionState> {
@@ -28,6 +36,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
 
   final TokenStore _tokenStore;
   final Dio _dio;
+  bool _leaving = false;
 
   Future<void> bootstrap() async {
     final token = await _tokenStore.readAccessToken();
@@ -52,7 +61,7 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
       _emitUser(data);
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
-        await forceLogout();
+        await forceLogout(endedByServer: true);
       } else {
         await _restoreCachedSession();
       }
@@ -97,21 +106,43 @@ class AuthSessionCubit extends Cubit<AuthSessionState> {
   /// phiên, để người dùng không tưởng nhầm các máy khác đã bị đăng xuất.
   Future<bool> logout({bool allDevices = false}) async {
     try {
-      await _dio.post<void>(
-        allDevices ? ApiEndpoints.logoutAll : ApiEndpoints.logout,
+      await endSession(
+        () => _dio.post<void>(
+          allDevices ? ApiEndpoints.logoutAll : ApiEndpoints.logout,
+        ),
       );
     } catch (_) {
       if (allDevices) return false;
       // Clear local session regardless of network outcome.
+      await forceLogout();
     }
-    await forceLogout();
     return true;
   }
 
-  Future<void> forceLogout() async {
+  /// Chạy [request] làm máy chủ huỷ phiên của chính máy này, rồi thoát. Tin "đã
+  /// bị đăng xuất" có thể về trước câu trả lời, lúc đó không được báo nhầm.
+  Future<void> endSession(Future<void> Function() request) async {
+    _leaving = true;
+    try {
+      await request();
+      await forceLogout();
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  Future<void> forceLogout({bool endedByServer = false}) async {
+    final hadSession = await _tokenStore.readAccessToken() != null;
+    // Nhiều request cùng bị từ chối: lần đầu đã thoát và đã ghi lý do.
+    if (!hadSession && state.status == AuthStatus.unauthenticated) return;
     await _tokenStore.clear();
     if (!isClosed) {
-      emit(const AuthSessionState(status: AuthStatus.unauthenticated));
+      emit(
+        AuthSessionState(
+          status: AuthStatus.unauthenticated,
+          endedByServer: endedByServer && hadSession && !_leaving,
+        ),
+      );
     }
   }
 }

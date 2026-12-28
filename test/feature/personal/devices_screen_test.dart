@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:byte_trading_mobile/core/theme/app_theme.dart';
 import 'package:byte_trading_mobile/feature/personal/device_repository.dart';
 import 'package:byte_trading_mobile/feature/personal/devices_screen.dart';
@@ -10,6 +12,7 @@ class _Repo extends DeviceRepository {
   _Repo() : super(Dio());
 
   final revoked = <String>[];
+  bool newDevice = false;
 
   @override
   Future<List<LoginDevice>> list() async => [
@@ -22,6 +25,15 @@ class _Repo extends DeviceRepository {
       lastSeenAt: null,
       current: true,
     ),
+    if (newDevice)
+      const LoginDevice(
+        id: 'new',
+        os: 'iPhone',
+        browser: 'ByteTrading',
+        ip: null,
+        lastSeenAt: null,
+        current: false,
+      ),
     if (!revoked.contains('laptop'))
       const LoginDevice(
         id: 'laptop',
@@ -98,5 +110,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.revoked, ['laptop', 'old']);
     expect(find.text('Thiết bị quen'), findsNothing);
+  });
+
+  testWidgets('máy mới đăng nhập tự hiện ra, vuốt xuống cũng tải lại', (
+    tester,
+  ) async {
+    final repo = _Repo();
+    final changes = StreamController<void>.broadcast();
+    addTearDown(changes.close);
+    await tester.pumpWidget(
+      CupertinoApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.theme(brightness: Brightness.light),
+        home: DevicesScreen(repository: repo, changes: changes.stream),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('iPhone · ứng dụng'), findsNothing);
+
+    repo.newDevice = true;
+    changes.add(null);
+    await tester.pumpAndSettle();
+    expect(find.text('iPhone · ứng dụng'), findsOneWidget);
+
+    repo.newDevice = false;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('iPhone · ứng dụng'), findsNothing);
   });
 }

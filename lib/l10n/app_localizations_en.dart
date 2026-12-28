@@ -2068,7 +2068,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchlistLists => 'Lists';
 
   @override
-  String get loginSkip => 'Browse without an account';
+  String get loginSkip => 'Back to home';
+
+  @override
+  String get sessionEndedTitle => 'Your session has ended';
+
+  @override
+  String get sessionEndedMessage => 'Sign in to use all features.';
 
   @override
   String get alertStatusActive => 'Active';

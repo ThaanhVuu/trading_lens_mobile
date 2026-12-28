@@ -92,10 +92,13 @@ class _PasswordScreenState extends State<PasswordScreen> {
 
     await _run(() async {
       widget.change
-          ? await widget.repository.changePassword(
-              currentPassword: _current,
-              otp: _otp.trim(),
-              newPassword: _password,
+          // Máy chủ thu hồi mọi phiên, nên đăng xuất luôn ở máy này.
+          ? await context.read<AuthSessionCubit>().endSession(
+              () => widget.repository.changePassword(
+                currentPassword: _current,
+                otp: _otp.trim(),
+                newPassword: _password,
+              ),
             )
           : await widget.repository.resetPassword(
               username: _username.trim(),
@@ -108,9 +111,6 @@ class _PasswordScreenState extends State<PasswordScreen> {
         l10n.passwordDone,
         icon: CupertinoIcons.checkmark_circle,
       );
-      if (!mounted) return;
-      // Máy chủ đã thu hồi mọi phiên, nên đăng xuất luôn ở máy này.
-      if (widget.change) await context.read<AuthSessionCubit>().forceLogout();
       if (mounted) context.go(AppRouter.login);
     });
   }

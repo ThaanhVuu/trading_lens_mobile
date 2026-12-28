@@ -38,7 +38,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return BlocListener<OnboardingCubit, OnboardingState>(
       listener: (context, state) {
         if (state.status == OnboardingStatus.completed) {
-          context.go(AppRouter.login);
+          context.go(AppRouter.home);
           return;
         }
         if (_controller.hasClients &&

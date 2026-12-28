@@ -1,6 +1,7 @@
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/auth/dpop_signer.dart';
 import 'package:byte_trading_mobile/core/auth/secure_kv_store.dart';
+import 'package:byte_trading_mobile/core/auth/session_events.dart';
 import 'package:byte_trading_mobile/core/auth/token_store.dart';
 import 'package:byte_trading_mobile/core/device/device_id.dart';
 import 'package:byte_trading_mobile/core/http/api_client.dart';
@@ -60,7 +61,7 @@ Future<void> setupServiceLocator() async {
     dpopSigner: dpopSigner,
     onSessionExpired: () async {
       if (getIt.isRegistered<AuthSessionCubit>()) {
-        await getIt<AuthSessionCubit>().forceLogout();
+        await getIt<AuthSessionCubit>().forceLogout(endedByServer: true);
       }
     },
   );
@@ -68,6 +69,8 @@ Future<void> setupServiceLocator() async {
 
   final authSessionCubit = AuthSessionCubit(tokenStore: tokenStore, dio: dio);
   getIt.registerSingleton<AuthSessionCubit>(authSessionCubit);
+  final sessionEvents = SessionEvents(dio: dio, session: authSessionCubit);
+  getIt.registerSingleton<SessionEvents>(sessionEvents);
 
   getIt.registerSingleton<MarketWsHub>(
     MarketWsHub(wsUrl: ApiEndpoints.wsMarketUrl(ApiClient.baseUrl)),
@@ -119,4 +122,5 @@ Future<void> setupServiceLocator() async {
   );
 
   await authSessionCubit.bootstrap();
+  sessionEvents.start();
 }

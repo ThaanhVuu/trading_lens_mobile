@@ -9,6 +9,7 @@ abstract final class ApiEndpoints {
   static const logout = '/identity/auth/logout';
   static const logoutAll = '/identity/auth/logout-all';
   static const devices = '/identity/devices';
+  static const deviceEvents = '/identity/devices/events';
   static const passwordForgot = '/identity/auth/password/forgot';
   static const passwordReset = '/identity/auth/password/reset';
   static const passwordChangeOtp = '/identity/users/me/password/otp';

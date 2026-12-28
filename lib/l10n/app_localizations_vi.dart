@@ -2046,7 +2046,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get watchlistLists => 'Danh sách';
 
   @override
-  String get loginSkip => 'Xem không cần tài khoản';
+  String get loginSkip => 'Quay lại trang chủ';
+
+  @override
+  String get sessionEndedTitle => 'Phiên đăng nhập đã kết thúc';
+
+  @override
+  String get sessionEndedMessage =>
+      'Đăng nhập để có thể sử dụng đầy đủ chức năng.';
 
   @override
   String get alertStatusActive => 'Đang bật';

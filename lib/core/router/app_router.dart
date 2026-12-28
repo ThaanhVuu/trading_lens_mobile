@@ -6,6 +6,7 @@ import 'package:byte_trading_mobile/feature/forecast/forecast_accuracy_screen.da
 import 'package:byte_trading_mobile/feature/crypto/crypto_detail_screen.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
+import 'package:byte_trading_mobile/core/auth/session_events.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_cubit.dart';
 import 'package:byte_trading_mobile/feature/admin/dashboard/admin_dashboard_screen.dart';
@@ -223,8 +224,10 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: AppRouter.devices,
-        builder: (context, state) =>
-            DevicesScreen(repository: getIt<DeviceRepository>()),
+        builder: (context, state) => DevicesScreen(
+          repository: getIt<DeviceRepository>(),
+          changes: getIt<SessionEvents>().devicesChanged,
+        ),
       ),
       GoRoute(
         path: AppRouter.assistant,

@@ -3603,8 +3603,20 @@ abstract class AppLocalizations {
   /// No description provided for @loginSkip.
   ///
   /// In en, this message translates to:
-  /// **'Browse without an account'**
+  /// **'Back to home'**
   String get loginSkip;
+
+  /// No description provided for @sessionEndedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended'**
+  String get sessionEndedTitle;
+
+  /// No description provided for @sessionEndedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use all features.'**
+  String get sessionEndedMessage;
 
   /// No description provided for @alertStatusActive.
   ///
