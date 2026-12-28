@@ -2448,4 +2448,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonPracticeQ2C => 'VNINDEX is wrong';
+
+  @override
+  String calendarYearData(int year) {
+    return 'Economic data for Q4 and full year $year';
+  }
+
+  @override
+  String calendarQuarterData(String quarter, int year) {
+    return 'Economic data for Q$quarter $year';
+  }
+
+  @override
+  String calendarMonthData(int month, int year) {
+    return 'Economic data for $month/$year';
+  }
+
+  @override
+  String get calendarIntro =>
+      'On this day the statistics office publishes the data below. Tap a group to see everything in it.';
+
+  @override
+  String get calendarGrowth => 'Economic growth';
+
+  @override
+  String get calendarGrowthWhy =>
+      'How fast the economy is growing. Fast growth usually helps companies.';
+
+  @override
+  String get calendarPrices => 'Prices and exchange rate';
+
+  @override
+  String get calendarPricesWhy =>
+      'Fast-rising prices can push interest rates up, which usually makes stocks less attractive.';
+
+  @override
+  String get calendarInvestment => 'Investment and budget';
+
+  @override
+  String get calendarInvestmentWhy =>
+      'Money spent on building and expanding. Matters for construction, materials and industrial parks.';
+
+  @override
+  String get calendarJobs => 'Jobs and population';
+
+  @override
+  String get calendarJobsWhy =>
+      'When more people have work and incomes rise, spending usually rises.';
+
+  @override
+  String get calendarTrade => 'Exports and imports';
+
+  @override
+  String get calendarTradeWhy =>
+      'Goods sold to and bought from abroad. Matters for seafood, textiles, wood and ports.';
+
+  @override
+  String get calendarConsumption => 'Shopping and travel';
+
+  @override
+  String get calendarConsumptionWhy =>
+      'How much people spend. Matters for retail, tourism and airlines.';
+
+  @override
+  String get calendarProduction => 'Production';
+
+  @override
+  String get calendarProductionWhy =>
+      'How much factories and farms make. Matters for steel, power, chemicals and farm goods.';
+
+  @override
+  String get calendarOther => 'Other data';
+
+  @override
+  String get calendarOtherWhy => 'Everything else published on the same day.';
 }

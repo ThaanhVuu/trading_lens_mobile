@@ -84,4 +84,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('12/01/2026'), findsNothing);
   });
+
+  testWidgets('crosshair price follows the finger while holding', (
+    tester,
+  ) async {
+    await pump(tester, 24);
+    RenderObject chart() => tester.renderObject(
+      find
+          .descendant(
+            of: find.byType(CandleChart),
+            matching: find.byType(CustomPaint),
+          )
+          .last,
+    );
+
+    final gesture = await tester.startGesture(at(tester, 55));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('06/01/2026'), findsOneWidget);
+    // Hai đường đứt, dấu cộng, nhãn giá và nhãn ngày.
+    expect(
+      chart(),
+      paints
+        ..line()
+        ..rrect()
+        ..paragraph()
+        ..rrect()
+        ..paragraph(),
+    );
+
+    await gesture.moveTo(at(tester, 105));
+    await tester.pump();
+    expect(find.text('11/01/2026'), findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('11/01/2026'), findsOneWidget);
+  });
 }

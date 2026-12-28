@@ -117,7 +117,13 @@ class MarketWsHub {
       if (code.isEmpty) continue;
       final prev = _refCounts[code] ?? 0;
       _refCounts[code] = prev + 1;
-      if (prev == 0) added.add(code);
+      if (prev == 0) {
+        added.add(code);
+      } else if (_latestTicks[code] case final tick?) {
+        // Máy chủ chỉ gửi giá hiện tại ở lần đăng ký đầu. Màn hình mở sau phải
+        // được phát lại, không thì hiện giá phiên trước tới lệnh khớp kế tiếp.
+        scheduleMicrotask(() => _emitTick(tick));
+      }
     }
     if (added.isEmpty) return;
     final wasDisconnected = _channel == null;

@@ -5,6 +5,7 @@ import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/status_badge.dart';
 import 'package:byte_trading_mobile/feature/overview/article_screen.dart';
 import 'package:byte_trading_mobile/feature/overview/calendar_detail_screen.dart';
+import 'package:byte_trading_mobile/feature/overview/calendar_topic.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -126,14 +127,13 @@ class CalendarTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    event.title,
+                    event.shortTitle(context.l10n),
                     style: AppTextStyles.label.copyWith(
                       color: palette.textPrimary,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  // Các kỳ công bố trùng tên nhau, số ngày còn lại giúp phân biệt.
                   if (_countdown(context) case final text?)
                     Text(
                       text,
@@ -143,6 +143,12 @@ class CalendarTile extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(
+              CupertinoIcons.chevron_right,
+              size: 16,
+              color: palette.textSecondary,
             ),
           ],
         ),

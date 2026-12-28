@@ -121,4 +121,30 @@ void main() {
     expect(hub.isMarketOpen, isFalse);
     hub.dispose();
   });
+
+  test('a second subscriber gets the current price right away', () async {
+    final incoming = StreamController<dynamic>.broadcast();
+    final hub = MarketWsHub(
+      wsUrl: 'ws://localhost:8000/market/ws/market',
+      channelFactory: (_) => _FakeWebSocketChannel(incoming, []),
+    );
+    hub.subscribe(['VGR']);
+    incoming.add(
+      jsonEncode({
+        'type': 'snapshot',
+        'items': [
+          {'code': 'VGR', 'close': 157000},
+        ],
+      }),
+    );
+    await pumpEventQueue();
+
+    // Như màn chi tiết: đăng ký trước, nghe sau.
+    hub.subscribe(['VGR']);
+    final ticks = <PriceTick>[];
+    hub.tickStream.listen(ticks.add);
+    await pumpEventQueue();
+    expect(ticks.single.close, 157000);
+    hub.dispose();
+  });
 }

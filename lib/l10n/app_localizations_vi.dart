@@ -2423,4 +2423,78 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get lessonPracticeQ2C => 'VNINDEX bị tính sai';
+
+  @override
+  String calendarYearData(int year) {
+    return 'Số liệu kinh tế quý IV và cả năm $year';
+  }
+
+  @override
+  String calendarQuarterData(String quarter, int year) {
+    return 'Số liệu kinh tế quý $quarter/$year';
+  }
+
+  @override
+  String calendarMonthData(int month, int year) {
+    return 'Số liệu kinh tế tháng $month/$year';
+  }
+
+  @override
+  String get calendarIntro =>
+      'Ngày Cục Thống kê công bố các số liệu dưới đây. Bấm vào từng nhóm để xem đủ.';
+
+  @override
+  String get calendarGrowth => 'Tăng trưởng kinh tế';
+
+  @override
+  String get calendarGrowthWhy =>
+      'Nền kinh tế lớn lên nhanh hay chậm. Tăng nhanh thường có lợi cho doanh nghiệp.';
+
+  @override
+  String get calendarPrices => 'Giá cả và tỷ giá';
+
+  @override
+  String get calendarPricesWhy =>
+      'Giá tăng nhanh có thể kéo lãi suất lên, khi đó chứng khoán thường kém hấp dẫn hơn.';
+
+  @override
+  String get calendarInvestment => 'Đầu tư và ngân sách';
+
+  @override
+  String get calendarInvestmentWhy =>
+      'Tiền bỏ ra để xây dựng và mở rộng. Liên quan tới xây dựng, vật liệu, khu công nghiệp.';
+
+  @override
+  String get calendarJobs => 'Việc làm và dân số';
+
+  @override
+  String get calendarJobsWhy =>
+      'Nhiều người có việc và thu nhập tăng thì sức mua thường tăng.';
+
+  @override
+  String get calendarTrade => 'Xuất nhập khẩu';
+
+  @override
+  String get calendarTradeWhy =>
+      'Hàng bán ra và mua vào từ nước ngoài. Liên quan tới thủy sản, dệt may, gỗ, cảng biển.';
+
+  @override
+  String get calendarConsumption => 'Mua sắm và đi lại';
+
+  @override
+  String get calendarConsumptionWhy =>
+      'Người dân chi tiêu nhiều hay ít. Liên quan tới bán lẻ, du lịch, hàng không.';
+
+  @override
+  String get calendarProduction => 'Sản xuất';
+
+  @override
+  String get calendarProductionWhy =>
+      'Nhà máy và nông trại làm ra nhiều hay ít. Liên quan tới thép, điện, hóa chất, nông sản.';
+
+  @override
+  String get calendarOther => 'Số liệu khác';
+
+  @override
+  String get calendarOtherWhy => 'Các số liệu còn lại công bố cùng ngày.';
 }

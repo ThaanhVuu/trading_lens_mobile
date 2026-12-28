@@ -16,6 +16,94 @@ const _timeAxisH = 16.0;
 /// Cột ghi giá bên phải.
 const _axisWidth = 46.0;
 
+/// Quy đổi giữa giá và vị trí dọc, dùng chung cho nến và đường ngắm.
+class _PriceScale {
+  _PriceScale(List<ChartBar> bars, double? reference, double plotHeight)
+    : height = plotHeight * 0.78 {
+    var low = bars.first.low;
+    var high = bars.first.high;
+    for (final b in bars) {
+      low = math.min(low, b.low);
+      high = math.max(high, b.high);
+    }
+    if (reference != null && reference > 0) {
+      low = math.min(low, reference);
+      high = math.max(high, reference);
+    }
+    final pad = high - low < 1e-6 ? 1.0 : (high - low) * 0.06;
+    min = low - pad;
+    max = high + pad;
+  }
+
+  static const _inset = 3.0;
+
+  /// Chiều cao vùng giá, phía trên cột khối lượng.
+  final double height;
+  late final double min;
+  late final double max;
+
+  double yOf(double price) =>
+      (max - price) / (max - min) * (height - 2 * _inset) + _inset;
+
+  double priceAt(double y) =>
+      max - (clampY(y) - _inset) / (height - 2 * _inset) * (max - min);
+
+  double clampY(double y) => y.clamp(_inset, height - _inset);
+}
+
+void _dashedLine(
+  Canvas canvas,
+  Offset from,
+  Offset to,
+  Color color, {
+  double dash = 3,
+  double gap = 3,
+}) {
+  final paint = Paint()
+    ..color = color
+    ..strokeWidth = 1;
+  final length = (to - from).distance;
+  final unit = (to - from) / math.max(length, 1);
+  for (double d = 0; d < length; d += dash + gap) {
+    canvas.drawLine(
+      from + unit * d,
+      from + unit * math.min(d + dash, length),
+      paint,
+    );
+  }
+}
+
+/// Nhãn nền đặc trên trục giá hoặc trục thời gian. [place] nhận cỡ nhãn và trả
+/// về góc trên trái.
+void _paintTag(
+  Canvas canvas,
+  String text, {
+  required Color background,
+  required Color foreground,
+  required Offset Function(Size size) place,
+  double minWidth = 0,
+}) {
+  final tp = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: AppTextStyles.caption.copyWith(
+        color: foreground,
+        fontSize: 10,
+        fontWeight: FontWeight.w600,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final size = Size(math.max(minWidth, tp.width + 8), tp.height + 4);
+  final origin = place(size);
+  canvas.drawRRect(
+    RRect.fromRectAndRadius(origin & size, const Radius.circular(2)),
+    Paint()..color = background,
+  );
+  tp.paint(canvas, origin + const Offset(4, 2));
+}
+
 class ChartBar {
   const ChartBar({
     required this.time,
@@ -98,6 +186,9 @@ class _CandleChartState extends State<CandleChart> {
   /// Nến đang chọn, nhớ theo thời gian để kéo hay phóng vẫn đúng nến đó.
   DateTime? _selected;
 
+  /// Độ cao ngón tay, cho đường giá ngang; null thì đường nằm ở giá đóng cửa.
+  double? _crossY;
+
   @override
   void didUpdateWidget(covariant CandleChart oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -123,15 +214,19 @@ class _CandleChartState extends State<CandleChart> {
   }
 
   void _selectAt(
-    double dx,
+    Offset position,
     double chartW,
     List<ChartBar> visible, {
     bool toggle = false,
   }) {
+    final dx = position.dx;
     if (dx < 0 || dx > chartW) return;
     final step = chartW / visible.length;
     final time = visible[(dx / step).floor().clamp(0, visible.length - 1)].time;
-    setState(() => _selected = toggle && _selected == time ? null : time);
+    setState(() {
+      _selected = toggle && _selected == time ? null : time;
+      _crossY = position.dy;
+    });
   }
 
   /// Sang nến liền kề, kéo biểu đồ theo nếu nến đó nằm ngoài khung.
@@ -141,6 +236,7 @@ class _CandleChartState extends State<CandleChart> {
     if (next < 0 || next >= total) return;
     setState(() {
       _selected = widget.bars[next].time;
+      _crossY = null;
       final end = total - _endOffset;
       if (next < end - count) _endOffset = total - next - count;
       if (next >= end) _endOffset = total - next - 1;
@@ -246,19 +342,27 @@ class _CandleChartState extends State<CandleChart> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final chartW = math.max(10.0, constraints.maxWidth - _axisWidth);
+              final scale = _PriceScale(
+                visibleBars,
+                widget.referencePrice,
+                widget.height,
+              );
+              final crossY = scale.clampY(
+                _crossY ?? scale.yOf(activeBar.close),
+              );
 
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) => _selectAt(
-                  d.localPosition.dx,
+                  d.localPosition,
                   chartW,
                   visibleBars,
                   toggle: true,
                 ),
                 onLongPressStart: (d) =>
-                    _selectAt(d.localPosition.dx, chartW, visibleBars),
+                    _selectAt(d.localPosition, chartW, visibleBars),
                 onLongPressMoveUpdate: (d) =>
-                    _selectAt(d.localPosition.dx, chartW, visibleBars),
+                    _selectAt(d.localPosition, chartW, visibleBars),
                 onHorizontalDragStart: (_) => _dragRest = 0,
                 onHorizontalDragUpdate: (d) {
                   // Cộng dồn phần lẻ, không thì kéo chậm biểu đồ đứng im.
@@ -284,6 +388,8 @@ class _CandleChartState extends State<CandleChart> {
                         ),
                         painter: _CandleBasePainter(
                           bars: visibleBars,
+                          lastBar: widget.bars.last,
+                          scale: scale,
                           startIndex: startIndex,
                           axisWidth: _axisWidth,
                           referencePrice: widget.referencePrice,
@@ -307,7 +413,19 @@ class _CandleChartState extends State<CandleChart> {
                             index: selectedLocal,
                             count: count,
                             axisWidth: _axisWidth,
+                            y: crossY,
+                            priceLabel: widget.axisFormat(
+                              scale.priceAt(crossY),
+                            ),
+                            timeLabel: DateFormat(
+                              intraday
+                                  ? 'EEEE dd-MM-yyyy HH:mm'
+                                  : 'EEEE dd-MM-yyyy',
+                              Localizations.localeOf(context).languageCode,
+                            ).format(activeBar.time),
                             color: palette.textSecondary,
+                            tagColor: palette.textPrimary,
+                            tagTextColor: palette.background,
                           ),
                         ),
                       ),
@@ -492,6 +610,8 @@ class _CandleDetails extends StatelessWidget {
 class _CandleBasePainter extends CustomPainter {
   _CandleBasePainter({
     required this.bars,
+    required this.lastBar,
+    required this.scale,
     required this.startIndex,
     required this.axisWidth,
     required this.referencePrice,
@@ -503,6 +623,10 @@ class _CandleBasePainter extends CustomPainter {
   });
 
   final List<ChartBar> bars;
+
+  /// Nến mới nhất, có thể nằm ngoài khung đang xem.
+  final ChartBar lastBar;
+  final _PriceScale scale;
   final int startIndex;
   final double axisWidth;
   final double? referencePrice;
@@ -516,37 +640,23 @@ class _CandleBasePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final chartW = size.width - axisWidth;
     final plotH = size.height - _timeAxisH;
-    final priceH = plotH * 0.78;
     final volTop = plotH * 0.80;
     final volH = plotH - volTop - 2;
 
-    var minP = bars.first.low;
-    var maxP = bars.first.high;
     var maxV = 1;
     for (final b in bars) {
-      if (b.low < minP) minP = b.low;
-      if (b.high > maxP) maxP = b.high;
       if (b.volume > maxV) maxV = b.volume;
     }
-    if (referencePrice != null && referencePrice! > 0) {
-      if (referencePrice! < minP) minP = referencePrice!;
-      if (referencePrice! > maxP) maxP = referencePrice!;
-    }
-    final pad = (maxP - minP).abs() < 1e-6 ? 1.0 : (maxP - minP) * 0.06;
-    minP -= pad;
-    maxP += pad;
-    final rangeP = (maxP - minP).abs() < 1e-6 ? 1.0 : (maxP - minP);
-
-    double yForPrice(double p) => ((maxP - p) / rangeP) * (priceH - 6) + 3;
+    final yForPrice = scale.yOf;
 
     // Horizontal grid lines (outline at 60%, no vertical grid per DESIGN.md)
     final gridPaint = Paint()
       ..color = palette.outline.withValues(alpha: 0.6)
       ..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
-      final y = (priceH - 6) * (i / 3) + 3;
+      final priceVal = scale.max - (scale.max - scale.min) * (i / 3);
+      final y = yForPrice(priceVal);
       canvas.drawLine(Offset(0, y), Offset(chartW, y), gridPaint);
-      final priceVal = maxP - rangeP * (i / 3);
       final tp = TextPainter(
         text: TextSpan(
           text: axisFormat(priceVal),
@@ -564,12 +674,12 @@ class _CandleBasePainter extends CustomPainter {
     // Reference dashed line
     if (referencePrice != null && referencePrice! > 0) {
       final refY = yForPrice(referencePrice!);
-      final refPaint = Paint()
-        ..color = market.reference
-        ..strokeWidth = 1;
-      for (double x = 0; x < chartW; x += 6) {
-        canvas.drawLine(Offset(x, refY), Offset(x + 3, refY), refPaint);
-      }
+      _dashedLine(
+        canvas,
+        Offset(0, refY),
+        Offset(chartW, refY),
+        market.reference,
+      );
     }
 
     final step = chartW / bars.length;
@@ -608,6 +718,7 @@ class _CandleBasePainter extends CustomPainter {
     }
 
     _paintTimeAxis(canvas, chartW, plotH, step);
+    _paintLastPrice(canvas, chartW);
 
     // Indicator overlay lines
     for (final ov in overlays) {
@@ -636,6 +747,30 @@ class _CandleBasePainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
     }
+  }
+
+  /// Đường chấm và nhãn giá mới nhất. Xem quãng cũ mà giá này ngoài khung thì bỏ.
+  void _paintLastPrice(Canvas canvas, double chartW) {
+    final price = lastBar.close;
+    if (price < scale.min || price > scale.max) return;
+    final y = scale.yOf(price);
+    final color = price >= lastBar.open ? market.up : market.down;
+    _dashedLine(
+      canvas,
+      Offset(0, y),
+      Offset(chartW, y),
+      color,
+      dash: 1,
+      gap: 2,
+    );
+    _paintTag(
+      canvas,
+      axisFormat(price),
+      background: color,
+      foreground: palette.background,
+      minWidth: axisWidth,
+      place: (size) => Offset(chartW, y - size.height / 2),
+    );
   }
 
   /// Bốn mốc thời gian trải đều. Cách ghi tùy khoảng đang xem dài bao lâu.
@@ -676,48 +811,81 @@ class _CandleBasePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CandleBasePainter oldDelegate) =>
       oldDelegate.bars != bars ||
+      oldDelegate.lastBar != lastBar ||
       oldDelegate.overlays != overlays ||
       oldDelegate.referencePrice != referencePrice ||
       oldDelegate.palette != palette;
 }
 
+/// Đường ngắm: dọc theo nến đang chọn, ngang theo ngón tay, kèm nhãn ở hai trục.
 class _CrosshairPainter extends CustomPainter {
   _CrosshairPainter({
     required this.index,
     required this.count,
     required this.axisWidth,
+    required this.y,
+    required this.priceLabel,
+    required this.timeLabel,
     required this.color,
+    required this.tagColor,
+    required this.tagTextColor,
   });
 
   final int index;
   final int count;
   final double axisWidth;
+  final double y;
+  final String priceLabel;
+  final String timeLabel;
   final Color color;
+  final Color tagColor;
+  final Color tagTextColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final step = (size.width - axisWidth) / math.max(1, count);
+    final chartW = size.width - axisWidth;
+    final step = chartW / math.max(1, count);
     final cx = index * step + step / 2;
     final bottom = size.height - _timeAxisH;
-    final width = math.max(8.0, step);
-    // Dải mờ để thấy nến nào đang chọn mà không che nến.
-    canvas.drawRect(
-      Rect.fromLTWH(cx - width / 2, 0, width, bottom),
-      Paint()..color = color.withValues(alpha: 0.18),
-    );
-    final paint = Paint()
+    _dashedLine(canvas, Offset(cx, 0), Offset(cx, bottom), color);
+    _dashedLine(canvas, Offset(0, y), Offset(chartW, y), color);
+
+    final plus = Paint()
       ..color = color
-      ..strokeWidth = 1;
-    for (double y = 0; y < bottom; y += 6) {
-      canvas.drawLine(Offset(cx, y), Offset(cx, y + 3), paint);
-    }
+      ..strokeWidth = 2;
+    canvas.drawLine(Offset(cx - 6, y), Offset(cx + 6, y), plus);
+    canvas.drawLine(Offset(cx, y - 6), Offset(cx, y + 6), plus);
+
+    _paintTag(
+      canvas,
+      priceLabel,
+      background: tagColor,
+      foreground: tagTextColor,
+      minWidth: axisWidth,
+      place: (tag) => Offset(chartW, y - tag.height / 2),
+    );
+    _paintTag(
+      canvas,
+      timeLabel,
+      background: tagColor,
+      foreground: tagTextColor,
+      // Nến sát mép thì nhãn dừng ở mép, không tràn ra ngoài.
+      place: (tag) => Offset(
+        (cx - tag.width / 2).clamp(0, math.max(0, size.width - tag.width)),
+        bottom,
+      ),
+    );
   }
 
   @override
   bool shouldRepaint(covariant _CrosshairPainter oldDelegate) =>
       oldDelegate.index != index ||
       oldDelegate.count != count ||
-      oldDelegate.color != color;
+      oldDelegate.y != y ||
+      oldDelegate.priceLabel != priceLabel ||
+      oldDelegate.timeLabel != timeLabel ||
+      oldDelegate.color != color ||
+      oldDelegate.tagColor != tagColor;
 }
 
 class _OscillatorPainter extends CustomPainter {

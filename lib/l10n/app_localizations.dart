@@ -4265,6 +4265,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VNINDEX is wrong'**
   String get lessonPracticeQ2C;
+
+  /// No description provided for @calendarYearData.
+  ///
+  /// In en, this message translates to:
+  /// **'Economic data for Q4 and full year {year}'**
+  String calendarYearData(int year);
+
+  /// No description provided for @calendarQuarterData.
+  ///
+  /// In en, this message translates to:
+  /// **'Economic data for Q{quarter} {year}'**
+  String calendarQuarterData(String quarter, int year);
+
+  /// No description provided for @calendarMonthData.
+  ///
+  /// In en, this message translates to:
+  /// **'Economic data for {month}/{year}'**
+  String calendarMonthData(int month, int year);
+
+  /// No description provided for @calendarIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'On this day the statistics office publishes the data below. Tap a group to see everything in it.'**
+  String get calendarIntro;
+
+  /// No description provided for @calendarGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Economic growth'**
+  String get calendarGrowth;
+
+  /// No description provided for @calendarGrowthWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast the economy is growing. Fast growth usually helps companies.'**
+  String get calendarGrowthWhy;
+
+  /// No description provided for @calendarPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices and exchange rate'**
+  String get calendarPrices;
+
+  /// No description provided for @calendarPricesWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast-rising prices can push interest rates up, which usually makes stocks less attractive.'**
+  String get calendarPricesWhy;
+
+  /// No description provided for @calendarInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment and budget'**
+  String get calendarInvestment;
+
+  /// No description provided for @calendarInvestmentWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Money spent on building and expanding. Matters for construction, materials and industrial parks.'**
+  String get calendarInvestmentWhy;
+
+  /// No description provided for @calendarJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs and population'**
+  String get calendarJobs;
+
+  /// No description provided for @calendarJobsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'When more people have work and incomes rise, spending usually rises.'**
+  String get calendarJobsWhy;
+
+  /// No description provided for @calendarTrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports and imports'**
+  String get calendarTrade;
+
+  /// No description provided for @calendarTradeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods sold to and bought from abroad. Matters for seafood, textiles, wood and ports.'**
+  String get calendarTradeWhy;
+
+  /// No description provided for @calendarConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping and travel'**
+  String get calendarConsumption;
+
+  /// No description provided for @calendarConsumptionWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'How much people spend. Matters for retail, tourism and airlines.'**
+  String get calendarConsumptionWhy;
+
+  /// No description provided for @calendarProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Production'**
+  String get calendarProduction;
+
+  /// No description provided for @calendarProductionWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'How much factories and farms make. Matters for steel, power, chemicals and farm goods.'**
+  String get calendarProductionWhy;
+
+  /// No description provided for @calendarOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other data'**
+  String get calendarOther;
+
+  /// No description provided for @calendarOtherWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else published on the same day.'**
+  String get calendarOtherWhy;
 }
 
 class _AppLocalizationsDelegate

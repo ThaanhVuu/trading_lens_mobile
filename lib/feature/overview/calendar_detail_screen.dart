@@ -6,6 +6,7 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/overview/calendar_topic.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -25,6 +26,7 @@ class CalendarDetailScreen extends StatefulWidget {
 class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
   CalendarDetail? _detail;
   String? _errorKey;
+  final _open = <CalendarTopic>{};
 
   @override
   void initState() {
@@ -79,7 +81,7 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
           padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             Text(
-              widget.event.title,
+              widget.event.shortTitle(l10n),
               style: AppTextStyles.title.copyWith(color: palette.textPrimary),
             ),
             if (date != null) ...[
@@ -105,26 +107,25 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
               Text(l10n.calendarNoItems, style: caption)
             else ...[
               Text(l10n.calendarItemCount(detail.items.length), style: caption),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.calendarIntro, style: caption),
+              const SizedBox(height: AppSpacing.md),
               NeuSectionCard(
                 padding: EdgeInsets.zero,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = 0; i < detail.items.length; i++)
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          border: i == 0
-                              ? null
-                              : Border(top: BorderSide(color: palette.outline)),
-                        ),
-                        child: Text(
-                          detail.items[i],
-                          style: AppTextStyles.body.copyWith(
-                            color: palette.textPrimary,
-                          ),
-                        ),
+                    for (final (i, group) in CalendarTopic.group(
+                      detail.items,
+                    ).entries.indexed)
+                      _TopicSection(
+                        topic: group.key,
+                        items: group.value,
+                        open: _open.contains(group.key),
+                        showDivider: i > 0,
+                        onTap: () => setState(() {
+                          if (!_open.remove(group.key)) _open.add(group.key);
+                        }),
                       ),
                   ],
                 ),
@@ -140,6 +141,101 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TopicSection extends StatelessWidget {
+  const _TopicSection({
+    required this.topic,
+    required this.items,
+    required this.open,
+    required this.showDivider,
+    required this.onTap,
+  });
+
+  final CalendarTopic topic;
+  final List<String> items;
+  final bool open;
+  final bool showDivider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      decoration: BoxDecoration(
+        border: showDivider
+            ? Border(top: BorderSide(color: palette.outline))
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: open,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Row(
+                  children: [
+                    Icon(topic.icon, size: 22, color: palette.accent),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${topic.title(l10n)} (${items.length})',
+                            style: AppTextStyles.body.copyWith(
+                              color: palette.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            topic.meaning(l10n),
+                            style: AppTextStyles.label.copyWith(
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(
+                      open
+                          ? CupertinoIcons.chevron_up
+                          : CupertinoIcons.chevron_down,
+                      size: 16,
+                      color: palette.textSecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (open)
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 22 + AppSpacing.md,
+                  bottom: AppSpacing.md,
+                ),
+                child: Text(
+                  item,
+                  style: AppTextStyles.label.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ),
+        ],
       ),
     );
   }
