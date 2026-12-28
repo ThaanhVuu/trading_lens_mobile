@@ -352,10 +352,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get overviewForeignFlow => 'Khối ngoại';
 
   @override
-  String get overviewIndustries => 'Hiệu suất nhóm ngành';
+  String get overviewGroups => 'Nhóm ngành và chủ đề';
 
   @override
-  String get overviewHeatmap => 'Bản đồ nhiệt';
+  String get groupSortValue => 'Giao dịch nhiều';
+
+  @override
+  String get groupSortGain => 'Tăng mạnh';
+
+  @override
+  String get groupSortLoss => 'Giảm mạnh';
+
+  @override
+  String get groupSortEmpty => 'Chưa có nhóm nào.';
 
   @override
   String get overviewNews => 'Tin tức kinh doanh';
@@ -1825,11 +1834,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartPrice => 'Biểu đồ giá';
 
   @override
-  String industryLeader(String code) {
-    return 'Dẫn đầu: $code';
-  }
-
-  @override
   String get foreignShort => 'Khối ngoại';
 
   @override
@@ -1903,11 +1907,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhà đầu tư nước ngoài. \"Ròng\" là số họ mua trừ số họ bán: dương là mua nhiều hơn, âm là bán nhiều hơn. Nhiều người theo dõi con số này, nhưng khối ngoại mua không bảo đảm giá sẽ tăng.';
 
   @override
-  String get termHeatmapTitle => 'Bản đồ nhiệt';
+  String get termHeatmapTitle => 'Nhóm ngành và chủ đề';
 
   @override
   String get termHeatmapBody =>
-      'Mỗi ô là một nhóm công ty cùng ngành. Màu xanh là nhóm đang tăng, đỏ là giảm. Số kèm mũi tên là số mã tăng và số mã giảm. Bấm vào ô để xem từng mã.';
+      'Ngành gom các công ty làm cùng một nghề. Chủ đề gom các mã cùng hưởng lợi từ một câu chuyện, có thể thuộc nhiều ngành. Số % là mức tăng giảm chung, mã giao dịch nhiều tính nặng hơn. Dòng dưới là số tiền giao dịch, số mã tăng và số mã giảm. Tăng mạnh và Giảm mạnh bỏ qua nhóm gần như không có giao dịch. Bấm vào ô để xem từng mã.';
 
   @override
   String get termPeTitle => 'P/E';

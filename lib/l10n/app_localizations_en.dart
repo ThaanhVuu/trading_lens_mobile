@@ -351,10 +351,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overviewForeignFlow => 'Foreign flow';
 
   @override
-  String get overviewIndustries => 'Industry performance';
+  String get overviewGroups => 'Industries and themes';
 
   @override
-  String get overviewHeatmap => 'Sector heatmap';
+  String get groupSortValue => 'Most traded';
+
+  @override
+  String get groupSortGain => 'Top gains';
+
+  @override
+  String get groupSortLoss => 'Top losses';
+
+  @override
+  String get groupSortEmpty => 'No groups yet.';
 
   @override
   String get overviewNews => 'Business news';
@@ -1847,11 +1856,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartPrice => 'Price chart';
 
   @override
-  String industryLeader(String code) {
-    return 'Leader: $code';
-  }
-
-  @override
   String get foreignShort => 'Foreign';
 
   @override
@@ -1925,11 +1929,11 @@ class AppLocalizationsEn extends AppLocalizations {
       '\"Net\" is what they bought minus what they sold: positive means they bought more, negative means they sold more. Many people watch it, but foreign buying does not guarantee a rise.';
 
   @override
-  String get termHeatmapTitle => 'Heatmap';
+  String get termHeatmapTitle => 'Industries and themes';
 
   @override
   String get termHeatmapBody =>
-      'Each tile is a group of companies in one industry. Green groups are rising, red are falling. The numbers with arrows count rising and falling stocks. Tap a tile to see them.';
+      'An industry groups companies in the same business. A theme groups stocks that share one story and may span several industries. The % is the overall move, with heavily traded stocks counting more. The last line shows money traded, then rising and falling stocks. Top gains and Top losses skip groups with almost no trading. Tap a tile to see its stocks.';
 
   @override
   String get termPeTitle => 'P/E';

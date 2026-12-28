@@ -273,106 +273,6 @@ class MarketOverview {
   );
 }
 
-class LeaderStock {
-  const LeaderStock({
-    required this.code,
-    this.close,
-    this.changePct,
-    this.volume,
-  });
-
-  final String code;
-  final double? close;
-  final double? changePct;
-  final int? volume;
-
-  factory LeaderStock.fromJson(Map<String, dynamic> json) => LeaderStock(
-    code: json['code']?.toString() ?? '',
-    close: (json['close'] as num?)?.toDouble(),
-    changePct: (json['changePct'] as num?)?.toDouble(),
-    volume: (json['volume'] as num?)?.toInt(),
-  );
-}
-
-class IndustryPerformance {
-  const IndustryPerformance({
-    required this.slug,
-    required this.label,
-    required this.kind,
-    required this.totalSymbols,
-    required this.tradedSymbols,
-    required this.advancing,
-    required this.declining,
-    required this.unchanged,
-    required this.totalVolume,
-    required this.totalValue,
-    this.avgChangePct,
-    this.valueWeightedChangePct,
-    this.topGainer,
-    this.mostActive,
-  });
-
-  final String slug;
-  final String label;
-  final String kind;
-  final int totalSymbols;
-  final int tradedSymbols;
-  final int advancing;
-  final int declining;
-  final int unchanged;
-  final int totalVolume;
-  final double totalValue;
-  final double? avgChangePct;
-  final double? valueWeightedChangePct;
-  final LeaderStock? topGainer;
-  final LeaderStock? mostActive;
-
-  factory IndustryPerformance.fromJson(Map<String, dynamic> json) =>
-      IndustryPerformance(
-        slug: json['slug']?.toString() ?? '',
-        label: json['label']?.toString() ?? '',
-        kind: json['kind']?.toString() ?? '',
-        totalSymbols: (json['totalSymbols'] as num?)?.toInt() ?? 0,
-        tradedSymbols: (json['tradedSymbols'] as num?)?.toInt() ?? 0,
-        advancing: (json['advancing'] as num?)?.toInt() ?? 0,
-        declining: (json['declining'] as num?)?.toInt() ?? 0,
-        unchanged: (json['unchanged'] as num?)?.toInt() ?? 0,
-        totalVolume: (json['totalVolume'] as num?)?.toInt() ?? 0,
-        totalValue: (json['totalValue'] as num?)?.toDouble() ?? 0,
-        avgChangePct: (json['avgChangePct'] as num?)?.toDouble(),
-        valueWeightedChangePct: (json['valueWeightedChangePct'] as num?)
-            ?.toDouble(),
-        topGainer: json['topGainer'] is Map
-            ? LeaderStock.fromJson(
-                Map<String, dynamic>.from(json['topGainer'] as Map),
-              )
-            : null,
-        mostActive: json['mostActive'] is Map
-            ? LeaderStock.fromJson(
-                Map<String, dynamic>.from(json['mostActive'] as Map),
-              )
-            : null,
-      );
-}
-
-class IndustryOverview {
-  const IndustryOverview({this.tradingDate, required this.items});
-
-  final String? tradingDate;
-  final List<IndustryPerformance> items;
-
-  factory IndustryOverview.fromJson(Map<String, dynamic> json) =>
-      IndustryOverview(
-        tradingDate: json['tradingDate']?.toString(),
-        items: ((json['items'] as List?) ?? const [])
-            .whereType<Map>()
-            .map(
-              (e) => IndustryPerformance.fromJson(Map<String, dynamic>.from(e)),
-            )
-            .toList(),
-      );
-}
-
 class HeatmapStock {
   const HeatmapStock({
     required this.code,
@@ -451,6 +351,9 @@ class HeatmapGroup {
   );
 }
 
+/// Cách xếp các nhóm trên màn Tổng quan.
+enum GroupSort { value, gain, loss }
+
 class HeatmapData {
   const HeatmapData({
     this.tradingDate,
@@ -463,6 +366,29 @@ class HeatmapData {
   final String kind;
   final String metric;
   final List<HeatmapGroup> groups;
+
+  /// Nhóm chiếm phần giao dịch nhỏ hơn mức này thì % của nó chỉ do vài lệnh lẻ
+  /// tạo ra, nên không xếp vào tăng mạnh hay giảm mạnh.
+  static const _minShare = 0.0005;
+
+  List<HeatmapGroup> top(GroupSort sort, {int limit = 10}) {
+    if (sort == GroupSort.value) {
+      return ([...groups]
+            ..sort((a, b) => b.totalWeight.compareTo(a.totalWeight)))
+          .take(limit)
+          .toList();
+    }
+    final minWeight =
+        _minShare * groups.fold(0.0, (sum, g) => sum + g.totalWeight);
+    final sign = sort == GroupSort.gain ? 1 : -1;
+    double strength(HeatmapGroup g) => sign * (g.changePct ?? 0);
+    return (groups
+            .where((g) => strength(g) > 0 && g.totalWeight >= minWeight)
+            .toList()
+          ..sort((a, b) => strength(b).compareTo(strength(a))))
+        .take(limit)
+        .toList();
+  }
 
   factory HeatmapData.fromJson(Map<String, dynamic> json) => HeatmapData(
     tradingDate: json['tradingDate']?.toString(),
@@ -604,33 +530,11 @@ class OverviewRepository {
     }
   }
 
-  Future<IndustryOverview> fetchIndustryOverview({
-    String? date,
-    String? kind,
-    String sort = 'avgChangePct',
-    String order = 'desc',
-  }) async {
-    try {
-      final res = await _dio.get<Map<String, dynamic>>(
-        ApiEndpoints.industryOverview,
-        queryParameters: {
-          'date': ?date,
-          if (kind != null && kind.isNotEmpty) 'kind': kind,
-          'sort': sort,
-          'order': order,
-        },
-      );
-      return IndustryOverview.fromJson(res.data ?? const {});
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
-
   Future<HeatmapData> fetchHeatmap({
     String? date,
     String kind = 'INDUSTRY',
     String metric = 'tradedValue',
-    int maxStocksPerGroup = 15,
+    int maxStocksPerGroup = 1,
   }) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(

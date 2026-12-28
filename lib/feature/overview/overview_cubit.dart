@@ -14,13 +14,12 @@ class OverviewState extends Equatable {
   const OverviewState({
     this.status = RequestStatus.idle,
     this.overview,
-    this.industries,
     this.heatmap,
     this.news = const [],
     this.calendar = const [],
     this.topTab = 0,
     this.heatmapKind = 'INDUSTRY',
-    this.heatmapMetric = 'tradedValue',
+    this.groupSort = GroupSort.value,
     this.heatmapLoading = false,
     this.errorKey,
     this.date,
@@ -29,13 +28,12 @@ class OverviewState extends Equatable {
 
   final RequestStatus status;
   final MarketOverview? overview;
-  final IndustryOverview? industries;
   final HeatmapData? heatmap;
   final List<NewsItem> news;
   final List<CalendarEvent> calendar;
   final int topTab;
   final String heatmapKind;
-  final String heatmapMetric;
+  final GroupSort groupSort;
   final bool heatmapLoading;
   final String? errorKey;
 
@@ -48,13 +46,12 @@ class OverviewState extends Equatable {
   OverviewState copyWith({
     RequestStatus? status,
     MarketOverview? overview,
-    IndustryOverview? industries,
     HeatmapData? heatmap,
     List<NewsItem>? news,
     List<CalendarEvent>? calendar,
     int? topTab,
     String? heatmapKind,
-    String? heatmapMetric,
+    GroupSort? groupSort,
     bool? heatmapLoading,
     String? errorKey,
     Digest? digest,
@@ -64,13 +61,12 @@ class OverviewState extends Equatable {
     digest: digest ?? this.digest,
     status: status ?? this.status,
     overview: overview ?? this.overview,
-    industries: industries ?? this.industries,
     heatmap: heatmap ?? this.heatmap,
     news: news ?? this.news,
     calendar: calendar ?? this.calendar,
     topTab: topTab ?? this.topTab,
     heatmapKind: heatmapKind ?? this.heatmapKind,
-    heatmapMetric: heatmapMetric ?? this.heatmapMetric,
+    groupSort: groupSort ?? this.groupSort,
     heatmapLoading: heatmapLoading ?? this.heatmapLoading,
     errorKey: clearError ? null : (errorKey ?? this.errorKey),
   );
@@ -79,13 +75,12 @@ class OverviewState extends Equatable {
   List<Object?> get props => [
     status,
     overview,
-    industries,
     heatmap,
     news,
     calendar,
     topTab,
     heatmapKind,
-    heatmapMetric,
+    groupSort,
     heatmapLoading,
     errorKey,
     date,
@@ -142,7 +137,7 @@ class OverviewCubit extends Cubit<OverviewState> {
         date: date,
         topTab: state.topTab,
         heatmapKind: state.heatmapKind,
-        heatmapMetric: state.heatmapMetric,
+        groupSort: state.groupSort,
       ),
     );
     return loadAll();
@@ -155,12 +150,7 @@ class OverviewCubit extends Cubit<OverviewState> {
     try {
       final results = await Future.wait([
         _repo.fetchMarketOverview(date: apiDate(day)),
-        _repo.fetchIndustryOverview(date: apiDate(day)),
-        _repo.fetchHeatmap(
-          date: apiDate(day),
-          kind: state.heatmapKind,
-          metric: state.heatmapMetric,
-        ),
+        _repo.fetchHeatmap(date: apiDate(day), kind: state.heatmapKind),
         _repo.fetchNews(limit: 12),
         _repo.fetchCalendar(),
       ]);
@@ -169,10 +159,9 @@ class OverviewCubit extends Cubit<OverviewState> {
         state.copyWith(
           status: RequestStatus.success,
           overview: results[0] as MarketOverview,
-          industries: results[1] as IndustryOverview,
-          heatmap: results[2] as HeatmapData,
-          news: results[3] as List<NewsItem>,
-          calendar: results[4] as List<CalendarEvent>,
+          heatmap: results[1] as HeatmapData,
+          news: results[2] as List<NewsItem>,
+          calendar: results[3] as List<CalendarEvent>,
         ),
       );
       if (day == null) {
@@ -205,7 +194,7 @@ class OverviewCubit extends Cubit<OverviewState> {
     }
   }
 
-  /// Thứ hạng, hiệu suất ngành và bản đồ nhiệt phụ thuộc giá của mọi mã nên
+  /// Thứ hạng, và các nhóm ngành phụ thuộc giá của mọi mã nên
   /// máy chủ tính rồi tự đẩy trong phiên.
   void _onTopic(TopicUpdate update) {
     if (isClosed ||
@@ -217,19 +206,16 @@ class OverviewCubit extends Cubit<OverviewState> {
       final overview = MarketOverview.fromJson(update.data);
       emit(state.copyWith(overview: overview));
       _subscribe(overview.liveCodes);
-    } else if (update.topic == 'industries') {
-      emit(state.copyWith(industries: IndustryOverview.fromJson(update.data)));
     } else if (update.topic == _heatmapTopic) {
       emit(state.copyWith(heatmap: HeatmapData.fromJson(update.data)));
     }
   }
 
-  String get _heatmapTopic =>
-      'heatmap:${state.heatmapKind}:${state.heatmapMetric}';
+  String get _heatmapTopic => 'heatmap:${state.heatmapKind}:tradedValue';
 
   void _followTopics() {
     if (state.date != null) return;
-    _wsHub.followTopics({'overview', 'industries', _heatmapTopic});
+    _wsHub.followTopics({'overview', _heatmapTopic});
   }
 
   void setTopTab(int index) => emit(state.copyWith(topTab: index));
@@ -240,28 +226,16 @@ class OverviewCubit extends Cubit<OverviewState> {
     await _reloadHeatmap();
   }
 
-  Future<void> setHeatmapMetric(String metric) async {
-    if (state.heatmapMetric == metric) return;
-    emit(state.copyWith(heatmapMetric: metric));
-    await _reloadHeatmap();
-  }
+  void setGroupSort(GroupSort sort) => emit(state.copyWith(groupSort: sort));
 
   Future<void> _reloadHeatmap() async {
     final kind = state.heatmapKind;
-    final metric = state.heatmapMetric;
     final day = state.date;
     bool current() =>
-        !isClosed &&
-        day == state.date &&
-        kind == state.heatmapKind &&
-        metric == state.heatmapMetric;
+        !isClosed && day == state.date && kind == state.heatmapKind;
     emit(state.copyWith(heatmapLoading: true));
     try {
-      final hm = await _repo.fetchHeatmap(
-        date: apiDate(day),
-        kind: kind,
-        metric: metric,
-      );
+      final hm = await _repo.fetchHeatmap(date: apiDate(day), kind: kind);
       if (current()) {
         emit(state.copyWith(heatmap: hm, heatmapLoading: false));
         _followTopics();

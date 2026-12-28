@@ -738,17 +738,35 @@ abstract class AppLocalizations {
   /// **'Foreign flow'**
   String get overviewForeignFlow;
 
-  /// No description provided for @overviewIndustries.
+  /// No description provided for @overviewGroups.
   ///
   /// In en, this message translates to:
-  /// **'Industry performance'**
-  String get overviewIndustries;
+  /// **'Industries and themes'**
+  String get overviewGroups;
 
-  /// No description provided for @overviewHeatmap.
+  /// No description provided for @groupSortValue.
   ///
   /// In en, this message translates to:
-  /// **'Sector heatmap'**
-  String get overviewHeatmap;
+  /// **'Most traded'**
+  String get groupSortValue;
+
+  /// No description provided for @groupSortGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Top gains'**
+  String get groupSortGain;
+
+  /// No description provided for @groupSortLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Top losses'**
+  String get groupSortLoss;
+
+  /// No description provided for @groupSortEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet.'**
+  String get groupSortEmpty;
 
   /// No description provided for @overviewNews.
   ///
@@ -3228,12 +3246,6 @@ abstract class AppLocalizations {
   /// **'Price chart'**
   String get chartPrice;
 
-  /// No description provided for @industryLeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Leader: {code}'**
-  String industryLeader(String code);
-
   /// No description provided for @foreignShort.
   ///
   /// In en, this message translates to:
@@ -3363,13 +3375,13 @@ abstract class AppLocalizations {
   /// No description provided for @termHeatmapTitle.
   ///
   /// In en, this message translates to:
-  /// **'Heatmap'**
+  /// **'Industries and themes'**
   String get termHeatmapTitle;
 
   /// No description provided for @termHeatmapBody.
   ///
   /// In en, this message translates to:
-  /// **'Each tile is a group of companies in one industry. Green groups are rising, red are falling. The numbers with arrows count rising and falling stocks. Tap a tile to see them.'**
+  /// **'An industry groups companies in the same business. A theme groups stocks that share one story and may span several industries. The % is the overall move, with heavily traded stocks counting more. The last line shows money traded, then rising and falling stocks. Top gains and Top losses skip groups with almost no trading. Tap a tile to see its stocks.'**
   String get termHeatmapBody;
 
   /// No description provided for @termPeTitle.

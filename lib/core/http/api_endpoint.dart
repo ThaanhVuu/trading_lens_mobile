@@ -32,7 +32,6 @@ abstract final class ApiEndpoints {
 
   // ── Market: Overview, Sector, Heatmap, News ───────────────────────────────
   static const marketOverview = '/market/overview/market';
-  static const industryOverview = '/market/overview/industries';
   static const heatmap = '/market/heatmap';
   static const news = '/market/news';
   static const article = '/market/news/article';

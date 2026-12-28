@@ -1,4 +1,5 @@
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
+import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/widget/quick_actions.dart';
@@ -11,7 +12,7 @@ import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
-import 'package:byte_trading_mobile/core/widget/market/change_chip.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
 import 'package:byte_trading_mobile/core/widget/market/price_flash_text.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_tile.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
@@ -124,20 +125,15 @@ class OverviewScreen extends StatelessWidget {
                         if (state.heatmap != null &&
                             state.heatmap!.groups.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.lg),
-                          _HeatmapCard(
+                          _GroupsCard(
                             heatmap: state.heatmap!,
                             loading: state.heatmapLoading,
                             onKindChanged: (k) =>
                                 context.read<OverviewCubit>().setHeatmapKind(k),
-                            onMetricChanged: (m) => context
-                                .read<OverviewCubit>()
-                                .setHeatmapMetric(m),
+                            sort: state.groupSort,
+                            onSortChanged: (s) =>
+                                context.read<OverviewCubit>().setGroupSort(s),
                           ),
-                        ],
-                        if (state.industries != null &&
-                            state.industries!.items.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.lg),
-                          _IndustryCard(items: state.industries!.items),
                         ],
                         if (state.date == null && state.news.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.lg),
@@ -556,24 +552,26 @@ class _TopMoversCard extends StatelessWidget {
   }
 }
 
-class _HeatmapCard extends StatelessWidget {
-  const _HeatmapCard({
+class _GroupsCard extends StatelessWidget {
+  const _GroupsCard({
     required this.heatmap,
     required this.loading,
     required this.onKindChanged,
-    required this.onMetricChanged,
+    required this.sort,
+    required this.onSortChanged,
   });
 
   final HeatmapData heatmap;
   final bool loading;
   final ValueChanged<String> onKindChanged;
-  final ValueChanged<String> onMetricChanged;
+  final GroupSort sort;
+  final ValueChanged<GroupSort> onSortChanged;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
-    final groups = heatmap.groups.take(10).toList();
+    final groups = heatmap.top(sort);
 
     // Ô cao theo cỡ chữ của máy, không thì chữ to bị tràn.
     final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
@@ -588,7 +586,7 @@ class _HeatmapCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(l10n.overviewHeatmap, terms: const [MarketTerm.heatmap]),
+          SectionTitle(l10n.overviewGroups, terms: const [MarketTerm.heatmap]),
           NeuSegmentedGroove<String>(
             items: const ['INDUSTRY', 'THEME'],
             selected: heatmap.kind,
@@ -598,16 +596,43 @@ class _HeatmapCard extends StatelessWidget {
                 : context.l10n.kindTheme,
           ),
           const SizedBox(height: AppSpacing.sm),
+          ChipScroller(
+            children: [
+              for (final option in GroupSort.values)
+                NeuChip(
+                  label: switch (option) {
+                    GroupSort.value => l10n.groupSortValue,
+                    GroupSort.gain => l10n.groupSortGain,
+                    GroupSort.loss => l10n.groupSortLoss,
+                  },
+                  height: 28,
+                  selected: option == sort,
+                  onTap: () => onSortChanged(option),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (groups.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Text(
+                l10n.groupSortEmpty,
+                style: AppTextStyles.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ),
           LoadingOverlay(
             loading: loading,
             child: GridView.builder(
               shrinkWrap: true,
+              padding: EdgeInsets.zero,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: scale > 1.2 ? 1 : 2,
                 mainAxisSpacing: AppSpacing.sm,
                 crossAxisSpacing: AppSpacing.sm,
-                mainAxisExtent: 26 + 34 * scale,
+                mainAxisExtent: 26 + 52 * scale,
               ),
               itemCount: groups.length,
               itemBuilder: (context, i) {
@@ -642,29 +667,26 @@ class _HeatmapCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            FlashBox(
-                              value: g.changePct,
-                              direction: dir,
-                              child: Text(
-                                MarketFormat.signedPct(
-                                  g.changePct,
-                                  withArrow: true,
-                                ),
-                                style: AppTextStyles.labelNumber.copyWith(
-                                  color: col,
-                                ),
-                              ),
+                        FlashBox(
+                          value: g.changePct,
+                          direction: dir,
+                          child: Text(
+                            MarketFormat.signedPct(
+                              g.changePct,
+                              withArrow: true,
                             ),
-                            Text(
-                              '${g.advancing}↑ ${g.declining}↓',
-                              style: AppTextStyles.caption.copyWith(
-                                color: palette.textSecondary,
-                              ),
+                            style: AppTextStyles.labelNumber.copyWith(
+                              color: col,
                             ),
-                          ],
+                          ),
+                        ),
+                        Text(
+                          '${MarketFormat.compactVnd(g.totalWeight)} · ${g.advancing}↑ ${g.declining}↓',
+                          style: AppTextStyles.caption.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -673,87 +695,6 @@ class _HeatmapCard extends StatelessWidget {
               },
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _IndustryCard extends StatelessWidget {
-  const _IndustryCard({required this.items});
-
-  final List<IndustryPerformance> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final l10n = AppLocalizations.of(context);
-    final shown = items.take(5).toList();
-
-    return NeuSectionCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: SectionTitle(l10n.overviewIndustries),
-          ),
-          for (final item in shown)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => context.push('/groups/${item.slug}'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: palette.outline)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.label,
-                            style: AppTextStyles.body.copyWith(
-                              color: palette.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            '${item.advancing}↑ ${item.declining}↓ · ${MarketFormat.compactVnd(item.totalValue)}'
-                            '${item.topGainer != null ? ' · ${l10n.industryLeader(item.topGainer!.code)}' : ''}',
-                            style: AppTextStyles.caption.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    FlashBox(
-                      key: ValueKey(item.slug),
-                      value: item.avgChangePct,
-                      direction: MarketFormat.resolveDirection(
-                        changePct: item.avgChangePct,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xs),
-                        child: ChangeChip(
-                          changePct: item.avgChangePct,
-                          height: 22,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );

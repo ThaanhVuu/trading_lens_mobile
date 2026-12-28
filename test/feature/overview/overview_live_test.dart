@@ -33,19 +33,11 @@ class _Repo implements OverviewRepository {
   }) async => MarketOverview.fromJson(const {});
 
   @override
-  Future<IndustryOverview> fetchIndustryOverview({
-    String? date,
-    String? kind,
-    String sort = 'avgChangePct',
-    String order = 'desc',
-  }) async => const IndustryOverview(items: []);
-
-  @override
   Future<HeatmapData> fetchHeatmap({
     String? date,
     String kind = 'INDUSTRY',
     String metric = 'tradedValue',
-    int maxStocksPerGroup = 15,
+    int maxStocksPerGroup = 1,
   }) async => HeatmapData(kind: kind, metric: metric, groups: const []);
 
   @override
@@ -56,34 +48,22 @@ class _Repo implements OverviewRepository {
 }
 
 void main() {
-  test('pushed topics update industries and the selected heatmap', () async {
+  test('pushed topics update the selected heatmap', () async {
     final hub = _Hub();
     final cubit = OverviewCubit(_Repo(), hub);
     await cubit.loadAll();
-    expect(hub.followed, {
-      'overview',
-      'industries',
-      'heatmap:INDUSTRY:tradedValue',
-    });
+    expect(hub.followed, {'overview', 'heatmap:INDUSTRY:tradedValue'});
 
     Map<String, dynamic> group(double pct) => {
       'slug': 'thep',
-      'avgChangePct': pct,
       'changePct': pct,
     };
-    hub.topics.add((
-      topic: 'industries',
-      data: {
-        'items': [group(1.5)],
-      },
-    ));
     hub.topics.add((
       topic: 'heatmap:INDUSTRY:tradedValue',
       data: {
         'groups': [group(-2)],
       },
     ));
-    expect(cubit.state.industries!.items.single.avgChangePct, 1.5);
     expect(cubit.state.heatmap!.groups.single.changePct, -2);
 
     await cubit.setHeatmapKind('THEME');
@@ -99,5 +79,33 @@ void main() {
 
     await cubit.close();
     expect(hub.followed, isEmpty);
+  });
+
+  test('groups sort by value, gain and loss without thinly traded ones', () {
+    HeatmapGroup group(String slug, double value, double? pct) =>
+        HeatmapGroup.fromJson({
+          'slug': slug,
+          'totalWeight': value,
+          'changePct': pct,
+        });
+    final data = HeatmapData(
+      kind: 'INDUSTRY',
+      metric: 'tradedValue',
+      groups: [
+        group('rac', 0.1, -29.8),
+        group('thep', 500, 1.1),
+        group('ngan-hang', 3000, -0.1),
+        group('van-tai', 90, 8.7),
+        group('dung-gia', 50, 0),
+        group('moi', 40, null),
+      ],
+    );
+    List<String> slugs(GroupSort sort) =>
+        data.top(sort).map((g) => g.slug).toList();
+
+    expect(slugs(GroupSort.value).take(2), ['ngan-hang', 'thep']);
+    expect(slugs(GroupSort.gain), ['van-tai', 'thep']);
+    expect(slugs(GroupSort.loss), ['ngan-hang']);
+    expect(data.top(GroupSort.value, limit: 1), hasLength(1));
   });
 }
