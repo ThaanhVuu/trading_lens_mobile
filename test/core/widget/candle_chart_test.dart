@@ -25,13 +25,13 @@ void main() {
       home: CupertinoPageScaffold(
         child: Align(
           alignment: Alignment.topLeft,
-          child: SizedBox(width: 286, child: CandleChart(bars: bars(n))),
+          child: SizedBox(width: 292, child: CandleChart(bars: bars(n))),
         ),
       ),
     ),
   );
 
-  // Vùng nến rộng 240 (286 trừ cột giá).
+  // Vùng nến rộng 240 (292 trừ cột giá).
   Offset at(WidgetTester tester, double x) =>
       tester.getTopLeft(
         find.descendant(
@@ -222,7 +222,7 @@ void main() {
         home: Align(
           alignment: Alignment.topLeft,
           child: SizedBox(
-            width: 286,
+            width: 292,
             child: CandleChart(
               bars: bars(24),
               height: 200,

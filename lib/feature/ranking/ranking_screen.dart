@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/market/change_chip.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
@@ -189,17 +190,27 @@ class _Note extends StatelessWidget {
   );
 }
 
-class _ModelCard extends StatelessWidget {
+class _ModelCard extends StatefulWidget {
   const _ModelCard({required this.model, required this.curve});
 
   final RankingModel model;
   final List<CurvePoint> curve;
 
   @override
+  State<_ModelCard> createState() => _ModelCardState();
+}
+
+class _ModelCardState extends State<_ModelCard> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
+    final model = widget.model;
+    final curve = widget.curve;
     final palette = context.palette;
     final l10n = AppLocalizations.of(context);
-    String pct(double v) => '${(v * 100).toStringAsFixed(0)}%';
+    String pct(double v) =>
+        '${(v * 100).toStringAsFixed(0)}%'.replaceFirst('-', '−');
     Widget row(String title, ModelMetrics? m) => m == null
         ? const SizedBox.shrink()
         : Padding(
@@ -250,7 +261,7 @@ class _ModelCard extends StatelessWidget {
         AppSpacing.md,
         0,
         AppSpacing.md,
-        AppSpacing.md,
+        AppSpacing.xs,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,9 +276,39 @@ class _ModelCard extends StatelessWidget {
             model.description,
             style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
-          row(l10n.rankingTest2026, model.test2026),
-          row(l10n.rankingBacktest, model.backtest),
-          if (curve.length > 1) ...[
+          Semantics(
+            button: true,
+            expanded: _open,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _open = !_open),
+              child: SizedBox(
+                height: AppSizes.minTouch,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.rankingAbout,
+                        style: AppTextStyles.label.copyWith(
+                          color: palette.accent,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _open
+                          ? CupertinoIcons.chevron_up
+                          : CupertinoIcons.chevron_down,
+                      size: 16,
+                      color: palette.accent,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_open) row(l10n.rankingTest2026, model.test2026),
+          if (_open) row(l10n.rankingBacktest, model.backtest),
+          if (_open && curve.length > 1) ...[
             const SizedBox(height: AppSpacing.md),
             SizedBox(
               height: 120,
@@ -322,6 +363,7 @@ class _PickRow extends StatelessWidget {
     final market = context.market;
     final l10n = AppLocalizations.of(context);
     final rank = pick.rank;
+    final direction = MarketFormat.resolveDirection(changePct: pick.changePct);
     final position = rank == null
         ? l10n.rankingNotScored
         : pick.total == null
@@ -337,6 +379,13 @@ class _PickRow extends StatelessWidget {
           children: [
             Row(
               children: [
+                Text(
+                  position,
+                  style: AppTextStyles.labelNumber.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   pick.code,
                   style: AppTextStyles.headline.copyWith(
@@ -354,12 +403,23 @@ class _PickRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  position,
-                  style: AppTextStyles.labelNumber.copyWith(
-                    color: palette.textSecondary,
+                if (pick.price != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    MarketFormat.price(pick.price),
+                    style: AppTextStyles.bodyNumber.copyWith(
+                      color: MarketFormat.colorFor(market, direction),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IntrinsicWidth(
+                    child: ChangeChip(
+                      changePct: pick.changePct,
+                      direction: direction,
+                      height: 20,
+                    ),
+                  ),
+                ],
               ],
             ),
             if (pick.reasons.isNotEmpty) ...[

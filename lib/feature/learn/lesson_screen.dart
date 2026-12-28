@@ -148,13 +148,14 @@ class _LessonScreenState extends State<LessonScreen> {
   );
 
   Widget _button(String label, VoidCallback onPressed) => NeuPressable(
+    fill: context.palette.accent,
     height: AppSizes.buttonHeight,
     radius: AppRadius.pill,
     onPressed: onPressed,
     child: Text(
       label,
       style: AppTextStyles.headline.copyWith(
-        color: context.palette.accent,
+        color: context.palette.onAccent,
         fontSize: 15,
       ),
     ),

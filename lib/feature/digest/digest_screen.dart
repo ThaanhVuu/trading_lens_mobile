@@ -36,6 +36,8 @@ class _DigestScreenState extends State<DigestScreen> {
   Digest? _digest;
   MyDigest? _mine;
   bool? _linked;
+  bool _mineFailed = false;
+  bool _linkFailed = false;
   String? _errorKey;
 
   @override
@@ -53,12 +55,35 @@ class _DigestScreenState extends State<DigestScreen> {
         _errorKey = null;
       });
       if (!widget.signedIn) return;
-      final mine = await widget.repository.fetchMine();
-      if (mounted) setState(() => _mine = mine);
-      final linked = await widget.repository.isTelegramLinked();
-      if (mounted) setState(() => _linked = linked);
     } on ApiException catch (e) {
       if (mounted) setState(() => _errorKey = e.l10nKey);
+      return;
+    }
+    await _loadMine();
+  }
+
+  /// Phần riêng hỏng thì chỉ báo tại chỗ, bản tin vẫn đọc được.
+  Future<void> _loadMine() async {
+    try {
+      final mine = await widget.repository.fetchMine();
+      if (!mounted) return;
+      setState(() {
+        _mine = mine;
+        _mineFailed = false;
+      });
+    } on ApiException {
+      if (mounted) setState(() => _mineFailed = true);
+      return;
+    }
+    try {
+      final linked = await widget.repository.isTelegramLinked();
+      if (!mounted) return;
+      setState(() {
+        _linked = linked;
+        _linkFailed = false;
+      });
+    } on ApiException {
+      if (mounted) setState(() => _linkFailed = true);
     }
   }
 
@@ -127,13 +152,25 @@ class _DigestScreenState extends State<DigestScreen> {
 
   List<Widget> _personal(BuildContext context) {
     final mine = _mine;
-    if (mine == null) return const [NeuSkeleton(height: 120)];
+    if (mine == null) {
+      return _mineFailed
+          ? [
+              Text(
+                context.l10n.digestMineFailed,
+                style: AppTextStyles.body.copyWith(
+                  color: context.palette.textSecondary,
+                ),
+              ),
+            ]
+          : const [NeuSkeleton(height: 120)];
+    }
     return [
       _Movers(movers: mine.movers),
       const SizedBox(height: AppSpacing.lg),
       _TelegramCard(
         subscribed: mine.subscribed,
         linked: _linked,
+        linkFailed: _linkFailed,
         onChanged: (on) => _run(() => widget.repository.setSubscribed(on)),
         onLink: () => _run(widget.onLinkTelegram),
       ),
@@ -263,6 +300,7 @@ class _TelegramCard extends StatelessWidget {
   const _TelegramCard({
     required this.subscribed,
     required this.linked,
+    required this.linkFailed,
     required this.onChanged,
     required this.onLink,
   });
@@ -271,6 +309,7 @@ class _TelegramCard extends StatelessWidget {
 
   /// Null khi chưa biết.
   final bool? linked;
+  final bool linkFailed;
   final ValueChanged<bool> onChanged;
   final VoidCallback onLink;
 
@@ -301,7 +340,9 @@ class _TelegramCard extends StatelessWidget {
             ),
           ),
           Text(
-            subscribed && linked == false
+            subscribed && linkFailed
+                ? l10n.digestTelegramUnknown
+                : subscribed && linked == false
                 ? l10n.digestTelegramUnlinked
                 : l10n.digestTelegramNote,
             style: AppTextStyles.body.copyWith(color: palette.textSecondary),

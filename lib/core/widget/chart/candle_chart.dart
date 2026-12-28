@@ -16,7 +16,7 @@ import 'package:intl/intl.dart' show DateFormat;
 const _timeAxisH = 16.0;
 
 /// Cột ghi giá bên phải.
-const _axisWidth = 46.0;
+const _axisWidth = 52.0;
 
 /// Quy đổi giữa giá và vị trí dọc, dùng chung cho nến và đường ngắm.
 class _PriceScale {

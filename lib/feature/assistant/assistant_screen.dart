@@ -154,7 +154,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               )
             : NeuEmptyView(
                 icon: CupertinoIcons.chat_bubble_2,
-                message: l10n.authGuestPrompt,
+                message: l10n.authGuestAssistant,
                 actionLabel: l10n.loginTextButton,
                 onAction: () => context.push(AppRouter.login),
               ),
@@ -282,6 +282,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ),
               const SizedBox(width: AppSpacing.sm),
               NeuPressable(
+                fill: palette.accent,
                 width: AppSizes.minTouch,
                 height: AppSizes.minTouch,
                 radius: AppRadius.pill,
@@ -290,7 +291,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                 child: Icon(
                   CupertinoIcons.arrow_up,
                   size: 20,
-                  color: palette.accent,
+                  color: palette.onAccent,
                 ),
               ),
             ],

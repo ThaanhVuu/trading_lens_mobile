@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/personal/watch_star_button.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
@@ -69,12 +70,7 @@ class StockDetailScreen extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              onPressed: () =>
-                  showAddToWatchlistSheet(context, code.toUpperCase()),
-              child: Icon(CupertinoIcons.star, size: 20, color: palette.accent),
-            ),
+            WatchStarButton(code: code.toUpperCase()),
             CupertinoButton(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               onPressed: () => showCreateAlertSheet(
@@ -216,202 +212,58 @@ class StockDetailScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                QuickActions([
-                  (
-                    icon: CupertinoIcons.chat_bubble_2,
-                    label: l10n.assistantTitle,
-                    onTap: () =>
-                        context.push(AppRouter.assistantFor(detail.code)),
-                  ),
-                  (
-                    icon: CupertinoIcons.time,
-                    label: l10n.simTitle,
-                    onTap: () => context.push(
-                      Uri(
-                        path: '/stocks/${detail.code}/simulate',
-                        queryParameters: state.chartTo == null
-                            ? null
-                            : {'date': apiDate(state.chartTo)},
-                      ).toString(),
-                    ),
-                  ),
-                  (
-                    icon: CupertinoIcons.briefcase,
-                    label: l10n.portfolioTitle,
-                    onTap: () => showTradeSheet(
-                      context,
-                      repository: getIt<PortfolioRepository>(),
-                      symbol: detail.code,
-                    ),
-                  ),
-                  (
-                    icon: CupertinoIcons.graph_square,
-                    label: l10n.backtestShort,
-                    onTap: () =>
-                        context.push('/stocks/${detail.code}/backtest'),
-                  ),
-                ]),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Chart Card
-                NeuSectionCard(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    0,
-                    AppSpacing.md,
-                    AppSpacing.md,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SectionTitle(
-                        l10n.chartPrice,
-                        terms: const [MarketTerm.candle],
-                        trailing: AsOfDateChip(
-                          date: state.chartTo,
-                          onChanged: cubit.setChartDate,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      NeuSegmentedGroove<String>(
-                        items: _timeframes,
-                        selected: state.timeframe,
-                        onChanged: cubit.selectTimeframe,
-                        labelBuilder: (tf) => timeframeLabel(l10n, tf),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      LoadingOverlay(
-                        loading:
-                            state.chartLoading ||
-                            state.activeIndicators.any(
-                              (n) => !state.indicatorData.containsKey(n),
-                            ),
-                        child: CandleChart(
-                          bars: chartBars,
-                          // Giá tham chiếu hôm nay không thuộc đoạn quá khứ.
-                          referencePrice: state.chartTo == null
-                              ? reference
-                              : null,
-                          overlays: overlays,
-                          oscillatorPane: oscPane,
-                        ),
-                      ),
-                      if (state.replayActive && state.replayData != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'Replay ${state.replayIndex + 1}/${state.replayData!.frames.length}',
-                                style: AppTextStyles.labelNumber.copyWith(
-                                  color: palette.accent,
-                                ),
-                              ),
-                            ),
-                            CupertinoButton(
-                              padding: const EdgeInsets.all(AppSpacing.xs),
-                              onPressed: cubit.replayReset,
-                              child: Icon(
-                                CupertinoIcons.restart,
-                                size: 18,
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                            CupertinoButton(
-                              padding: const EdgeInsets.all(AppSpacing.xs),
-                              onPressed: cubit.replayPlayPause,
-                              child: Icon(
-                                state.replayPlaying
-                                    ? CupertinoIcons.pause_fill
-                                    : CupertinoIcons.play_fill,
-                                size: 18,
-                                color: palette.accent,
-                              ),
-                            ),
-                            CupertinoButton(
-                              padding: const EdgeInsets.all(AppSpacing.xs),
-                              onPressed: cubit.replayStepForward,
-                              child: Icon(
-                                CupertinoIcons.forward_end_fill,
-                                size: 18,
-                                color: palette.accent,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => showIndicatorGuide(context),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: AppSizes.minTouch,
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                l10n.chartIndicators,
-                                style: AppTextStyles.label.copyWith(
-                                  color: palette.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              const HintIcon(),
-                              const Spacer(),
-                              // Phát lại chỉ có cho đoạn mới nhất.
-                              if (state.chartTo == null)
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: cubit.toggleReplay,
-                                  child: Text(
-                                    state.replayActive
-                                        ? l10n.replayOff
-                                        : '▶ ${l10n.stockDetailReplay}',
-                                    style: AppTextStyles.label.copyWith(
-                                      color: palette.accent,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      ChipScroller(
-                        children: [
-                          for (final name in [
-                            ..._overlayIndicators,
-                            ..._oscIndicators,
-                          ])
-                            NeuChip(
-                              label: name,
-                              height: 28,
-                              selected: state.activeIndicators.contains(name),
-                              onTap: () =>
-                                  _toggleIndicator(context, cubit, name),
-                            ),
-                        ],
-                      ),
-                      if (state.failedIndicator != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: Text(
-                            context.l10n.indicatorFailed(
-                              state.failedIndicator!,
-                            ),
-                            style: AppTextStyles.caption.copyWith(
-                              color: palette.danger,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.xs),
-                      const DisclaimerFooter(),
-                    ],
-                  ),
+                NeuSegmentedGroove<StockTab>(
+                  items: StockTab.values,
+                  selected: state.tab,
+                  onChanged: cubit.setTab,
+                  labelBuilder: (i) => switch (i) {
+                    StockTab.chart => l10n.stockDetailChart,
+                    StockTab.valuation => l10n.stockDetailValuation,
+                    StockTab.statements => l10n.stockDetailStatements,
+                    StockTab.events => l10n.stockDetailEvents,
+                    StockTab.sessions => l10n.stockDetailSessions,
+                  },
                 ),
-
-                if (detail.indicators?.signal != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                if (state.tab == StockTab.chart) ...[
+                  QuickActions([
+                    (
+                      icon: CupertinoIcons.chat_bubble_2,
+                      label: l10n.assistantTitle,
+                      onTap: () =>
+                          context.push(AppRouter.assistantFor(detail.code)),
+                    ),
+                    (
+                      icon: CupertinoIcons.time,
+                      label: l10n.simTitle,
+                      onTap: () => context.push(
+                        Uri(
+                          path: '/stocks/${detail.code}/simulate',
+                          queryParameters: state.chartTo == null
+                              ? null
+                              : {'date': apiDate(state.chartTo)},
+                        ).toString(),
+                      ),
+                    ),
+                    (
+                      icon: CupertinoIcons.briefcase,
+                      label: l10n.portfolioTitle,
+                      onTap: () => showTradeSheet(
+                        context,
+                        repository: getIt<PortfolioRepository>(),
+                        symbol: detail.code,
+                      ),
+                    ),
+                    (
+                      icon: CupertinoIcons.graph_square,
+                      label: l10n.backtestShort,
+                      onTap: () =>
+                          context.push('/stocks/${detail.code}/backtest'),
+                    ),
+                  ]),
                   const SizedBox(height: AppSpacing.lg),
+
+                  // Chart Card
                   NeuSectionCard(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.md,
@@ -419,94 +271,247 @@ class StockDetailScreen extends StatelessWidget {
                       AppSpacing.md,
                       AppSpacing.md,
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SectionTitle(
-                                context.l10n.technicalSignal,
-                                terms: const [MarketTerm.signal],
+                        SectionTitle(
+                          l10n.chartPrice,
+                          terms: const [MarketTerm.candle],
+                          trailing: AsOfDateChip(
+                            date: state.chartTo,
+                            onChanged: cubit.setChartDate,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        NeuSegmentedGroove<String>(
+                          items: _timeframes,
+                          selected: state.timeframe,
+                          onChanged: cubit.selectTimeframe,
+                          labelBuilder: (tf) => timeframeLabel(l10n, tf),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        LoadingOverlay(
+                          loading:
+                              state.chartLoading ||
+                              state.activeIndicators.any(
+                                (n) => !state.indicatorData.containsKey(n),
                               ),
-                              Text(
-                                'RSI14: ${MarketFormat.decimal(detail.indicators?.rsi14, 1)} · '
-                                'SMA20: ${MarketFormat.price(detail.indicators?.sma20)}',
-                                style: AppTextStyles.labelNumber.copyWith(
-                                  color: palette.textPrimary,
+                          child: CandleChart(
+                            bars: chartBars,
+                            // Giá tham chiếu hôm nay không thuộc đoạn quá khứ.
+                            referencePrice: state.chartTo == null
+                                ? reference
+                                : null,
+                            overlays: overlays,
+                            oscillatorPane: oscPane,
+                          ),
+                        ),
+                        if (state.replayActive && state.replayData != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Replay ${state.replayIndex + 1}/${state.replayData!.frames.length}',
+                                  style: AppTextStyles.labelNumber.copyWith(
+                                    color: palette.accent,
+                                  ),
+                                ),
+                              ),
+                              CupertinoButton(
+                                padding: const EdgeInsets.all(AppSpacing.xs),
+                                onPressed: cubit.replayReset,
+                                child: Icon(
+                                  CupertinoIcons.restart,
+                                  size: 18,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                              CupertinoButton(
+                                padding: const EdgeInsets.all(AppSpacing.xs),
+                                onPressed: cubit.replayPlayPause,
+                                child: Icon(
+                                  state.replayPlaying
+                                      ? CupertinoIcons.pause_fill
+                                      : CupertinoIcons.play_fill,
+                                  size: 18,
+                                  color: palette.accent,
+                                ),
+                              ),
+                              CupertinoButton(
+                                padding: const EdgeInsets.all(AppSpacing.xs),
+                                onPressed: cubit.replayStepForward,
+                                child: Icon(
+                                  CupertinoIcons.forward_end_fill,
+                                  size: 18,
+                                  color: palette.accent,
                                 ),
                               ),
                             ],
                           ),
+                        ],
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => showIndicatorGuide(context),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: AppSizes.minTouch,
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  l10n.chartIndicators,
+                                  style: AppTextStyles.label.copyWith(
+                                    color: palette.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                const HintIcon(),
+                                const Spacer(),
+                                // Phát lại chỉ có cho đoạn mới nhất.
+                                if (state.chartTo == null)
+                                  CupertinoButton(
+                                    padding: EdgeInsets.zero,
+                                    onPressed: cubit.toggleReplay,
+                                    child: Text(
+                                      state.replayActive
+                                          ? l10n.replayOff
+                                          : '▶ ${l10n.stockDetailReplay}',
+                                      style: AppTextStyles.label.copyWith(
+                                        color: palette.accent,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
-                        StatusBadge(
-                          label: switch (detail.indicators!.signal!) {
-                            'BULLISH' => context.l10n.signalBullish,
-                            'BEARISH' => context.l10n.signalBearish,
-                            'OVERBOUGHT' => context.l10n.signalOverbought,
-                            'OVERSOLD' => context.l10n.signalOversold,
-                            _ => context.l10n.signalNeutral,
-                          },
-                          tone: switch (detail.indicators!.signal!) {
-                            'BULLISH' => StatusTone.success,
-                            'BEARISH' => StatusTone.danger,
-                            _ => StatusTone.neutral,
-                          },
+                        ChipScroller(
+                          children: [
+                            for (final name in [
+                              ..._overlayIndicators,
+                              ..._oscIndicators,
+                            ])
+                              NeuChip(
+                                label: name,
+                                height: 28,
+                                selected: state.activeIndicators.contains(name),
+                                onTap: () =>
+                                    _toggleIndicator(context, cubit, name),
+                              ),
+                          ],
                         ),
+                        if (state.failedIndicator != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: Text(
+                              context.l10n.indicatorFailed(
+                                state.failedIndicator!,
+                              ),
+                              style: AppTextStyles.caption.copyWith(
+                                color: palette.danger,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: AppSpacing.xs),
+                        const DisclaimerFooter(),
                       ],
                     ),
                   ),
-                ],
 
-                const SizedBox(height: AppSpacing.lg),
-                ForecastCard(
-                  key: ValueKey('forecast-${detail.code}'),
-                  code: detail.code,
-                  repository: getIt<ForecastRepository>(),
-                ),
-                RelatedNewsCard(
-                  key: ValueKey('news-${detail.code}'),
-                  code: detail.code,
-                  repository: getIt<OverviewRepository>(),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                NeuSegmentedGroove<int>(
-                  items: const [0, 1, 2, 3],
-                  selected: state.subTab,
-                  onChanged: cubit.setSubTab,
-                  labelBuilder: (i) => switch (i) {
-                    1 => l10n.stockDetailStatements,
-                    2 => l10n.stockDetailEvents,
-                    3 => l10n.stockDetailSessions,
-                    _ => l10n.stockDetailValuation,
-                  },
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                LoadingOverlay(
-                  loading: state.tabLoading,
-                  child: switch (state.subTab) {
-                    0 => _ValuationTab(valuation: detail.valuation),
-                    // Chưa có gì thì chỉ hiện vòng xoay, chưa vội báo trống.
-                    1 when state.tabLoading && state.statements.isEmpty =>
-                      const SizedBox(height: 120),
-                    2 when state.tabLoading && state.events.isEmpty =>
-                      const SizedBox(height: 120),
-                    3 when state.tabLoading && state.sessions.isEmpty =>
-                      const SizedBox(height: 120),
-                    1 => _StatementsTab(
-                      period: state.statementPeriod,
-                      rows: state.statements,
-                      onPeriodChanged: cubit.setStatementPeriod,
+                  if (detail.indicators?.signal != null) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    NeuSectionCard(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        0,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SectionTitle(
+                                  context.l10n.technicalSignal,
+                                  terms: const [MarketTerm.signal],
+                                ),
+                                Text(
+                                  'RSI14: ${MarketFormat.decimal(detail.indicators?.rsi14, 1)} · '
+                                  'SMA20: ${MarketFormat.price(detail.indicators?.sma20)}',
+                                  style: AppTextStyles.labelNumber.copyWith(
+                                    color: palette.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          StatusBadge(
+                            label: switch (detail.indicators!.signal!) {
+                              'BULLISH' => context.l10n.signalBullish,
+                              'BEARISH' => context.l10n.signalBearish,
+                              'OVERBOUGHT' => context.l10n.signalOverbought,
+                              'OVERSOLD' => context.l10n.signalOversold,
+                              _ => context.l10n.signalNeutral,
+                            },
+                            tone: switch (detail.indicators!.signal!) {
+                              'BULLISH' => StatusTone.success,
+                              'BEARISH' => StatusTone.danger,
+                              _ => StatusTone.neutral,
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                    2 => _EventsTab(
-                      events: state.events.isNotEmpty
-                          ? state.events
-                          : detail.recentEvents,
-                      shares: state.shares,
-                    ),
-                    _ => _SessionsTab(sessions: state.sessions),
-                  },
-                ),
+                  ],
+
+                  const SizedBox(height: AppSpacing.lg),
+                  ForecastCard(
+                    key: ValueKey('forecast-${detail.code}'),
+                    code: detail.code,
+                    repository: getIt<ForecastRepository>(),
+                  ),
+                  RelatedNewsCard(
+                    key: ValueKey('news-${detail.code}'),
+                    code: detail.code,
+                    repository: getIt<OverviewRepository>(),
+                  ),
+                ] else
+                  LoadingOverlay(
+                    loading: state.tabLoading,
+                    child: switch (state.tab) {
+                      StockTab.chart || StockTab.valuation => _ValuationTab(
+                        valuation: detail.valuation,
+                      ),
+                      // Chưa có gì thì chỉ hiện vòng xoay, chưa vội báo trống.
+                      StockTab.statements
+                          when state.tabLoading && state.statements.isEmpty =>
+                        const SizedBox(height: 120),
+                      StockTab.events
+                          when state.tabLoading && state.events.isEmpty =>
+                        const SizedBox(height: 120),
+                      StockTab.sessions
+                          when state.tabLoading && state.sessions.isEmpty =>
+                        const SizedBox(height: 120),
+                      StockTab.statements => _StatementsTab(
+                        period: state.statementPeriod,
+                        rows: state.statements,
+                        onPeriodChanged: cubit.setStatementPeriod,
+                      ),
+                      StockTab.events => _EventsTab(
+                        events: state.events.isNotEmpty
+                            ? state.events
+                            : detail.recentEvents,
+                        shares: state.shares,
+                      ),
+                      StockTab.sessions => _SessionsTab(
+                        sessions: state.sessions,
+                      ),
+                    },
+                  ),
               ],
             );
           },
@@ -911,7 +916,12 @@ class _SessionsTab extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Text(
-                    '${context.l10n.foreignShort} ${MarketFormat.compactVolume((sessions[i].foreignBuy ?? 0) - (sessions[i].foreignSell ?? 0))}',
+                    context.l10n.foreignShares(
+                      MarketFormat.compactVolume(
+                        (sessions[i].foreignBuy ?? 0) -
+                            (sessions[i].foreignSell ?? 0),
+                      ),
+                    ),
                     style: AppTextStyles.caption.copyWith(
                       color:
                           ((sessions[i].foreignBuy ?? 0) -

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/feature/digest/digest_repository.dart';
 import 'package:byte_trading_mobile/feature/digest/digest_screen.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -32,6 +33,12 @@ class _Repo extends DigestRepository {
 
   @override
   Future<void> setSubscribed(bool value) async => subscribed = value;
+}
+
+class _NoTelegramRepo extends _Repo {
+  @override
+  Future<bool> isTelegramLinked() async =>
+      throw const ApiException(ApiException.network);
 }
 
 Widget _app(Widget home) => CupertinoApp(
@@ -86,5 +93,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('VNINDEX tăng nhẹ'), findsOneWidget);
     expect(find.byType(CupertinoSwitch), findsNothing);
+  });
+
+  testWidgets('a failed Telegram check leaves the digest readable', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        DigestScreen(
+          repository: _NoTelegramRepo()..subscribed = true,
+          signedIn: true,
+          onLinkTelegram: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ý hai.'), findsOneWidget);
+    expect(find.text('FPT'), findsOneWidget);
+    expect(find.textContaining('Chưa kiểm tra được Telegram'), findsOneWidget);
+    expect(find.text('Thử lại'), findsNothing);
   });
 }

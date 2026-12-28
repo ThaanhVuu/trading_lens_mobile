@@ -190,7 +190,7 @@ class SyncCubit extends Cubit<SyncState> {
     symbols: symbols,
     indexes: indexes,
     async: async,
-    label: jobs.isEmpty ? 'toàn bộ job' : '${jobs.length} job tùy chỉnh',
+    label: jobs.isEmpty ? 'toàn bộ dữ liệu' : '${jobs.length} loại dữ liệu',
   );
 
   Future<void> _trigger({

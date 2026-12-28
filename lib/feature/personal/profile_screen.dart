@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_box.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
@@ -79,7 +80,7 @@ class ProfileScreen extends StatelessWidget {
                         // Tài khoản thường đang hoạt động thì không cần nhãn.
                         if (user.canAccessAdmin || user.status != 'ACTIVE')
                           StatusBadge(
-                            label: user.status,
+                            label: accountStatusText(user.status),
                             tone: user.status == 'ACTIVE'
                                 ? StatusTone.success
                                 : StatusTone.danger,
@@ -177,13 +178,14 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     NeuPressable(
+                      fill: palette.accent,
                       height: AppSizes.buttonHeight,
                       radius: AppRadius.pill,
                       onPressed: () => context.push(AppRouter.login),
                       child: Text(
                         l10n.loginTextButton,
                         style: AppTextStyles.headline.copyWith(
-                          color: palette.accent,
+                          color: palette.onAccent,
                           fontSize: 15,
                         ),
                       ),

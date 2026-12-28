@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/password_field.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -158,13 +159,14 @@ class _PasswordScreenState extends State<PasswordScreen> {
     TextInputType? keyboard,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: InputField(
-      placeholder: placeholder,
-      icon: icon,
-      onChanged: onChanged,
-      obscureText: secret,
-      keyboardType: keyboard,
-    ),
+    child: secret
+        ? PasswordField(placeholder: placeholder, onChanged: onChanged)
+        : InputField(
+            placeholder: placeholder,
+            icon: icon,
+            onChanged: onChanged,
+            keyboardType: keyboard,
+          ),
   );
 
   @override
@@ -230,6 +232,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
             ],
             const SizedBox(height: AppSpacing.sm),
             NeuPressable(
+              fill: palette.accent,
               height: AppSizes.inputHeight,
               radius: AppRadius.pill,
               onPressed: _loading
@@ -240,7 +243,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
                   ? _reset
                   : _sendCode,
               child: _loading
-                  ? CupertinoActivityIndicator(color: palette.accent)
+                  ? CupertinoActivityIndicator(color: palette.onAccent)
                   : Text(
                       widget.change
                           ? l10n.passwordContinue
@@ -248,7 +251,7 @@ class _PasswordScreenState extends State<PasswordScreen> {
                           ? l10n.passwordSubmit
                           : l10n.passwordSendCode,
                       style: AppTextStyles.headline.copyWith(
-                        color: palette.accent,
+                        color: palette.onAccent,
                       ),
                     ),
             ),

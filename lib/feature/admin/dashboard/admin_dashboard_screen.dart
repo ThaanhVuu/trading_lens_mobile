@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -195,7 +196,7 @@ class _DashboardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'ADMIN CONSOLE${username != null ? ' · @$username ($permCount)' : ''}',
+                'Quản trị${username != null ? ' · $username · $permCount quyền' : ''}',
                 style: AppTextStyles.caption.copyWith(
                   color: palette.accent,
                   fontWeight: FontWeight.w700,
@@ -282,18 +283,16 @@ class _SystemHealthCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _HealthPill(
-                  label: 'Identity JWKS',
-                  value: jwksOk
-                      ? (state.jwks!.activeKid ?? 'RS256')
-                      : 'OFFLINE',
+                  label: 'Đăng nhập',
+                  value: jwksOk ? 'Hoạt động' : 'Mất kết nối',
                   tone: jwksOk ? StatusTone.success : StatusTone.danger,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: _HealthPill(
-                  label: 'Market Feed',
-                  value: marketDate ?? '—',
+                  label: 'Giá mới nhất',
+                  value: MarketFormat.isoDate(marketDate),
                   tone: marketDate != null
                       ? StatusTone.info
                       : StatusTone.neutral,
@@ -302,8 +301,8 @@ class _SystemHealthCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: _HealthPill(
-                  label: 'Realtime WS',
-                  value: state.wsConnected ? 'LIVE' : 'IDLE',
+                  label: 'Giá trực tiếp',
+                  value: state.wsConnected ? 'Đang nối' : 'Chưa nối',
                   tone: state.wsConnected
                       ? StatusTone.success
                       : StatusTone.neutral,
@@ -392,10 +391,10 @@ class _KpiGrid extends StatelessWidget {
           children: [
             Expanded(
               child: _KpiTile(
-                title: 'Kho dữ liệu Market',
-                value: MarketFormat.compactVolume(symbolCount),
+                title: 'Số mã cổ phiếu',
+                value: MarketFormat.price(symbolCount),
                 subtitle:
-                    'OHLC: ${state.syncStatus?.latestDailyOhlcDate ?? state.marketOverview?.tradingDate ?? '—'}',
+                    'Giá đến ${MarketFormat.isoDate(state.syncStatus?.latestDailyOhlcDate ?? state.marketOverview?.tradingDate)}',
                 accent: palette.textPrimary,
                 onTap: () => context.go(AppRouter.adminSync),
               ),
@@ -403,11 +402,11 @@ class _KpiGrid extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _KpiTile(
-                title: 'Đồng bộ (13 Job)',
+                title: 'Đồng bộ dữ liệu',
                 value: canAccessSync
                     ? (state.syncStatus?.running == true
-                          ? 'RUNNING'
-                          : '$completedCount OK')
+                          ? 'Đang chạy'
+                          : '$completedCount/${SyncJobType.values.length} xong')
                     : '—',
                 subtitle: canAccessSync
                     ? (failedCount > 0
@@ -429,12 +428,12 @@ class _KpiGrid extends StatelessWidget {
           children: [
             Expanded(
               child: _KpiTile(
-                title: 'User nhánh dưới',
+                title: 'Người dùng',
                 value: canAccessIamUsers
                     ? state.totalManagedUsers.toString()
                     : '—',
                 subtitle: canAccessIamUsers
-                    ? '${state.activeUsersCount} ACTIVE · ${state.lockedUsersCount} LOCK'
+                    ? '${state.activeUsersCount} hoạt động · ${state.lockedUsersCount} bị khóa'
                     : 'Không có quyền',
                 accent: palette.accent,
                 onTap: () => context.go(AppRouter.adminIam),
@@ -443,10 +442,10 @@ class _KpiGrid extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: _KpiTile(
-                title: 'Cây nhóm quyền',
+                title: 'Nhóm quyền',
                 value: canAccessIamGroups ? state.totalGroups.toString() : '—',
                 subtitle: canAccessIamGroups
-                    ? '${state.activeGroupsCount} ACTIVE · ${state.totalPermissionsCatalog} quyền'
+                    ? '${state.activeGroupsCount} hoạt động · ${state.totalPermissionsCatalog} quyền'
                     : 'Không có quyền',
                 accent: palette.statusInfo,
                 onTap: () => context.go(AppRouter.adminIam),
@@ -568,7 +567,7 @@ class _BreakdownCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$ok/$totalJobs OK',
+                  '$ok/$totalJobs xong',
                   style: AppTextStyles.labelNumber.copyWith(
                     color: palette.statusSuccess,
                   ),
@@ -635,7 +634,7 @@ class _BreakdownCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${state.activeUsersCount} / $userTotal ACTIVE',
+                  '${state.activeUsersCount} / $userTotal hoạt động',
                   style: AppTextStyles.labelNumber.copyWith(
                     color: palette.statusSuccess,
                   ),
@@ -721,7 +720,7 @@ class _QuickActionsCard extends StatelessWidget {
                 radius: AppRadius.pill,
                 onPressed: state.actionBusy ? null : onStop,
                 child: Text(
-                  '■ ${l10n.adminSyncStop} (${state.syncStatus?.currentJob ?? ''})',
+                  '■ ${l10n.adminSyncStop} (${syncJobText(state.syncStatus?.currentJob)})',
                   style: AppTextStyles.label.copyWith(
                     color: palette.danger,
                     fontWeight: FontWeight.w700,
@@ -868,7 +867,7 @@ class _FailedAlertsCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  'Cảnh báo job lỗi (${failedRuns.length})',
+                  'Đồng bộ bị lỗi (${failedRuns.length})',
                   style: AppTextStyles.headline.copyWith(
                     color: palette.danger,
                     fontSize: 15,
@@ -893,7 +892,7 @@ class _FailedAlertsCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          run.job,
+                          syncJobText(run.job),
                           style: AppTextStyles.label.copyWith(
                             color: palette.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -974,7 +973,7 @@ class _RecentRunsCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          run.job,
+                          syncJobText(run.job),
                           style: AppTextStyles.label.copyWith(
                             color: palette.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -990,7 +989,10 @@ class _RecentRunsCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  StatusBadge(label: run.status, tone: _syncTone(run.status)),
+                  StatusBadge(
+                    label: syncStatusText(run.status),
+                    tone: _syncTone(run.status),
+                  ),
                 ],
               ),
             ),
@@ -1074,7 +1076,7 @@ class _RecentUsersCard extends StatelessWidget {
                       ),
                     ),
                     StatusBadge(
-                      label: u.status,
+                      label: accountStatusText(u.status),
                       tone: u.isActive ? StatusTone.success : StatusTone.danger,
                     ),
                   ],

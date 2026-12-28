@@ -239,13 +239,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Tổng quan Quản trị'), findsOneWidget);
+        expect(find.text('Tổng quan quản trị'), findsOneWidget);
         expect(find.text('42%'), findsOneWidget);
         expect(find.text('12.0 GB / 16.0 GB · 75%'), findsOneWidget);
-        expect(find.text('DOWN'), findsOneWidget);
+        expect(find.text('Đã tắt'), findsOneWidget);
         await tester.pump(SystemMonitorCard.interval);
         expect(system.calls, 2);
-        expect(find.text('auth-key-1'), findsOneWidget);
+        expect(find.text('Mất kết nối'), findsNothing);
         expect(find.text('128'), findsOneWidget);
         expect(find.text('2'), findsOneWidget);
         await tester.scrollUntilVisible(

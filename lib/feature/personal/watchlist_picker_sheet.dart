@@ -63,11 +63,21 @@ Future<void> showAddToWatchlistSheet(
             height: AppSizes.buttonHeight,
             radius: AppRadius.md,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            onPressed: () =>
-                _submit(ctx, () => repo.addSymbol(w.id, symbolCode)),
+            onPressed: () => _submit(
+              ctx,
+              () => w.contains(symbolCode)
+                  ? repo.removeSymbol(w.id, symbolCode)
+                  : repo.addSymbol(w.id, symbolCode),
+            ),
             child: Row(
               children: [
-                Icon(CupertinoIcons.star, size: 18, color: ctx.palette.accent),
+                Icon(
+                  w.contains(symbolCode)
+                      ? CupertinoIcons.star_fill
+                      : CupertinoIcons.star,
+                  size: 18,
+                  color: ctx.palette.accent,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -79,7 +89,9 @@ Future<void> showAddToWatchlistSheet(
                   ),
                 ),
                 Text(
-                  context.l10n.symbolCount(w.symbolCount),
+                  w.contains(symbolCode)
+                      ? context.l10n.pickerAdded
+                      : context.l10n.symbolCount(w.symbolCount),
                   style: AppTextStyles.caption.copyWith(
                     color: ctx.palette.textSecondary,
                   ),
@@ -141,7 +153,7 @@ Future<void> showCreateAlertSheet(
       title: l10n.alertCreate,
       builder: (ctx) => NeuEmptyView(
         icon: CupertinoIcons.bell,
-        message: l10n.authGuestPrompt,
+        message: l10n.authGuestAlert,
         actionLabel: l10n.loginTextButton,
         onAction: () {
           Navigator.of(ctx).pop();
@@ -241,6 +253,7 @@ Future<void> showCreateAlertSheet(
             ),
             const SizedBox(height: AppSpacing.lg),
             NeuPressable(
+              fill: palette.accent,
               height: AppSizes.buttonHeight,
               radius: AppRadius.pill,
               onPressed: () async {
@@ -266,7 +279,7 @@ Future<void> showCreateAlertSheet(
               child: Text(
                 l10n.commonSave,
                 style: AppTextStyles.headline.copyWith(
-                  color: palette.accent,
+                  color: palette.onAccent,
                   fontSize: 15,
                 ),
               ),

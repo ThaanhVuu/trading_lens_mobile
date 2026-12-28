@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -86,7 +87,7 @@ class _AdminSyncView extends StatelessWidget {
                   sliver: SliverList.list(
                     children: [
                       _Header(
-                        title: 'Admin Console / Đồng bộ Market',
+                        title: 'Đồng bộ dữ liệu',
                         onBack: () => context.go('/home'),
                         onRefresh: state.loading ? null : () => cubit.loadAll(),
                       ),
@@ -349,9 +350,9 @@ class _SummaryCard extends StatelessWidget {
               StatusBadge(
                 label: isRunning
                     ? (status?.stopRequested == true
-                          ? 'ĐANG DỪNG'
-                          : 'ĐANG CHẠY')
-                    : 'SẴN SÀNG',
+                          ? 'Đang dừng'
+                          : 'Đang chạy')
+                    : 'Sẵn sàng',
                 tone: isRunning
                     ? (status?.stopRequested == true
                           ? StatusTone.warning
@@ -375,7 +376,7 @@ class _SummaryCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      'Job hiện tại: ${status!.currentJob}',
+                      'Đang chạy: ${syncJobText(status!.currentJob)}',
                       style: AppTextStyles.label.copyWith(
                         color: palette.statusInfo,
                         fontWeight: FontWeight.w600,
@@ -388,7 +389,7 @@ class _SummaryCard extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.md),
           _MetricRow(
-            label: 'OHLC ngày mới nhất',
+            label: 'Giá ngày mới nhất',
             value: _formatDateString(status?.latestDailyOhlcDate),
           ),
           _Divider(color: palette.outline),
@@ -403,12 +404,12 @@ class _SummaryCard extends StatelessWidget {
           ),
           _Divider(color: palette.outline),
           _MetricRow(
-            label: 'Số lượng mã CK',
+            label: 'Số mã cổ phiếu',
             value: MarketFormat.price(status?.symbolCount ?? 0),
           ),
           _Divider(color: palette.outline),
           _MetricRow(
-            label: 'JWKS kid hoạt động',
+            label: 'Khóa đăng nhập đang dùng',
             value: jwks?.activeKid ?? '—',
           ),
         ],
@@ -615,7 +616,7 @@ class _JobsSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Text(
-              'Trạng thái các Job (${SyncJobType.values.length})',
+              'Các loại dữ liệu (${SyncJobType.values.length})',
               style: AppTextStyles.headline.copyWith(
                 color: palette.textPrimary,
               ),
@@ -683,7 +684,7 @@ class _JobRow extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      jobType.code,
+                      jobType.label,
                       style: AppTextStyles.bodyNumber.copyWith(
                         color: palette.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -694,7 +695,7 @@ class _JobRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  jobType.label,
+                  jobType.description,
                   style: AppTextStyles.caption.copyWith(
                     color: palette.textSecondary,
                   ),
@@ -809,7 +810,7 @@ class _AuditRunRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  run.job,
+                  syncJobText(run.job),
                   style: AppTextStyles.bodyNumber.copyWith(
                     color: palette.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -821,7 +822,7 @@ class _AuditRunRow extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '${run.triggerType ?? '—'} • ${MarketFormat.price(run.rowsAffected)} dòng • ${MarketFormat.dateTime(run.startedAt)}',
+            '${syncTriggerText(run.triggerType)} • ${MarketFormat.price(run.rowsAffected)} dòng • ${MarketFormat.dateTime(run.startedAt)}',
             style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           ),
           if (run.fromDate != null || run.toDate != null)
@@ -892,7 +893,7 @@ class _CustomSyncSheetState extends State<_CustomSyncSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Chọn Job',
+          'Chọn dữ liệu',
           style: AppTextStyles.label.copyWith(color: palette.textSecondary),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -901,7 +902,7 @@ class _CustomSyncSheetState extends State<_CustomSyncSheet> {
           children: [
             for (final job in SyncJobType.values)
               NeuChip(
-                label: job.code,
+                label: job.label,
                 selected: _selectedJobs.contains(job.code),
                 onTap: () => setState(() {
                   if (!_selectedJobs.remove(job.code)) {
@@ -953,6 +954,7 @@ class _CustomSyncSheetState extends State<_CustomSyncSheet> {
         ),
         const SizedBox(height: AppSpacing.xl),
         NeuPressable(
+          fill: palette.accent,
           width: double.infinity,
           height: AppSizes.buttonHeight,
           radius: AppRadius.pill,
@@ -968,7 +970,7 @@ class _CustomSyncSheetState extends State<_CustomSyncSheet> {
             'Thực thi đồng bộ',
             style: AppTextStyles.headline.copyWith(
               fontSize: 15,
-              color: palette.accent,
+              color: palette.onAccent,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1043,13 +1045,15 @@ String _formatDateString(String? raw) {
     'SUCCESS' ||
     'SUCCEEDED' ||
     'COMPLETED' ||
-    'DONE' => (status.toUpperCase(), StatusTone.success),
-    'RUNNING' || 'IN_PROGRESS' || 'STARTED' => ('RUNNING', StatusTone.info),
+    'DONE' => (syncStatusText(status), StatusTone.success),
+    'RUNNING' ||
+    'IN_PROGRESS' ||
+    'STARTED' => (syncStatusText(status), StatusTone.info),
     'STOPPED' ||
     'CANCELLED' ||
     'STOP_REQUESTED' ||
-    'PARTIAL' => (status.toUpperCase(), StatusTone.warning),
-    'FAILED' || 'ERROR' => (status.toUpperCase(), StatusTone.danger),
-    _ => (status.toUpperCase(), StatusTone.neutral),
+    'PARTIAL' => (syncStatusText(status), StatusTone.warning),
+    'FAILED' || 'ERROR' => (syncStatusText(status), StatusTone.danger),
+    _ => (syncStatusText(status), StatusTone.neutral),
   };
 }

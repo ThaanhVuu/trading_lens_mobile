@@ -90,6 +90,7 @@ class NeuEmptyView extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
               NeuPressable(
+                fill: palette.accent,
                 height: AppSizes.buttonHeight,
                 radius: AppRadius.pill,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -97,7 +98,7 @@ class NeuEmptyView extends StatelessWidget {
                 child: Text(
                   actionLabel!,
                   style: AppTextStyles.headline.copyWith(
-                    color: palette.accent,
+                    color: palette.onAccent,
                     fontSize: 14,
                   ),
                 ),

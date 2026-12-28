@@ -27,11 +27,11 @@ class OnboardingSlide extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   _Circle(
-                    diameter: size * 1.05,
+                    diameter: size * 0.9,
                     color: onboardingItem.outerCircle,
                   ),
                   _Circle(
-                    diameter: size * 0.72,
+                    diameter: size * 0.64,
                     color: onboardingItem.innerCircle,
                   ),
                   Padding(
@@ -60,9 +60,15 @@ class OnboardingSlide extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
-                onboardingItem.description(l10n),
-                style: AppTextStyles.body.copyWith(color: text.textSecondary),
+              // Luôn chừa hai dòng để tiêu đề các trang thẳng hàng.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: MediaQuery.textScalerOf(context).scale(48),
+                ),
+                child: Text(
+                  onboardingItem.description(l10n),
+                  style: AppTextStyles.body.copyWith(color: text.textSecondary),
+                ),
               ),
             ],
           ),

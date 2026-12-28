@@ -56,6 +56,110 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chỉ mang tính tham khảo, không phải lời khuyên đầu tư.';
 
   @override
+  String get authGuestPortfolio => 'Đăng nhập để tập mua bán và xem lãi lỗ.';
+
+  @override
+  String get authGuestAssistant =>
+      'Đăng nhập để hỏi AI về thị trường và từng mã.';
+
+  @override
+  String get authGuestAlert => 'Đăng nhập để tạo cảnh báo giá.';
+
+  @override
+  String get passwordShow => 'Hiện mật khẩu';
+
+  @override
+  String get passwordHide => 'Ẩn mật khẩu';
+
+  @override
+  String get tabNews => 'Tin tức';
+
+  @override
+  String get tabWatch => 'Theo dõi';
+
+  @override
+  String get tabAdminHome => 'Tổng quan';
+
+  @override
+  String get tabAdminData => 'Dữ liệu';
+
+  @override
+  String get tabAdminAccess => 'Phân quyền';
+
+  @override
+  String get tabAdminExit => 'Về app';
+
+  @override
+  String watchlistRemoveAsk(String code, String list) {
+    return 'Bỏ $code khỏi danh sách \"$list\"?';
+  }
+
+  @override
+  String get watchlistRemove => 'Bỏ mã';
+
+  @override
+  String watchlistDeleteAsk(String name, int count) {
+    return 'Danh sách \"$name\" và $count mã trong đó sẽ bị xóa.';
+  }
+
+  @override
+  String get watchlistDeleteTitle => 'Xóa danh sách?';
+
+  @override
+  String alertDeleteAsk(String code) {
+    return 'Xóa cảnh báo $code?';
+  }
+
+  @override
+  String get pickerAdded => 'Đã có, chạm để bỏ';
+
+  @override
+  String get watchStarOn => 'Đã theo dõi';
+
+  @override
+  String get stockDetailChart => 'Biểu đồ';
+
+  @override
+  String netShares(String value) {
+    return 'Ròng $value cp';
+  }
+
+  @override
+  String get rankingAbout => 'Mô hình này chạy ra sao';
+
+  @override
+  String get digestTelegramUnknown =>
+      'Chưa kiểm tra được Telegram. Kéo xuống để thử lại.';
+
+  @override
+  String get digestMineFailed =>
+      'Chưa tải được mã của bạn. Kéo xuống để thử lại.';
+
+  @override
+  String get overviewMineAll => 'Xem tất cả';
+
+  @override
+  String get onboardingMarketTitle => 'Cả thị trường trong một màn';
+
+  @override
+  String get onboardingMarketDescription =>
+      'Chỉ số, bảng giá, biểu đồ nến và tin tức của HOSE, HNX, UPCOM.';
+
+  @override
+  String get onboardingAlertTitle => 'Báo khi giá tới mức bạn chọn';
+
+  @override
+  String get onboardingAlertDescription =>
+      'Theo dõi mã bạn quan tâm và nhận cảnh báo, kể cả qua Telegram.';
+
+  @override
+  String get onboardingPracticeTitle => 'Hỏi AI, tập mua bán';
+
+  @override
+  String get onboardingPracticeDescription =>
+      'Hỏi về bất kỳ mã nào và thử đầu tư bằng tiền ảo trước khi dùng tiền thật.';
+
+  @override
   String get onboardingSkip => 'Bỏ qua';
 
   @override
@@ -63,41 +167,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingGetStarted => 'Bắt đầu';
-
-  @override
-  String get onboardingSavingsTitle => 'Bắt đầu từ bước nhỏ';
-
-  @override
-  String get onboardingSavingsDescription =>
-      'Mỗi khoản tiết kiệm hôm nay là nền tảng cho mục tiêu lớn của bạn.';
-
-  @override
-  String get onboardingGrowthTitle => 'Để tài sản sinh lời';
-
-  @override
-  String get onboardingGrowthDescription =>
-      'Kiên nhẫn và kỷ luật giúp vốn phát triển bền vững.';
-
-  @override
-  String get onboardingInsightsTitle => 'Hiểu rõ thị trường';
-
-  @override
-  String get onboardingInsightsDescription =>
-      'Biểu đồ và dữ liệu minh bạch giúp bạn ra quyết định sáng suốt.';
-
-  @override
-  String get onboardingMobileTitle => 'Mọi thứ trong tầm tay';
-
-  @override
-  String get onboardingMobileDescription =>
-      'Theo dõi danh mục và biến động giá mọi lúc, mọi nơi.';
-
-  @override
-  String get onboardingRewardsTitle => 'Quản lý gọn gàng';
-
-  @override
-  String get onboardingRewardsDescription =>
-      'Mọi thông tin và cảnh báo thị trường trong một ứng dụng an toàn.';
 
   @override
   String get loginTitle => 'Chào mừng trở lại';
@@ -300,32 +369,32 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tabAdminDashboard => 'Tổng quan';
 
   @override
-  String get tabAdminSync => 'Đồng bộ Market';
+  String get tabAdminSync => 'Đồng bộ dữ liệu';
 
   @override
-  String get tabAdminIam => 'Phân quyền & User';
+  String get tabAdminIam => 'Phân quyền & người dùng';
 
   @override
-  String get adminDashboardTitle => 'Tổng quan Quản trị';
+  String get adminDashboardTitle => 'Tổng quan quản trị';
 
   @override
   String get adminDashboardSubtitle =>
       'Sức khỏe hệ thống, đồng bộ dữ liệu & phân quyền';
 
   @override
-  String get adminDashboardSystemHealth => 'Trạng thái Hệ thống & Bảo mật';
+  String get adminDashboardSystemHealth => 'Trạng thái hệ thống';
 
   @override
-  String get adminDashboardSyncHealth => 'Tiến trình Đồng bộ (13 Job)';
+  String get adminDashboardSyncHealth => 'Tiến trình đồng bộ';
 
   @override
-  String get adminDashboardIamHealth => 'Phân quyền & Người dùng';
+  String get adminDashboardIamHealth => 'Người dùng';
 
   @override
   String get adminDashboardQuickActions => 'Thao tác nhanh';
 
   @override
-  String get adminDashboardRecentRuns => 'Hoạt động Đồng bộ & Cảnh báo gần đây';
+  String get adminDashboardRecentRuns => 'Đồng bộ gần đây';
 
   @override
   String get adminDashboardRecentUsers => 'Người dùng cập nhật gần đây';
@@ -358,10 +427,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileThemeSystem => 'Hệ thống';
 
   @override
-  String get profileAdminConsole => 'Admin Console';
+  String get profileAdminConsole => 'Quản trị';
 
   @override
-  String get profileBackToInvestor => 'App NĐT';
+  String get profileBackToInvestor => 'Về app';
 
   @override
   String get overviewTitle => 'Tổng quan';
@@ -549,7 +618,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stockDetailSessions => 'Phiên';
 
   @override
-  String get stockDetailBacktest => 'Backtest';
+  String get stockDetailBacktest => 'Kiểm thử';
 
   @override
   String get stockDetailReplay => 'Phát lại';
@@ -588,7 +657,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get alertHistory => 'Lịch sử chạm ngưỡng';
 
   @override
-  String get adminSyncTitle => 'Đồng bộ Market';
+  String get adminSyncTitle => 'Đồng bộ dữ liệu';
 
   @override
   String get adminSyncRunEod => 'Giá cuối ngày';
@@ -609,13 +678,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminSyncHistory => 'Lịch sử chạy';
 
   @override
-  String get adminIamTitle => 'Phân quyền & User';
+  String get adminIamTitle => 'Phân quyền & người dùng';
 
   @override
   String get adminIamGroupsTab => 'Cây nhóm quyền';
 
   @override
-  String get adminIamUsersTab => 'User nhánh dưới';
+  String get adminIamUsersTab => 'Người dùng';
 
   @override
   String get adminIamYourGroup => 'Nhóm của bạn';
@@ -1185,7 +1254,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get btIntro =>
-      'Backtest là thử một cách mua bán trên giá trong quá khứ: nếu trước đây bạn làm đúng theo luật bên dưới thì lời hay lỗ bao nhiêu. Không có lệnh thật nào được đặt, và kết quả quá khứ không bảo đảm cho tương lai.';
+      'Kiểm thử là thử một cách mua bán trên giá trong quá khứ: nếu trước đây bạn làm đúng theo luật bên dưới thì lời hay lỗ bao nhiêu. Không có lệnh thật nào được đặt, và kết quả quá khứ không bảo đảm cho tương lai.';
 
   @override
   String get btSma => 'Cắt SMA';
@@ -1904,7 +1973,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartPrice => 'Biểu đồ giá';
 
   @override
-  String get foreignShort => 'Khối ngoại';
+  String foreignShares(String value) {
+    return 'Khối ngoại $value cp';
+  }
 
   @override
   String get termStockTitle => 'Cổ phiếu và mã';

@@ -1,3 +1,7 @@
+import 'package:byte_trading_mobile/core/di/service_locator.dart';
+import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
+import 'package:byte_trading_mobile/feature/overview/my_stocks_card.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
@@ -114,6 +118,12 @@ class OverviewScreen extends StatelessWidget {
                             DigestCard(digest: digest),
                             const SizedBox(height: AppSpacing.lg),
                           ],
+                          if (user != null && state.date == null)
+                            MyStocksCard(
+                              key: ValueKey(user.id),
+                              repository: getIt<WatchlistAlertRepository>(),
+                              hub: getIt<MarketWsHub>(),
+                            ),
                           _BreadthCard(overview: state.overview!),
                           const SizedBox(height: AppSpacing.lg),
                           _TopMoversCard(
@@ -221,7 +231,7 @@ class _HeaderRow extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  'Admin',
+                  context.l10n.profileAdminConsole,
                   style: AppTextStyles.label.copyWith(
                     color: palette.accent,
                     fontWeight: FontWeight.w700,
@@ -467,7 +477,7 @@ class _BreadthCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    context.l10n.netFlow(
+                    context.l10n.netShares(
                       MarketFormat.compactVolume(
                         overview.foreignFlow.netVolume,
                       ),

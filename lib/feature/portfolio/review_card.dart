@@ -67,15 +67,16 @@ class _ReviewCardState extends State<ReviewCard> {
               const SizedBox(height: AppSpacing.md),
             ],
             NeuPressable(
+              fill: palette.accent,
               height: AppSizes.buttonHeight,
               radius: AppRadius.pill,
               onPressed: _loading ? null : _ask,
               child: _loading
-                  ? const CupertinoActivityIndicator()
+                  ? CupertinoActivityIndicator(color: palette.onAccent)
                   : Text(
                       l10n.reviewAsk,
                       style: AppTextStyles.headline.copyWith(
-                        color: palette.accent,
+                        color: palette.onAccent,
                         fontSize: 15,
                       ),
                     ),

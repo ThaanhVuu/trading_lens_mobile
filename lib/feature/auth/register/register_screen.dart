@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/password_field.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -123,32 +124,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: AppSpacing.md),
-              InputField(
+              PasswordField(
                 onChanged: (v) => _password = v,
                 placeholder: l10n.loginPasswordTextFieldPlaceHolder,
-                icon: CupertinoIcons.lock,
-                obscureText: true,
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: AppSpacing.md),
-              InputField(
+              PasswordField(
                 onChanged: (v) => _confirm = v,
                 placeholder: l10n.authPasswordConfirm,
-                icon: CupertinoIcons.lock,
-                obscureText: true,
                 textInputAction: TextInputAction.done,
               ),
               const SizedBox(height: AppSpacing.xl),
               NeuPressable(
+                fill: palette.accent,
                 height: AppSizes.inputHeight,
                 radius: AppRadius.pill,
                 onPressed: _loading ? null : _submit,
                 child: _loading
-                    ? CupertinoActivityIndicator(color: palette.accent)
+                    ? CupertinoActivityIndicator(color: palette.onAccent)
                     : Text(
                         l10n.authRegister,
                         style: AppTextStyles.headline.copyWith(
-                          color: palette.accent,
+                          color: palette.onAccent,
                         ),
                       ),
               ),

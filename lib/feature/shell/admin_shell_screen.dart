@@ -37,19 +37,19 @@ class AdminShellScreen extends StatelessWidget {
               items: [
                 LiquidTabItem(
                   icon: CupertinoIcons.square_grid_2x2,
-                  label: l10n.tabAdminDashboard,
+                  label: l10n.tabAdminHome,
                 ),
                 LiquidTabItem(
                   icon: CupertinoIcons.arrow_2_circlepath,
-                  label: l10n.tabAdminSync,
+                  label: l10n.tabAdminData,
                 ),
                 LiquidTabItem(
                   icon: CupertinoIcons.shield,
-                  label: l10n.tabAdminIam,
+                  label: l10n.tabAdminAccess,
                 ),
-                const LiquidTabItem(
+                LiquidTabItem(
                   icon: CupertinoIcons.arrow_uturn_left,
-                  label: 'Investor App',
+                  label: l10n.tabAdminExit,
                 ),
               ],
             ),

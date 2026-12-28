@@ -82,7 +82,7 @@ abstract final class MarketFormat {
 
   static String chartAxisPrice(num? value) {
     if (value == null || !value.isFinite) return '—';
-    return _dec2Vi.format(value / 1000.0);
+    return _intVi.format(value.round());
   }
 
   static String signedInt(num? value) {

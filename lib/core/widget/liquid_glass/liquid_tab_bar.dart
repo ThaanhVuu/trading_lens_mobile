@@ -4,7 +4,7 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/refraction_filter.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-/// Một mục của [LiquidTabBar]. Chỉ hiện biểu tượng; [label] dành cho trình đọc màn hình.
+/// Một mục của [LiquidTabBar]: biểu tượng, [label] ở dưới.
 class LiquidTabItem {
   const LiquidTabItem({
     required this.icon,
@@ -132,32 +132,61 @@ class _TabButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Center(
-          child: avatar == null
-              ? Icon(
-                  selected ? item.activeIcon ?? item.icon : item.icon,
-                  size: 28,
-                  color: color,
-                )
-              : Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppPalette.dark.accent,
-                    border: selected
-                        ? Border.all(color: color, width: 2)
-                        : null,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (avatar == null)
+              Icon(
+                selected ? item.activeIcon ?? item.icon : item.icon,
+                size: 24,
+                color: color,
+              )
+            else
+              Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppPalette.dark.accent,
+                  border: selected ? Border.all(color: color, width: 2) : null,
+                ),
+                child: Text(
+                  avatar,
+                  style: AppTextStyles.label.copyWith(
+                    color: const Color(0xFF1A1400),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                    height: 1.2,
                   ),
-                  child: Text(
-                    avatar,
-                    style: AppTextStyles.label.copyWith(
-                      color: const Color(0xFF1A1400),
-                      fontWeight: FontWeight.w800,
+                ),
+              ),
+            const SizedBox(height: 2),
+            // Thanh cao cố định: chữ dài hoặc chữ to thì thu nhỏ lại.
+            ExcludeSemantics(
+              child: SizedBox(
+                height: 14,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      style: AppTextStyles.caption.copyWith(
+                        color: color,
+                        fontSize: 11,
+                        height: 1.2,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
+              ),
+            ),
+          ],
         ),
       ),
     );

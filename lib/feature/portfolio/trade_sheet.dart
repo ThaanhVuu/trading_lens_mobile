@@ -148,13 +148,14 @@ class _TradeFormState extends State<TradeForm> {
         ),
         const SizedBox(height: AppSpacing.md),
         NeuPressable(
+          fill: palette.accent,
           height: AppSizes.buttonHeight,
           radius: AppRadius.pill,
           onPressed: _saving ? null : _save,
           child: Text(
             l10n.commonSave,
             style: AppTextStyles.headline.copyWith(
-              color: palette.accent,
+              color: palette.onAccent,
               fontSize: 15,
             ),
           ),

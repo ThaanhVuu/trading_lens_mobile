@@ -659,6 +659,7 @@ class _ScreenerSection extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               NeuPressable(
+                fill: palette.accent,
                 height: AppSizes.buttonHeight,
                 radius: AppRadius.pill,
                 onPressed: () {
@@ -677,7 +678,7 @@ class _ScreenerSection extends StatelessWidget {
                 child: Text(
                   context.l10n.screenerApply,
                   style: AppTextStyles.headline.copyWith(
-                    color: palette.accent,
+                    color: palette.onAccent,
                     fontSize: 15,
                   ),
                 ),

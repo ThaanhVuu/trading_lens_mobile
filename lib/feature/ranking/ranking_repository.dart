@@ -79,7 +79,8 @@ class RankingPick {
     required this.code,
     this.rank,
     this.name,
-    this.close,
+    this.price,
+    this.changePct,
     this.total,
     this.reasons = const [],
   });
@@ -89,7 +90,10 @@ class RankingPick {
   /// Null khi mã đang theo dõi không đủ thanh khoản để được chấm.
   final int? rank;
   final String? name;
-  final double? close;
+
+  /// Giá mới nhất, không phải giá ngày xếp hạng.
+  final double? price;
+  final double? changePct;
   final int? total;
   final List<RankingReason> reasons;
 
@@ -97,7 +101,8 @@ class RankingPick {
     code: json['code']?.toString() ?? '',
     rank: (json['rank'] as num?)?.toInt(),
     name: json['name']?.toString(),
-    close: (json['close'] as num?)?.toDouble(),
+    price: (json['price'] as num?)?.toDouble(),
+    changePct: (json['changePct'] as num?)?.toDouble(),
     total: (json['total'] as num?)?.toInt(),
     reasons: RankingReason.listFrom(json['reasons']),
   );
@@ -241,7 +246,16 @@ class RankingRepository {
       );
       for (final item in (res.data?['items'] as List?) ?? const []) {
         if (item is! Map) continue;
-        final pick = RankingPick.fromJson(Map<String, dynamic>.from(item));
+        final quote = ((list['items'] as List?) ?? const [])
+            .whereType<Map>()
+            .where((i) => i['code'] == item['code'])
+            .firstOrNull;
+        final pick = RankingPick.fromJson({
+          ...Map<String, dynamic>.from(item),
+          'name': quote?['name'],
+          'price': quote?['close'],
+          'changePct': quote?['changePct'],
+        });
         byCode[pick.code] = pick;
       }
     }

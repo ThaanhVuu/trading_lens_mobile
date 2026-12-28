@@ -105,6 +105,7 @@ class NeuAlertDialog extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: NeuPressable(
+                  fill: palette.accent,
                   width: double.infinity,
                   height: AppSizes.buttonHeight,
                   radius: AppRadius.pill,
@@ -113,7 +114,7 @@ class NeuAlertDialog extends StatelessWidget {
                     buttonText,
                     style: AppTextStyles.headline.copyWith(
                       fontWeight: FontWeight.w900,
-                      color: palette.accent,
+                      color: palette.onAccent,
                     ),
                   ),
                 ),

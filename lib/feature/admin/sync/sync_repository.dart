@@ -4,9 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 
 enum SyncJobType {
-  symbols('SYMBOLS', 'Mã CK', 'Danh sách mã & sàn giao dịch'),
-  dailyOhlc('DAILY_OHLC', 'OHLC ngày', 'Giá mở, cao, thấp, đóng cửa'),
-  minuteOhlc('MINUTE_OHLC', 'OHLC phút', 'Nến 1 phút trong phiên'),
+  symbols('SYMBOLS', 'Danh sách mã', 'Mã và sàn giao dịch'),
+  dailyOhlc('DAILY_OHLC', 'Giá theo ngày', 'Giá mở, cao, thấp, đóng cửa'),
+  minuteOhlc('MINUTE_OHLC', 'Nến một phút', 'Nến 1 phút trong phiên'),
   minutes('MINUTES', 'Dữ liệu phút', 'Khớp lệnh chi tiết theo phút'),
   sessions('SESSIONS', 'Phiên giao dịch', 'Thống kê phiên & tham chiếu'),
   indexes('INDEXES', 'Chỉ số', 'Danh mục chỉ số thị trường'),

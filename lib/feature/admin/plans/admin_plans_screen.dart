@@ -327,11 +327,12 @@ class _SubscriptionCard extends StatelessWidget {
         height: 40,
         radius: AppRadius.pill,
         depth: 3,
+        fill: color == palette.accent ? color : null,
         onPressed: onAction == null ? null : () => onAction!(item, action),
         child: Text(
           label,
           style: AppTextStyles.label.copyWith(
-            color: color,
+            color: color == palette.accent ? palette.onAccent : color,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -473,15 +474,16 @@ class _GrantFormState extends State<_GrantForm> {
         ],
         const SizedBox(height: AppSpacing.lg),
         NeuPressable(
+          fill: palette.accent,
           height: AppSizes.buttonHeight,
           radius: AppRadius.pill,
           onPressed: _busy ? null : _submit,
           child: _busy
-              ? const CupertinoActivityIndicator(radius: 9)
+              ? CupertinoActivityIndicator(radius: 9, color: palette.onAccent)
               : Text(
                   'Tặng',
                   style: AppTextStyles.headline.copyWith(
-                    color: palette.accent,
+                    color: palette.onAccent,
                     fontSize: 15,
                   ),
                 ),

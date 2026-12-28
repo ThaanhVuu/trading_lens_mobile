@@ -186,6 +186,186 @@ abstract class AppLocalizations {
   /// **'For reference only, not investment advice.'**
   String get disclaimerReferenceOnly;
 
+  /// No description provided for @authGuestPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to practise trading and see your results.'**
+  String get authGuestPortfolio;
+
+  /// No description provided for @authGuestAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to ask AI about the market and any stock.'**
+  String get authGuestAssistant;
+
+  /// No description provided for @authGuestAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create price alerts.'**
+  String get authGuestAlert;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @tabNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get tabNews;
+
+  /// No description provided for @tabWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get tabWatch;
+
+  /// No description provided for @tabAdminHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get tabAdminHome;
+
+  /// No description provided for @tabAdminData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get tabAdminData;
+
+  /// No description provided for @tabAdminAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get tabAdminAccess;
+
+  /// No description provided for @tabAdminExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get tabAdminExit;
+
+  /// No description provided for @watchlistRemoveAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {code} from \"{list}\"?'**
+  String watchlistRemoveAsk(String code, String list);
+
+  /// No description provided for @watchlistRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get watchlistRemove;
+
+  /// No description provided for @watchlistDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" and its {count} symbols will be deleted.'**
+  String watchlistDeleteAsk(String name, int count);
+
+  /// No description provided for @watchlistDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this list?'**
+  String get watchlistDeleteTitle;
+
+  /// No description provided for @alertDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the {code} alert?'**
+  String alertDeleteAsk(String code);
+
+  /// No description provided for @pickerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added, tap to remove'**
+  String get pickerAdded;
+
+  /// No description provided for @watchStarOn.
+  ///
+  /// In en, this message translates to:
+  /// **'In your watchlist'**
+  String get watchStarOn;
+
+  /// No description provided for @stockDetailChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get stockDetailChart;
+
+  /// No description provided for @netShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Net {value} shares'**
+  String netShares(String value);
+
+  /// No description provided for @rankingAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'How this model performs'**
+  String get rankingAbout;
+
+  /// No description provided for @digestTelegramUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check Telegram. Pull down to try again.'**
+  String get digestTelegramUnknown;
+
+  /// No description provided for @digestMineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your stocks. Pull down to try again.'**
+  String get digestMineFailed;
+
+  /// No description provided for @overviewMineAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get overviewMineAll;
+
+  /// No description provided for @onboardingMarketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole market on one screen'**
+  String get onboardingMarketTitle;
+
+  /// No description provided for @onboardingMarketDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexes, prices, candle charts and news for HOSE, HNX and UPCOM.'**
+  String get onboardingMarketDescription;
+
+  /// No description provided for @onboardingAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Know when a price hits your level'**
+  String get onboardingAlertTitle;
+
+  /// No description provided for @onboardingAlertDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the stocks you care about and get alerts, even on Telegram.'**
+  String get onboardingAlertDescription;
+
+  /// No description provided for @onboardingPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AI, practise trading'**
+  String get onboardingPracticeTitle;
+
+  /// No description provided for @onboardingPracticeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about any stock and invest virtual money before using your own.'**
+  String get onboardingPracticeDescription;
+
   /// No description provided for @onboardingSkip.
   ///
   /// In en, this message translates to:
@@ -203,66 +383,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get started'**
   String get onboardingGetStarted;
-
-  /// No description provided for @onboardingSavingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start with small steps'**
-  String get onboardingSavingsTitle;
-
-  /// No description provided for @onboardingSavingsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Every small saving today builds the foundation for your biggest goals.'**
-  String get onboardingSavingsDescription;
-
-  /// No description provided for @onboardingGrowthTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Let your wealth grow'**
-  String get onboardingGrowthTitle;
-
-  /// No description provided for @onboardingGrowthDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Patience and discipline help your capital develop step by step.'**
-  String get onboardingGrowthDescription;
-
-  /// No description provided for @onboardingInsightsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Understand the market'**
-  String get onboardingInsightsTitle;
-
-  /// No description provided for @onboardingInsightsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear charts and data help you make well-informed decisions.'**
-  String get onboardingInsightsDescription;
-
-  /// No description provided for @onboardingMobileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything in your hand'**
-  String get onboardingMobileTitle;
-
-  /// No description provided for @onboardingMobileDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Track your portfolio and price moves anytime, anywhere, right on your phone.'**
-  String get onboardingMobileDescription;
-
-  /// No description provided for @onboardingRewardsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enjoy rewards, keep your wallet tidy'**
-  String get onboardingRewardsTitle;
-
-  /// No description provided for @onboardingRewardsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Receive gifts and bonuses from Byte Trading, with all your assets in one secure wallet.'**
-  String get onboardingRewardsDescription;
 
   /// No description provided for @loginTitle.
   ///
@@ -3312,11 +3432,11 @@ abstract class AppLocalizations {
   /// **'Price chart'**
   String get chartPrice;
 
-  /// No description provided for @foreignShort.
+  /// No description provided for @foreignShares.
   ///
   /// In en, this message translates to:
-  /// **'Foreign'**
-  String get foreignShort;
+  /// **'Foreign {value} shares'**
+  String foreignShares(String value);
 
   /// No description provided for @termStockTitle.
   ///

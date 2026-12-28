@@ -15,19 +15,61 @@
   "commonLoading": "Loading...",
   "empty": "This field is required",
   "disclaimerReferenceOnly": "For reference only, not investment advice.",
+  "authGuestPortfolio": "Sign in to practise trading and see your results.",
+  "authGuestAssistant": "Sign in to ask AI about the market and any stock.",
+  "authGuestAlert": "Sign in to create price alerts.",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "tabNews": "News",
+  "tabWatch": "Watchlist",
+  "tabAdminHome": "Overview",
+  "tabAdminData": "Data",
+  "tabAdminAccess": "Access",
+  "tabAdminExit": "Exit",
+  "watchlistRemoveAsk": "Remove {code} from \"{list}\"?",
+  "@watchlistRemoveAsk": {
+    "placeholders": {
+      "code": { "type": "String" },
+      "list": { "type": "String" }
+    }
+  },
+  "watchlistRemove": "Remove",
+  "watchlistDeleteAsk": "\"{name}\" and its {count} symbols will be deleted.",
+  "@watchlistDeleteAsk": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "watchlistDeleteTitle": "Delete this list?",
+  "alertDeleteAsk": "Delete the {code} alert?",
+  "@alertDeleteAsk": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "pickerAdded": "Added, tap to remove",
+  "watchStarOn": "In your watchlist",
+  "stockDetailChart": "Chart",
+  "netShares": "Net {value} shares",
+  "@netShares": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "rankingAbout": "How this model performs",
+  "digestTelegramUnknown": "Could not check Telegram. Pull down to try again.",
+  "digestMineFailed": "Could not load your stocks. Pull down to try again.",
+  "overviewMineAll": "See all",
+  "onboardingMarketTitle": "The whole market on one screen",
+  "onboardingMarketDescription": "Indexes, prices, candle charts and news for HOSE, HNX and UPCOM.",
+  "onboardingAlertTitle": "Know when a price hits your level",
+  "onboardingAlertDescription": "Follow the stocks you care about and get alerts, even on Telegram.",
+  "onboardingPracticeTitle": "Ask AI, practise trading",
+  "onboardingPracticeDescription": "Ask about any stock and invest virtual money before using your own.",
   "onboardingSkip": "Skip",
   "onboardingNext": "Next",
   "onboardingGetStarted": "Get started",
-  "onboardingSavingsTitle": "Start with small steps",
-  "onboardingSavingsDescription": "Every small saving today builds the foundation for your biggest goals.",
-  "onboardingGrowthTitle": "Let your wealth grow",
-  "onboardingGrowthDescription": "Patience and discipline help your capital develop step by step.",
-  "onboardingInsightsTitle": "Understand the market",
-  "onboardingInsightsDescription": "Clear charts and data help you make well-informed decisions.",
-  "onboardingMobileTitle": "Everything in your hand",
-  "onboardingMobileDescription": "Track your portfolio and price moves anytime, anywhere, right on your phone.",
-  "onboardingRewardsTitle": "Enjoy rewards, keep your wallet tidy",
-  "onboardingRewardsDescription": "Receive gifts and bonuses from Byte Trading, with all your assets in one secure wallet.",
   "loginTitle": "Welcome back",
   "loginHint": "Sign in with username or email",
   "loginUsernameTextFieldPlaceHolder": "Username or email",
@@ -756,7 +798,12 @@
   "chartZoomIn": "Zoom in",
   "chartZoomOut": "Zoom out",
   "chartPrice": "Price chart",
-  "foreignShort": "Foreign",
+  "foreignShares": "Foreign {value} shares",
+  "@foreignShares": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
   "termStockTitle": "Stocks and codes",
   "termStockBody": "Buying a stock means owning a small part of a company. Each company has a code, such as FPT or VNM. You gain when the price rises and you sell, or when the company pays dividends. The price can also fall, and you lose money.",
   "termExchangeTitle": "HOSE, HNX, UPCOM",

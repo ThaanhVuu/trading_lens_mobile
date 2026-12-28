@@ -58,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           final palette = context.palette;
 
           // Nền theo theme sáng/tối của app (đồng bộ với các màn khác).
-          // Màu riêng của slide chỉ dùng cho 2 vòng tròn, chấm trang và chữ trong nút.
+          // Màu riêng của slide chỉ dùng cho 2 vòng tròn, chấm trang và nền nút.
           return AppScaffold(
             backgroundColor: palette.background,
             child: SafeArea(
@@ -91,6 +91,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       width: double.infinity,
                       height: AppSizes.inputHeight,
                       radius: AppRadius.pill,
+                      fill: item.accent,
                       onPressed: busy ? null : cubit.next,
                       child: Text(
                         isLast
@@ -98,7 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             : l10n.onboardingNext,
                         style: AppTextStyles.headline.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: item.accent,
+                          color: CupertinoColors.white,
                         ),
                       ),
                     ),

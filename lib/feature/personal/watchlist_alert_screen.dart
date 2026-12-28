@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/confirm_delete.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
@@ -257,8 +258,16 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
                         ),
                         CupertinoButton(
                           padding: const EdgeInsets.all(AppSpacing.sm),
-                          onPressed: () =>
-                              cubit.removeSymbol(active.items[i].code),
+                          onPressed: () async {
+                            final code = active.items[i].code;
+                            if (await confirmDelete(
+                              context,
+                              title: l10n.watchlistRemoveAsk(code, active.name),
+                              action: l10n.watchlistRemove,
+                            )) {
+                              await cubit.removeSymbol(code);
+                            }
+                          },
                           child: Icon(
                             CupertinoIcons.trash,
                             size: 16,
@@ -289,7 +298,18 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
               ),
               Flexible(
                 child: CupertinoButton(
-                  onPressed: () => cubit.deleteWatchlist(active.id),
+                  onPressed: () async {
+                    if (await confirmDelete(
+                      context,
+                      title: l10n.watchlistDeleteTitle,
+                      message: l10n.watchlistDeleteAsk(
+                        active.name,
+                        active.symbolCount,
+                      ),
+                    )) {
+                      await cubit.deleteWatchlist(active.id);
+                    }
+                  },
                   child: Text(
                     context.l10n.watchlistDelete(active.name),
                     style: AppTextStyles.caption.copyWith(
@@ -339,6 +359,7 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
           ),
           const SizedBox(height: AppSpacing.md),
           NeuPressable(
+            fill: ctx.palette.accent,
             height: AppSizes.buttonHeight,
             radius: AppRadius.pill,
             onPressed: () {
@@ -350,7 +371,7 @@ class _WatchlistsTabState extends State<_WatchlistsTab> {
             child: Text(
               action,
               style: AppTextStyles.headline.copyWith(
-                color: ctx.palette.accent,
+                color: ctx.palette.onAccent,
                 fontSize: 15,
               ),
             ),
@@ -379,6 +400,7 @@ class _AlertsTab extends StatelessWidget {
           children: [
             Expanded(
               child: NeuPressable(
+                fill: palette.accent,
                 height: AppSizes.buttonHeight,
                 radius: AppRadius.pill,
                 onPressed: () =>
@@ -386,7 +408,7 @@ class _AlertsTab extends StatelessWidget {
                 child: Text(
                   '+ ${l10n.alertCreate}',
                   style: AppTextStyles.label.copyWith(
-                    color: palette.accent,
+                    color: palette.onAccent,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -438,7 +460,14 @@ class _AlertsTab extends StatelessWidget {
                     alert: state.alerts[i],
                     showDivider: i > 0,
                     onToggle: () => cubit.toggleAlertStatus(state.alerts[i]),
-                    onDelete: () => cubit.deleteAlert(state.alerts[i].id),
+                    onDelete: () async {
+                      if (await confirmDelete(
+                        context,
+                        title: l10n.alertDeleteAsk(state.alerts[i].symbol),
+                      )) {
+                        await cubit.deleteAlert(state.alerts[i].id);
+                      }
+                    },
                   ),
               ],
             ),

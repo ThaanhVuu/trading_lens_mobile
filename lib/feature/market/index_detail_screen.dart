@@ -76,6 +76,8 @@ class _IndexDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final changePct = state.changePct;
+    final direction = MarketFormat.resolveDirection(changePct: changePct);
+    final color = MarketFormat.colorFor(context.market, direction);
 
     return LoadMoreOnScroll(
       onLoadMore: state.hasMore && !state.loadMoreFailed
@@ -112,16 +114,12 @@ class _IndexDetailBody extends StatelessWidget {
                   children: [
                     Text(
                       MarketFormat.indexValue(state.value),
-                      style: AppTextStyles.displayPrice.copyWith(
-                        color: palette.accent,
-                      ),
+                      style: AppTextStyles.displayPrice.copyWith(color: color),
                     ),
                     IntrinsicWidth(
                       child: ChangeChip(
                         changePct: changePct,
-                        direction: MarketFormat.resolveDirection(
-                          changePct: changePct,
-                        ),
+                        direction: direction,
                       ),
                     ),
                     const HintTap(

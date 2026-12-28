@@ -182,6 +182,7 @@ class _PlansScreenState extends State<PlansScreen> {
         if (sells)
           _Action(
             label: using && !mine.trial ? l10n.planRenew : l10n.planSubscribe,
+            primary: !trial,
             onPressed: guard(
               () => _run(
                 () => widget.cubit.request(plan.id, days),
@@ -195,20 +196,26 @@ class _PlansScreenState extends State<PlansScreen> {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.label, required this.onPressed});
+  const _Action({
+    required this.label,
+    required this.onPressed,
+    this.primary = true,
+  });
 
   final String label;
+  final bool primary;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => NeuPressable(
     height: AppSizes.buttonHeight,
     radius: AppRadius.pill,
+    fill: primary ? context.palette.accent : null,
     onPressed: onPressed,
     child: Text(
       label,
       style: AppTextStyles.headline.copyWith(
-        color: context.palette.accent,
+        color: primary ? context.palette.onAccent : context.palette.accent,
         fontSize: 15,
       ),
     ),

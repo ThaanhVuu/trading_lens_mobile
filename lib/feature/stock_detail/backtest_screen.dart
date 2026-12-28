@@ -335,15 +335,16 @@ class _BacktestScreenState extends State<BacktestScreen> {
                   _hint(context.l10n.btHelpFee),
                   const SizedBox(height: AppSpacing.md),
                   NeuPressable(
+                    fill: palette.accent,
                     height: AppSizes.buttonHeight,
                     radius: AppRadius.pill,
                     onPressed: _loading ? null : _run,
                     child: _loading
-                        ? CupertinoActivityIndicator(color: palette.accent)
+                        ? CupertinoActivityIndicator(color: palette.onAccent)
                         : Text(
                             context.l10n.btRun,
                             style: AppTextStyles.headline.copyWith(
-                              color: palette.accent,
+                              color: palette.onAccent,
                               fontSize: 15,
                             ),
                           ),

@@ -236,17 +236,18 @@ class _OtpDialogState<T extends Object> extends State<OtpDialog<T>> {
                     ],
                     const SizedBox(height: AppSpacing.lg),
                     NeuPressable(
+                      fill: palette.accent,
                       width: double.infinity,
                       height: AppSizes.buttonHeight,
                       radius: AppRadius.pill,
                       onPressed: _busy ? null : _verify,
                       child: _verifying
-                          ? CupertinoActivityIndicator(color: palette.accent)
+                          ? CupertinoActivityIndicator(color: palette.onAccent)
                           : Text(
                               l10n.authConfirmOtp,
                               style: AppTextStyles.headline.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: palette.accent,
+                                color: palette.onAccent,
                               ),
                             ),
                     ),

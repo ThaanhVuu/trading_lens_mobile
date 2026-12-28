@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/feature/admin/iam/permission_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
@@ -104,7 +105,7 @@ class _AdminIamViewState extends State<_AdminIamView> {
                   sliver: SliverList.list(
                     children: [
                       _IamHeader(
-                        title: 'Admin Console / Phân quyền & User',
+                        title: 'Phân quyền & người dùng',
                         onBack: () => context.go('/home'),
                         onRefresh: () => state.tabIndex == 0
                             ? cubit.loadGroups()
@@ -116,7 +117,7 @@ class _AdminIamViewState extends State<_AdminIamView> {
                         selected: state.tabIndex,
                         onChanged: cubit.setTab,
                         labelBuilder: (i) =>
-                            i == 0 ? 'Cây nhóm quyền' : 'User nhánh dưới',
+                            i == 0 ? 'Cây nhóm quyền' : 'Người dùng',
                       ),
                       const SizedBox(height: AppSpacing.md),
                       if (state.actionMessage != null) ...[
@@ -646,7 +647,10 @@ class _FlatTreeRow extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      StatusBadge(label: _statusText(statusStr), tone: tone),
+                      StatusBadge(
+                        label: accountStatusText(statusStr),
+                        tone: tone,
+                      ),
                       if (isOwnGroup)
                         NeuInset(
                           depth: 2,
@@ -782,7 +786,7 @@ class _UsersTab extends StatelessWidget {
           depth: 3,
           child: CupertinoTextField(
             controller: searchController,
-            placeholder: 'Tìm username hoặc email...',
+            placeholder: 'Tìm tên đăng nhập hoặc email...',
             decoration: null,
             cursorColor: palette.accent,
             textInputAction: TextInputAction.search,
@@ -825,14 +829,14 @@ class _UsersTab extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             NeuChip(
-              label: 'ACTIVE',
+              label: 'Hoạt động',
               selected: state.statusFilter == 'ACTIVE',
               activeColor: palette.statusSuccess,
               onTap: () => cubit.setStatusFilter('ACTIVE'),
             ),
             const SizedBox(width: AppSpacing.sm),
             NeuChip(
-              label: 'LOCK',
+              label: 'Đã khóa',
               selected: state.statusFilter == 'LOCK',
               activeColor: palette.danger,
               onTap: () => cubit.setStatusFilter('LOCK'),
@@ -858,7 +862,7 @@ class _UsersTab extends StatelessWidget {
         else if (state.users.isEmpty)
           const NeuEmptyView(
             icon: CupertinoIcons.person_2,
-            message: 'Không tìm thấy user nào trong nhánh dưới.',
+            message: 'Không tìm thấy người dùng nào.',
           )
         else ...[
           NeuSectionCard(
@@ -956,7 +960,7 @@ class _UserRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              StatusBadge(label: _statusText(summary.status), tone: tone),
+              StatusBadge(label: accountStatusText(summary.status), tone: tone),
               const SizedBox(width: AppSpacing.xs),
               Icon(
                 CupertinoIcons.chevron_right,
@@ -1173,17 +1177,18 @@ class _GroupFormSheetState extends State<_GroupFormSheet> {
         ],
         const SizedBox(height: AppSpacing.xl),
         NeuPressable(
+          fill: palette.accent,
           width: double.infinity,
           height: AppSizes.buttonHeight,
           radius: AppRadius.pill,
           onPressed: _saving ? null : _submit,
           child: _saving
-              ? const CupertinoActivityIndicator(radius: 9)
+              ? CupertinoActivityIndicator(radius: 9, color: palette.onAccent)
               : Text(
                   widget.editingGroup == null ? 'Tạo nhóm' : 'Lưu thay đổi',
                   style: AppTextStyles.headline.copyWith(
                     fontSize: 15,
-                    color: palette.accent,
+                    color: palette.onAccent,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1246,7 +1251,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Không tải được chi tiết user.';
+        _error = 'Không tải được chi tiết người dùng.';
       });
     }
   }
@@ -1315,7 +1320,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 ),
               ),
             ),
-            StatusBadge(label: _statusText(detail.status), tone: tone),
+            StatusBadge(label: accountStatusText(detail.status), tone: tone),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -1437,16 +1442,20 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: NeuPressable(
+                  fill: palette.accent,
                   height: AppSizes.buttonHeight,
                   radius: AppRadius.pill,
                   depth: 4,
                   onPressed: _saving ? null : _saveChanges,
                   child: _saving
-                      ? const CupertinoActivityIndicator(radius: 9)
+                      ? CupertinoActivityIndicator(
+                          radius: 9,
+                          color: palette.onAccent,
+                        )
                       : Text(
                           'Lưu cập nhật',
                           style: AppTextStyles.label.copyWith(
-                            color: palette.accent,
+                            color: palette.onAccent,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -1459,10 +1468,3 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     );
   }
 }
-
-String _statusText(String status) => switch (status.toUpperCase()) {
-  'ACTIVE' => 'Hoạt động',
-  'LOCK' => 'Đã khoá',
-  'EXPIRED' => 'Hết hạn',
-  final other => other,
-};

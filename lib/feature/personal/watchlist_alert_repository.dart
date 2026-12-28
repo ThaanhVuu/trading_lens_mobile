@@ -56,6 +56,8 @@ class Watchlist {
   final int symbolCount;
   final List<WatchlistItem> items;
 
+  bool contains(String code) => items.any((i) => i.code == code);
+
   factory Watchlist.fromJson(Map<String, dynamic> json) => Watchlist(
     id: json['id']?.toString() ?? '',
     name: json['name']?.toString() ?? '',

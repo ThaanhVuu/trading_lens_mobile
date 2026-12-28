@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/confirm_delete.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
@@ -74,25 +75,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   }
 
   Future<void> _delete(PortfolioTrade trade) async {
-    final l10n = context.l10n;
-    final confirmed = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.portfolioDeleteAsk),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    if (!await confirmDelete(context, title: context.l10n.portfolioDeleteAsk)) {
+      return;
+    }
     try {
       await widget.repository.delete(trade.id);
       await _load();
@@ -134,7 +119,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               )
             : NeuEmptyView(
                 icon: CupertinoIcons.briefcase,
-                message: l10n.authGuestPrompt,
+                message: l10n.authGuestPortfolio,
                 actionLabel: l10n.loginTextButton,
                 onAction: () => context.push(AppRouter.login),
               ),

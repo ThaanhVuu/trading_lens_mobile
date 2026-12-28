@@ -53,15 +53,20 @@ class AsOfDateChip extends StatelessWidget {
       title: context.l10n.pickDate,
       builder: (sheet) {
         final palette = sheet.palette;
-        Widget button(String label, DateTime? Function() value) => Expanded(
+        Widget button(
+          String label,
+          DateTime? Function() value, {
+          bool primary = false,
+        }) => Expanded(
           child: NeuPressable(
             height: AppSizes.buttonHeight,
             radius: AppRadius.pill,
+            fill: primary ? palette.accent : null,
             onPressed: () => Navigator.of(sheet).pop((date: value())),
             child: Text(
               label,
               style: AppTextStyles.label.copyWith(
-                color: palette.accent,
+                color: primary ? palette.onAccent : palette.accent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -108,6 +113,7 @@ class AsOfDateChip extends StatelessWidget {
                 button(
                   sheet.l10n.dateView,
                   () => picked.isBefore(today) ? picked : null,
+                  primary: true,
                 ),
               ],
             ),

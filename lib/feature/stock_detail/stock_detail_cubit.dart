@@ -11,6 +11,8 @@ import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+enum StockTab { chart, valuation, statements, events, sessions }
+
 class StockDetailState extends Equatable {
   const StockDetailState({
     this.status = RequestStatus.idle,
@@ -31,7 +33,7 @@ class StockDetailState extends Equatable {
     this.bars = const [],
     this.activeIndicators = const {},
     this.indicatorData = const {},
-    this.subTab = 0,
+    this.tab = StockTab.chart,
     this.statementPeriod = 'QUARTER',
     this.statements = const [],
     this.events = const [],
@@ -66,7 +68,7 @@ class StockDetailState extends Equatable {
   final List<ChartBar> bars;
   final Set<String> activeIndicators;
   final Map<String, IndicatorSeries> indicatorData;
-  final int subTab;
+  final StockTab tab;
   final String statementPeriod;
   final List<StatementRow> statements;
   final List<Disclosure> events;
@@ -100,7 +102,7 @@ class StockDetailState extends Equatable {
     List<ChartBar>? bars,
     Set<String>? activeIndicators,
     Map<String, IndicatorSeries>? indicatorData,
-    int? subTab,
+    StockTab? tab,
     String? statementPeriod,
     List<StatementRow>? statements,
     List<Disclosure>? events,
@@ -135,7 +137,7 @@ class StockDetailState extends Equatable {
     bars: bars ?? this.bars,
     activeIndicators: activeIndicators ?? this.activeIndicators,
     indicatorData: indicatorData ?? this.indicatorData,
-    subTab: subTab ?? this.subTab,
+    tab: tab ?? this.tab,
     statementPeriod: statementPeriod ?? this.statementPeriod,
     statements: statements ?? this.statements,
     events: events ?? this.events,
@@ -167,7 +169,7 @@ class StockDetailState extends Equatable {
     bars,
     activeIndicators,
     indicatorData,
-    subTab,
+    tab,
     statementPeriod,
     statements,
     events,
@@ -451,16 +453,16 @@ class StockDetailCubit extends Cubit<StockDetailState> {
     }
   }
 
-  Future<void> setSubTab(int tab) async {
-    emit(state.copyWith(subTab: tab, tabLoading: true));
+  Future<void> setTab(StockTab tab) async {
+    emit(state.copyWith(tab: tab, tabLoading: true));
     try {
-      if (tab == 1 && state.statements.isEmpty) {
+      if (tab == StockTab.statements && state.statements.isEmpty) {
         final rows = await _repo.fetchStatements(
           code,
           period: state.statementPeriod,
         );
         if (!isClosed) emit(state.copyWith(statements: rows));
-      } else if (tab == 2 && state.events.isEmpty) {
+      } else if (tab == StockTab.events && state.events.isEmpty) {
         final res = await Future.wait([
           _repo.fetchEvents(code),
           _repo.fetchShares(code),
@@ -473,12 +475,12 @@ class StockDetailCubit extends Cubit<StockDetailState> {
             ),
           );
         }
-      } else if (tab == 3 && state.sessions.isEmpty) {
+      } else if (tab == StockTab.sessions && state.sessions.isEmpty) {
         final rows = await _repo.fetchSessions(code);
         if (!isClosed) emit(state.copyWith(sessions: rows));
       }
     } catch (_) {}
-    if (!isClosed && state.subTab == tab) {
+    if (!isClosed && state.tab == tab) {
       emit(state.copyWith(tabLoading: false));
     }
   }

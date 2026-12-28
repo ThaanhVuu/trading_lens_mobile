@@ -28,6 +28,7 @@ class NeuPressable extends StatefulWidget {
     this.depth = 5,
     this.padding,
     this.semanticLabel,
+    this.fill,
   });
 
   final Widget child;
@@ -47,6 +48,10 @@ class NeuPressable extends StatefulWidget {
   /// Nhãn cho trình đọc màn hình. Bắt buộc nên có khi [child] chỉ là biểu tượng
   /// (vd. nút ẩn/hiện mật khẩu), vì biểu tượng không có chữ để đọc.
   final String? semanticLabel;
+
+  /// Nút chính của màn hình thì tô đặc màu này, chữ dùng `palette.onAccent`.
+  /// Null là nút nổi cùng màu nền.
+  final Color? fill;
 
   @override
   State<NeuPressable> createState() => _NeuPressableState();
@@ -109,6 +114,26 @@ class _NeuPressableState extends State<NeuPressable> {
                 // Thu nhỏ nội dung tối đa 2 % khi ấn.
                 child: Transform.scale(scale: 1 - 0.02 * t, child: child),
               );
+
+              final fill = widget.fill;
+              if (fill != null) {
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Color.lerp(fill, const Color(0xFF000000), 0.12 * t),
+                    borderRadius: BorderRadius.circular(widget.radius),
+                    boxShadow: outerDepth <= 0
+                        ? const []
+                        : [
+                            BoxShadow(
+                              color: palette.shadowDark,
+                              offset: Offset(0, outerDepth * 0.6),
+                              blurRadius: outerDepth * 2,
+                            ),
+                          ],
+                  ),
+                  child: content,
+                );
+              }
 
               if (context.isGlass) {
                 return CustomPaint(

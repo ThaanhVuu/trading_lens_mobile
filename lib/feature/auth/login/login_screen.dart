@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/password_field.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/state/field_error.dart';
@@ -162,22 +163,9 @@ class LoginScreen extends StatelessWidget {
                       keyboardType: TextInputType.visiblePassword,
                       textInputAction: TextInputAction.done,
                       onSubmitted: isLoading ? null : (_) => cubit.submit(),
-                      suffix: CupertinoButton(
-                        padding: EdgeInsets.zero,
+                      suffix: PasswordEye(
+                        hidden: obscurePassword,
                         onPressed: cubit.togglePasswordVisibility,
-                        child: NeuBox(
-                          width: 36,
-                          height: 36,
-                          radius: AppRadius.pill,
-                          depth: 3,
-                          child: Icon(
-                            obscurePassword
-                                ? CupertinoIcons.eye
-                                : CupertinoIcons.eye_slash,
-                            size: 18,
-                            color: palette.textSecondary,
-                          ),
-                        ),
                       ),
                     ),
                     Align(
@@ -197,18 +185,19 @@ class LoginScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     NeuPressable(
+                      fill: palette.accent,
                       padding: EdgeInsets.zero,
                       height: AppSizes.inputHeight,
                       radius: AppRadius.pill,
                       onPressed: isLoading ? null : cubit.submit,
                       child: isLoading
-                          ? CupertinoActivityIndicator(color: palette.accent)
+                          ? CupertinoActivityIndicator(color: palette.onAccent)
                           : Text(
                               l10n.loginTextButton,
                               style: AppTextStyles.headline.copyWith(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
-                                color: palette.accent,
+                                color: palette.onAccent,
                               ),
                             ),
                     ),

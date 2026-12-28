@@ -323,7 +323,7 @@ class IamCubit extends Cubit<IamState> {
       newStatus: newStatus,
       version: version,
     ),
-    successMessage: 'Đã cập nhật thông tin user.',
+    successMessage: 'Đã cập nhật thông tin người dùng.',
     reloadUsers: true,
   );
 
@@ -350,7 +350,7 @@ class IamCubit extends Cubit<IamState> {
       permissionGroupIds: permissionGroupIds,
       version: version,
     ),
-    successMessage: 'Đã cập nhật nhóm quyền của user.',
+    successMessage: 'Đã cập nhật nhóm quyền của người dùng.',
     reloadUsers: true,
   );
 

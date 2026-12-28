@@ -199,7 +199,7 @@ class _SystemMonitorCardState extends State<SystemMonitorCard> {
                       const SizedBox(width: AppSpacing.sm),
                     ],
                     StatusBadge(
-                      label: s.up ? 'UP' : 'DOWN',
+                      label: s.up ? 'Đang chạy' : 'Đã tắt',
                       tone: s.up ? StatusTone.success : StatusTone.danger,
                     ),
                   ],

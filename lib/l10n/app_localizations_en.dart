@@ -56,6 +56,111 @@ class AppLocalizationsEn extends AppLocalizations {
       'For reference only, not investment advice.';
 
   @override
+  String get authGuestPortfolio =>
+      'Sign in to practise trading and see your results.';
+
+  @override
+  String get authGuestAssistant =>
+      'Sign in to ask AI about the market and any stock.';
+
+  @override
+  String get authGuestAlert => 'Sign in to create price alerts.';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get tabNews => 'News';
+
+  @override
+  String get tabWatch => 'Watchlist';
+
+  @override
+  String get tabAdminHome => 'Overview';
+
+  @override
+  String get tabAdminData => 'Data';
+
+  @override
+  String get tabAdminAccess => 'Access';
+
+  @override
+  String get tabAdminExit => 'Exit';
+
+  @override
+  String watchlistRemoveAsk(String code, String list) {
+    return 'Remove $code from \"$list\"?';
+  }
+
+  @override
+  String get watchlistRemove => 'Remove';
+
+  @override
+  String watchlistDeleteAsk(String name, int count) {
+    return '\"$name\" and its $count symbols will be deleted.';
+  }
+
+  @override
+  String get watchlistDeleteTitle => 'Delete this list?';
+
+  @override
+  String alertDeleteAsk(String code) {
+    return 'Delete the $code alert?';
+  }
+
+  @override
+  String get pickerAdded => 'Added, tap to remove';
+
+  @override
+  String get watchStarOn => 'In your watchlist';
+
+  @override
+  String get stockDetailChart => 'Chart';
+
+  @override
+  String netShares(String value) {
+    return 'Net $value shares';
+  }
+
+  @override
+  String get rankingAbout => 'How this model performs';
+
+  @override
+  String get digestTelegramUnknown =>
+      'Could not check Telegram. Pull down to try again.';
+
+  @override
+  String get digestMineFailed =>
+      'Could not load your stocks. Pull down to try again.';
+
+  @override
+  String get overviewMineAll => 'See all';
+
+  @override
+  String get onboardingMarketTitle => 'The whole market on one screen';
+
+  @override
+  String get onboardingMarketDescription =>
+      'Indexes, prices, candle charts and news for HOSE, HNX and UPCOM.';
+
+  @override
+  String get onboardingAlertTitle => 'Know when a price hits your level';
+
+  @override
+  String get onboardingAlertDescription =>
+      'Follow the stocks you care about and get alerts, even on Telegram.';
+
+  @override
+  String get onboardingPracticeTitle => 'Ask AI, practise trading';
+
+  @override
+  String get onboardingPracticeDescription =>
+      'Ask about any stock and invest virtual money before using your own.';
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override
@@ -63,41 +168,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingGetStarted => 'Get started';
-
-  @override
-  String get onboardingSavingsTitle => 'Start with small steps';
-
-  @override
-  String get onboardingSavingsDescription =>
-      'Every small saving today builds the foundation for your biggest goals.';
-
-  @override
-  String get onboardingGrowthTitle => 'Let your wealth grow';
-
-  @override
-  String get onboardingGrowthDescription =>
-      'Patience and discipline help your capital develop step by step.';
-
-  @override
-  String get onboardingInsightsTitle => 'Understand the market';
-
-  @override
-  String get onboardingInsightsDescription =>
-      'Clear charts and data help you make well-informed decisions.';
-
-  @override
-  String get onboardingMobileTitle => 'Everything in your hand';
-
-  @override
-  String get onboardingMobileDescription =>
-      'Track your portfolio and price moves anytime, anywhere, right on your phone.';
-
-  @override
-  String get onboardingRewardsTitle => 'Enjoy rewards, keep your wallet tidy';
-
-  @override
-  String get onboardingRewardsDescription =>
-      'Receive gifts and bonuses from Byte Trading, with all your assets in one secure wallet.';
 
   @override
   String get loginTitle => 'Welcome back';
@@ -1930,7 +2000,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartPrice => 'Price chart';
 
   @override
-  String get foreignShort => 'Foreign';
+  String foreignShares(String value) {
+    return 'Foreign $value shares';
+  }
 
   @override
   String get termStockTitle => 'Stocks and codes';

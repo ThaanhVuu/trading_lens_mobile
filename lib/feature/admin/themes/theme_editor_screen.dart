@@ -275,13 +275,14 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
             ],
             const SizedBox(height: AppSpacing.lg),
             NeuPressable(
+              fill: palette.accent,
               height: AppSizes.buttonHeight,
               radius: AppRadius.pill,
               onPressed: _busy ? null : _save,
               child: Text(
                 l10n.commonSave,
                 style: AppTextStyles.headline.copyWith(
-                  color: palette.accent,
+                  color: palette.onAccent,
                   fontSize: 15,
                 ),
               ),
