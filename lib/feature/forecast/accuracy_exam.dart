@@ -89,9 +89,9 @@ class _ExamSectionState extends State<ExamSection> {
                 spacing: AppSpacing.md,
                 children: [
                   for (final (label, color) in [
-                    (l10n.examUp, market.up),
-                    (l10n.examFlat, market.reference),
-                    (l10n.examDown, market.down),
+                    (l10n.examUp, market.fill.up),
+                    (l10n.examFlat, market.fill.reference),
+                    (l10n.examDown, market.fill.down),
                   ])
                     Text(
                       '■ $label',
@@ -230,9 +230,9 @@ class _CallRow extends StatelessWidget {
             row.down.round(),
           ),
           child: _Bar([
-            (row.up, market.up),
-            (row.flat, market.reference),
-            (row.down, market.down),
+            (row.up, market.fill.up),
+            (row.flat, market.fill.reference),
+            (row.down, market.fill.down),
           ]),
         ),
       ],

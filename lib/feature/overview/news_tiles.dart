@@ -171,9 +171,7 @@ class _Row extends StatelessWidget {
       vertical: AppSpacing.sm,
     ),
     decoration: BoxDecoration(
-      border: showDivider
-          ? Border(top: BorderSide(color: context.palette.outline))
-          : null,
+      border: showDivider ? context.rowDivider(inset: AppSpacing.md) : null,
     ),
     child: child,
   );

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -102,7 +103,7 @@ class _SelectAccountScreenState extends State<SelectAccountScreen> {
 
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text(l10n.authSelectAccountTitle),
@@ -173,9 +174,7 @@ class _AccountRow extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          border: showDivider
-              ? Border(top: BorderSide(color: palette.outline))
-              : null,
+          border: showDivider ? context.rowDivider(inset: AppSpacing.md) : null,
         ),
         child: Row(
           children: [

@@ -132,7 +132,7 @@ class _CoinRow extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             border: showDivider
-                ? Border(top: BorderSide(color: palette.outline))
+                ? context.rowDivider(inset: AppSpacing.md)
                 : null,
           ),
           child: Row(

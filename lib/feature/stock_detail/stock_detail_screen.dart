@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/feature/personal/watch_star_button.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
@@ -63,7 +64,7 @@ class StockDetailScreen extends StatelessWidget {
 
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text(code.toUpperCase()),
@@ -71,13 +72,15 @@ class StockDetailScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             WatchStarButton(code: code.toUpperCase()),
-            CupertinoButton(
+            if (context.isFrost) const SizedBox(width: AppSpacing.sm),
+            NavIconButton(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              icon: CupertinoIcons.bell,
+              label: l10n.alertCreate,
               onPressed: () => showCreateAlertSheet(
                 context,
                 initialSymbol: code.toUpperCase(),
               ),
-              child: Icon(CupertinoIcons.bell, size: 20, color: palette.accent),
             ),
           ],
         ),
@@ -779,7 +782,7 @@ class _EventsTab extends StatelessWidget {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
                           border: i > 0
-                              ? Border(top: BorderSide(color: palette.outline))
+                              ? context.rowDivider(inset: AppSpacing.md)
                               : null,
                         ),
                         child: Column(
@@ -839,7 +842,7 @@ class _EventsTab extends StatelessWidget {
                       vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: palette.outline)),
+                      border: context.rowDivider(inset: AppSpacing.md),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -894,9 +897,7 @@ class _SessionsTab extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                border: i > 0
-                    ? Border(top: BorderSide(color: palette.outline))
-                    : null,
+                border: i > 0 ? context.rowDivider(inset: AppSpacing.md) : null,
               ),
               child: Row(
                 children: [

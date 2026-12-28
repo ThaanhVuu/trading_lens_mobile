@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -119,7 +120,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final symbol = widget.symbol;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         middle: Text(
           symbol == null
@@ -192,6 +193,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         for (final question in questions) ...[
           const SizedBox(height: AppSpacing.md),
           NeuPressable(
+            card: true,
             radius: AppRadius.md,
             padding: const EdgeInsets.all(AppSpacing.md),
             onPressed: () => _submit(question),

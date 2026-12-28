@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -37,6 +39,32 @@ class NeuBox extends StatelessWidget {
           color: color,
           depth: depth,
         ),
+        child: Container(
+          width: width,
+          height: height,
+          padding: padding,
+          alignment: height != null ? Alignment.center : null,
+          child: child,
+        ),
+      );
+    }
+
+    if (context.isFrost) {
+      // Khối có chiều cao cố định hoặc tô màu là nút, chip, bong bóng chat: kính mờ dày.
+      // Còn lại là thẻ: kính trong.
+      final solid = height != null || color != null;
+      return CustomPaint(
+        painter: solid
+            ? FrostPainter(
+                radius: FrostMetrics.radius(radius),
+                tone: FrostMetrics.tone(context, color),
+                lip: FrostMetrics.lip(depth, height: height),
+              )
+            : ClearPainter(
+                radius: FrostMetrics.radius(radius),
+                tone: context.frost.clear,
+                scale: FrostMetrics.clear(depth),
+              ),
         child: Container(
           width: width,
           height: height,

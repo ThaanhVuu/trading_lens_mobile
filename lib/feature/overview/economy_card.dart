@@ -97,9 +97,7 @@ class _EconomyCardState extends State<EconomyCard> {
         child: Container(
           constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: palette.outline)),
-          ),
+          decoration: BoxDecoration(border: context.rowDivider()),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

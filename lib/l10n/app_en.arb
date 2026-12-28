@@ -183,6 +183,7 @@
   "profileStyle": "Style",
   "profileStyleNeu": "Soft relief",
   "profileStyleGlass": "Liquid Glass",
+  "profileStyleFrost": "Raised glass",
   "profileAppearance": "Light / dark",
   "profileLanguage": "Language",
   "profileThemeDark": "Dark",

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
 import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_box.dart';
@@ -229,6 +230,7 @@ class ProfileScreen extends StatelessWidget {
                             label: switch (style) {
                               AppStyle.neumorphic => l10n.profileStyleNeu,
                               AppStyle.glass => l10n.profileStyleGlass,
+                              AppStyle.frost => l10n.profileStyleFrost,
                             },
                             selected: style == settingsState.style,
                             onTap: () => context
@@ -375,9 +377,7 @@ class _Menu extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 52),
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 decoration: BoxDecoration(
-                  border: i > 0
-                      ? Border(top: BorderSide(color: palette.outline))
-                      : null,
+                  border: i > 0 ? context.rowDivider() : null,
                 ),
                 child: Row(
                   children: [
@@ -517,6 +517,7 @@ class _StylePreview extends StatelessWidget {
         ),
       ),
     );
+    if (context.isFrost) return FrostGround(child: content);
     return context.isGlass
         ? GlassBackground(child: content)
         : ColoredBox(color: palette.background, child: content);

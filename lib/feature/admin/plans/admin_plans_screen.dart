@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -152,17 +153,17 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
     final plans = _plans;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         middle: Text(context.l10n.plansTitle),
         trailing: plans == null
             ? null
-            : CupertinoButton(
-                padding: EdgeInsets.zero,
+            : NavIconButton(
+                size: 24,
                 onPressed: _tab == _Tab.plans ? () => _edit(null) : _grant,
-                child: Icon(
-                  _tab == _Tab.plans ? CupertinoIcons.add : CupertinoIcons.gift,
-                  semanticLabel: _tab == _Tab.plans ? 'Thêm gói' : 'Tặng gói',
-                ),
+                icon: _tab == _Tab.plans
+                    ? CupertinoIcons.add
+                    : CupertinoIcons.gift,
+                label: _tab == _Tab.plans ? 'Thêm gói' : 'Tặng gói',
               ),
       ),
       child: SafeArea(
@@ -245,6 +246,7 @@ class _PlanRow extends StatelessWidget {
           '${PlanVariant.label(context.l10n, v.durationDays)} ${planPrice(v.price)}',
     ];
     return NeuPressable(
+      card: true,
       radius: AppRadius.md,
       padding: const EdgeInsets.all(AppSpacing.md),
       onPressed: onTap,

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -152,7 +153,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
 
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text(widget.group == null ? l10n.themeNew : l10n.themeEdit),

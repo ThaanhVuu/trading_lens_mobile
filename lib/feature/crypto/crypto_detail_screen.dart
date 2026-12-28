@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 
 import 'dart:async';
@@ -121,7 +122,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
     final palette = context.palette;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text(widget.code),

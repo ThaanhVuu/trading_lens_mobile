@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
@@ -76,7 +77,7 @@ class _PlansScreenState extends State<PlansScreen> {
     final palette = context.palette;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(middle: Text(l10n.plansTitle)),
+      navigationBar: AppNavigationBar(middle: Text(l10n.plansTitle)),
       child: SafeArea(
         child: BlocBuilder<PlanCubit, PlanState>(
           bloc: widget.cubit,

@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/frost/frost_switch.dart';
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -104,7 +106,7 @@ class _DigestScreenState extends State<DigestScreen> {
     final error = _errorKey;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         middle: Text(l10n.digestTitle),
       ),
@@ -331,11 +333,7 @@ class _TelegramCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: SectionTitle(l10n.digestTelegram)),
-                CupertinoSwitch(
-                  value: subscribed,
-                  activeTrackColor: palette.accent,
-                  onChanged: onChanged,
-                ),
+                AppSwitch(value: subscribed, onChanged: onChanged),
               ],
             ),
           ),

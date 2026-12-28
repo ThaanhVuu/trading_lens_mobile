@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -21,7 +22,7 @@ class LearnScreen extends StatelessWidget {
     final palette = context.palette;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         middle: Text(l10n.learnTitle),
       ),
@@ -144,7 +145,7 @@ class _LessonRow extends StatelessWidget {
           decoration: BoxDecoration(
             border: lesson.index == 0
                 ? null
-                : Border(top: BorderSide(color: palette.outline)),
+                : context.rowDivider(inset: AppSpacing.lg),
           ),
           child: Row(
             children: [

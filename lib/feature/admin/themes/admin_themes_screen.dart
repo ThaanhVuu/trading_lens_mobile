@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -60,14 +61,15 @@ class _AdminThemesScreenState extends State<AdminThemesScreen> {
     final themes = _themes;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text(l10n.themesTitle),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
+        trailing: NavIconButton(
+          size: 24,
           onPressed: () => _edit(null),
-          child: Icon(CupertinoIcons.add, semanticLabel: l10n.themeNew),
+          icon: CupertinoIcons.add,
+          label: l10n.themeNew,
         ),
       ),
       child: SafeArea(
@@ -119,9 +121,7 @@ class _ThemeRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          border: showDivider
-              ? Border(top: BorderSide(color: palette.outline))
-              : null,
+          border: showDivider ? context.rowDivider(inset: AppSpacing.md) : null,
         ),
         child: Row(
           children: [

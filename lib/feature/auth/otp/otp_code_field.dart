@@ -56,6 +56,7 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final text = widget.controller.text;
+    final radius = context.isFrost ? 16.0 : AppRadius.md;
 
     return Stack(
       children: [
@@ -67,19 +68,23 @@ class _OtpCodeFieldState extends State<OtpCodeField> {
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
-                    borderRadius: AppRadius.mdAll,
+                    borderRadius: BorderRadius.circular(radius),
                     border: Border.all(
                       width: 1.5,
                       color: widget.hasError
                           ? palette.danger
                           : widget.focusNode.hasFocus && i == text.length
                           ? palette.accent
+                          : context.isFrost
+                          // Ô kính đã có viền riêng.
+                          ? const Color(0x00000000)
                           : palette.outline,
                     ),
                   ),
                   child: NeuInset(
                     height: AppSizes.inputHeight,
                     depth: 3,
+                    radius: radius,
                     child: Text(
                       i < text.length ? text[i] : '',
                       style: AppTextStyles.title.copyWith(

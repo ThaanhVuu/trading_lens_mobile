@@ -61,6 +61,23 @@ class _SymbolTileState extends State<SymbolTile> {
         widget.exchange!,
     ];
 
+    final price = PriceFlashText(
+      // Danh sách đổi thứ tự không được làm mã này nháy theo giá mã khác.
+      key: ValueKey(widget.code),
+      price: widget.price,
+      volume: widget.volume,
+      direction: dir,
+    );
+    final chip = ChangeChip(
+      changePct: widget.changePct,
+      direction: dir,
+      height: 20,
+    );
+    // Kính mờ xếp giá và % trên một dòng cho gờ của ô % có chỗ thở. Chữ to thì vẫn xếp
+    // chồng, không thì tên mã hết chỗ.
+    final inline =
+        context.isFrost && MediaQuery.textScalerOf(context).scale(1) <= 1.15;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: widget.onTap == null
@@ -78,7 +95,7 @@ class _SymbolTileState extends State<SymbolTile> {
         decoration: BoxDecoration(
           color: _pressed ? palette.surfaceElevated : const Color(0x00000000),
           border: widget.showDivider
-              ? Border(top: BorderSide(color: palette.outline, width: 1))
+              ? context.rowDivider(inset: AppSpacing.md)
               : null,
         ),
         child: Row(
@@ -131,25 +148,19 @@ class _SymbolTileState extends State<SymbolTile> {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                PriceFlashText(
-                  // Danh sách đổi thứ tự không được làm mã này nháy theo giá mã khác.
-                  key: ValueKey(widget.code),
-                  price: widget.price,
-                  volume: widget.volume,
-                  direction: dir,
-                ),
-                const SizedBox(height: 2),
-                ChangeChip(
-                  changePct: widget.changePct,
-                  direction: dir,
-                  height: 20,
-                ),
-              ],
-            ),
+            if (inline) ...[
+              price,
+              const SizedBox(width: AppSpacing.sm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 78),
+                child: Align(alignment: Alignment.centerRight, child: chip),
+              ),
+            ] else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [price, const SizedBox(height: 2), chip],
+              ),
           ],
         ),
       ),

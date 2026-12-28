@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
@@ -37,7 +38,7 @@ class GroupMembersScreen extends StatelessWidget {
       child: BlocBuilder<GroupMembersCubit, GroupMembersState>(
         builder: (context, state) => AppScaffold(
           backgroundColor: palette.background,
-          navigationBar: CupertinoNavigationBar(
+          navigationBar: AppNavigationBar(
             backgroundColor: palette.background,
             border: null,
             middle: Text(state.group?.label ?? ''),

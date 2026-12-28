@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/app_divider.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_switch.dart';
 import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
@@ -392,22 +394,22 @@ class _SummaryCard extends StatelessWidget {
             label: 'Giá ngày mới nhất',
             value: _formatDateString(status?.latestDailyOhlcDate),
           ),
-          _Divider(color: palette.outline),
+          const AppDivider(),
           _MetricRow(
             label: 'Chỉ số mới nhất',
             value: _formatDateString(status?.latestIndexDate),
           ),
-          _Divider(color: palette.outline),
+          const AppDivider(),
           _MetricRow(
             label: 'Phiên giao dịch mới nhất',
             value: _formatDateString(status?.latestSessionDate),
           ),
-          _Divider(color: palette.outline),
+          const AppDivider(),
           _MetricRow(
             label: 'Số mã cổ phiếu',
             value: MarketFormat.price(status?.symbolCount ?? 0),
           ),
-          _Divider(color: palette.outline),
+          const AppDivider(),
           _MetricRow(
             label: 'Khóa đăng nhập đang dùng',
             value: jwks?.activeKid ?? '—',
@@ -624,7 +626,7 @@ class _JobsSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           for (var i = 0; i < SyncJobType.values.length; i++) ...[
-            if (i > 0) _Divider(color: palette.outline),
+            if (i > 0) const AppDivider(),
             _JobRow(
               jobType: SyncJobType.values[i],
               latestRun: latestRuns[SyncJobType.values[i].code],
@@ -779,7 +781,7 @@ class _AuditRunsSection extends StatelessWidget {
             )
           else
             for (var i = 0; i < runs.length; i++) ...[
-              if (i > 0) _Divider(color: palette.outline),
+              if (i > 0) const AppDivider(),
               _AuditRunRow(run: runs[i]),
             ],
         ],
@@ -945,9 +947,8 @@ class _CustomSyncSheetState extends State<_CustomSyncSheet> {
                 style: AppTextStyles.body.copyWith(color: palette.textPrimary),
               ),
             ),
-            CupertinoSwitch(
+            AppSwitch(
               value: _async,
-              activeTrackColor: palette.accent,
               onChanged: (v) => setState(() => _async = v),
             ),
           ],
@@ -1020,17 +1021,6 @@ class _SheetTextField extends StatelessWidget {
         ),
       ],
     );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(height: 1, color: color);
   }
 }
 

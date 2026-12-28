@@ -96,6 +96,7 @@ class AppPalette {
     return switch (style) {
       AppStyle.neumorphic => isDark ? dark : light,
       AppStyle.glass => isDark ? glassDark : glassLight,
+      AppStyle.frost => isDark ? frostDark : frostLight,
     };
   }
 
@@ -186,5 +187,42 @@ class AppPalette {
       Color(0xFFDDF3F0),
       Color(0xFFE9DBFF),
     ],
+  );
+
+  /// Kính mờ sáng: nền xám nhạt. Bề mặt do `FrostMaterial` vẽ, ở đây chỉ có màu chữ và
+  /// màu lớp nổi. [onAccent] là chữ đen, nằm trên nút kính xanh chứ không nằm trên [accent].
+  static const frostLight = AppPalette(
+    background: Color(0x00CECECE),
+    surface: Color(0x00CECECE),
+    surfaceElevated: Color(0xF2D9D9DA),
+    outline: Color(0xFFB2B2B5),
+    shadowLight: Color(0xD9FFFFFF),
+    shadowDark: Color(0x40000000),
+    textPrimary: Color(0xFF0C0D10),
+    textSecondary: Color(0xFF45454A),
+    accent: Color(0xFF1F458C),
+    onAccent: Color(0xFF0C0D10),
+    danger: Color(0xFF951717),
+    statusSuccess: Color(0xFF0A552A),
+    statusWarning: Color(0xFF6E3A00),
+    statusInfo: Color(0xFF1F438C),
+  );
+
+  /// Kính mờ tối: nền xám than.
+  static const frostDark = AppPalette(
+    background: Color(0x0027282B),
+    surface: Color(0x0027282B),
+    surfaceElevated: Color(0xF2333438),
+    outline: Color(0xFF4A4B51),
+    shadowLight: Color(0x4DFFFFFF),
+    shadowDark: Color(0x80000000),
+    textPrimary: Color(0xFFF3F3F5),
+    textSecondary: Color(0xFFB9BAC1),
+    accent: Color(0xFF9FC2F7),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFFF8F8F),
+    statusSuccess: Color(0xFF34D27A),
+    statusWarning: Color(0xFFF5C542),
+    statusInfo: Color(0xFF9FC2F7),
   );
 }

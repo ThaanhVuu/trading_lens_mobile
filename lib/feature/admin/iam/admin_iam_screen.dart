@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_divider.dart';
 import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/feature/admin/iam/permission_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
@@ -544,7 +545,7 @@ class _GroupsTreeTab extends StatelessWidget {
             ),
           ),
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Container(height: 1, color: palette.outline),
+            if (i > 0) const AppDivider(),
             _FlatTreeRow(
               row: rows[i],
               isOwnGroup: actorGroupIds.contains(rows[i].group.id),
@@ -870,7 +871,7 @@ class _UsersTab extends StatelessWidget {
             child: Column(
               children: [
                 for (var i = 0; i < state.users.length; i++) ...[
-                  if (i > 0) Container(height: 1, color: palette.outline),
+                  if (i > 0) const AppDivider(),
                   _UserRow(
                     summary: state.users[i],
                     onTap: () => onOpenUser(state.users[i]),
@@ -1376,7 +1377,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
           ),
         if (widget.canUpdate) ...[
           const SizedBox(height: AppSpacing.lg),
-          Container(height: 1, color: palette.outline),
+          const AppDivider(),
           const SizedBox(height: AppSpacing.md),
           Text(
             'Cập nhật Email',

@@ -47,9 +47,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         AppSettingsState(
           themePreference: _parseTheme(_prefs.getString(_themeKey)),
           localeCode: _prefs.getString(_localeKey) ?? 'vi',
-          style: _prefs.getString(_styleKey) == AppStyle.glass.name
-              ? AppStyle.glass
-              : AppStyle.neumorphic,
+          style:
+              AppStyle.values.asNameMap()[_prefs.getString(_styleKey)] ??
+              AppStyle.neumorphic,
         ),
       );
 

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -46,20 +47,16 @@ class _WatchStarButtonState extends State<WatchStarButton> {
       BlocListener<AuthSessionCubit, AuthSessionState>(
         listenWhen: (prev, curr) => prev.user?.id != curr.user?.id,
         listener: (_, _) => _load(),
-        child: CupertinoButton(
+        child: NavIconButton(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           onPressed: () async {
             await showAddToWatchlistSheet(context, widget.code);
             await _load();
           },
-          child: Icon(
-            _watched ? CupertinoIcons.star_fill : CupertinoIcons.star,
-            size: 20,
-            color: context.palette.accent,
-            semanticLabel: _watched
-                ? context.l10n.watchStarOn
-                : context.l10n.stockDetailWatch,
-          ),
+          icon: _watched ? CupertinoIcons.star_fill : CupertinoIcons.star,
+          label: _watched
+              ? context.l10n.watchStarOn
+              : context.l10n.stockDetailWatch,
         ),
       );
 }

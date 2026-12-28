@@ -1,12 +1,15 @@
 import 'package:flutter/widgets.dart';
 
-/// Kiểu bề mặt của cả app. Sáng/tối là lựa chọn riêng, kết hợp được với cả hai.
+/// Kiểu bề mặt của cả app. Sáng/tối là lựa chọn riêng, kết hợp được với mọi kiểu.
 enum AppStyle {
   /// Khối nổi và lõm cùng màu nền (neumorphism).
   neumorphic,
 
   /// Thẻ kính trong trên nền chuyển màu.
   glass,
+
+  /// Nút kính mờ dày có gờ nổi, thẻ kính trong, trên nền xám.
+  frost,
 }
 
 /// Cho cây widget bên dưới biết đang dùng kiểu nào. Không có thì là neumorphism.

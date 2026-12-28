@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -86,7 +87,7 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
 
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         middle: Text(l10n.overviewCalendar),
       ),
@@ -196,9 +197,7 @@ class _TopicSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
-        border: showDivider
-            ? Border(top: BorderSide(color: palette.outline))
-            : null,
+        border: showDivider ? context.rowDivider(inset: AppSpacing.md) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,9 +263,7 @@ class _TopicSection extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.sm,
                     ),
-                    decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: palette.outline)),
-                    ),
+                    decoration: BoxDecoration(border: context.rowDivider()),
                     child: Row(
                       children: [
                         Expanded(

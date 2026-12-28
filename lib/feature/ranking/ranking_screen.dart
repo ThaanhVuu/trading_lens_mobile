@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/market/change_chip.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
@@ -30,7 +31,7 @@ class RankingScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(middle: Text(l10n.rankingTitle)),
+      navigationBar: AppNavigationBar(middle: Text(l10n.rankingTitle)),
       child: SafeArea(
         child: BlocBuilder<RankingCubit, RankingState>(
           builder: (context, state) {
@@ -341,9 +342,7 @@ class _PickList extends StatelessWidget {
         for (final (i, pick) in picks.indexed)
           DecoratedBox(
             decoration: BoxDecoration(
-              border: i > 0
-                  ? Border(top: BorderSide(color: context.palette.outline))
-                  : null,
+              border: i > 0 ? context.rowDivider(inset: AppSpacing.md) : null,
             ),
             child: _PickRow(pick: pick),
           ),

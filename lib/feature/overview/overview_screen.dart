@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_divider.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/personal/watchlist_alert_repository.dart';
@@ -16,6 +17,7 @@ import 'package:byte_trading_mobile/core/state/request_status.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
 import 'package:byte_trading_mobile/core/widget/market/price_flash_text.dart';
@@ -406,17 +408,17 @@ class _BreadthCard extends StatelessWidget {
                   if (upFlex > 0)
                     Expanded(
                       flex: upFlex,
-                      child: Container(color: market.up),
+                      child: Container(color: market.fill.up),
                     ),
                   if (refFlex > 0)
                     Expanded(
                       flex: refFlex,
-                      child: Container(color: market.reference),
+                      child: Container(color: market.fill.reference),
                     ),
                   if (downFlex > 0)
                     Expanded(
                       flex: downFlex,
-                      child: Container(color: market.down),
+                      child: Container(color: market.fill.down),
                     ),
                 ],
               ),
@@ -444,7 +446,7 @@ class _BreadthCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Container(height: 1, color: palette.outline),
+          const AppDivider(),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
@@ -652,56 +654,60 @@ class _GroupsCard extends StatelessWidget {
                   changePct: g.changePct,
                 );
                 final col = MarketFormat.colorFor(context.market, dir);
+                final content = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      g.label,
+                      style: AppTextStyles.label.copyWith(
+                        color: palette.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    FlashBox(
+                      value: g.changePct,
+                      direction: dir,
+                      child: Text(
+                        MarketFormat.signedPct(g.changePct, withArrow: true),
+                        style: AppTextStyles.labelNumber.copyWith(color: col),
+                      ),
+                    ),
+                    Text(
+                      '${MarketFormat.compactVnd(g.totalWeight)} · ${g.advancing}↑ ${g.declining}↓',
+                      style: AppTextStyles.caption.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                );
                 return GestureDetector(
                   key: ValueKey(g.slug),
                   onTap: () => context.push('/groups/${g.slug}'),
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: col.withValues(alpha: 0.16),
-                      borderRadius: AppRadius.smAll,
-                      border: Border.all(
-                        color: col.withValues(alpha: 0.42),
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          g.label,
-                          style: AppTextStyles.label.copyWith(
-                            color: palette.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        FlashBox(
-                          value: g.changePct,
-                          direction: dir,
-                          child: Text(
-                            MarketFormat.signedPct(
-                              g.changePct,
-                              withArrow: true,
-                            ),
-                            style: AppTextStyles.labelNumber.copyWith(
-                              color: col,
+                  child: context.isFrost
+                      ? FrostTag(
+                          color: col,
+                          radius: 14,
+                          lip: 4,
+                          padding: const EdgeInsets.fromLTRB(12, 9, 8, 8),
+                          child: content,
+                        )
+                      : Container(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: col.withValues(alpha: 0.16),
+                            borderRadius: AppRadius.smAll,
+                            border: Border.all(
+                              color: col.withValues(alpha: 0.42),
+                              width: 1,
                             ),
                           ),
+                          child: content,
                         ),
-                        Text(
-                          '${MarketFormat.compactVnd(g.totalWeight)} · ${g.advancing}↑ ${g.declining}↓',
-                          style: AppTextStyles.caption.copyWith(
-                            color: palette.textSecondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
                 );
               },
             ),

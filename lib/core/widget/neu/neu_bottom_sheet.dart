@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/app_divider.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 Future<T?> showNeuBottomSheet<T>({
@@ -41,14 +42,19 @@ Future<T?> showNeuBottomSheet<T>({
               ),
               decoration: BoxDecoration(
                 // Khối nổi, khối lõm cùng màu nền thì bóng mới liền mạch.
-                color: sheetContext.isGlass
+                color: sheetContext.hasBackdrop
                     ? palette.surfaceElevated
                     : palette.surface,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(AppRadius.lg),
                 ),
                 border: Border(
-                  top: BorderSide(color: palette.outline, width: 1),
+                  top: BorderSide(
+                    color: sheetContext.isFrost
+                        ? palette.shadowLight
+                        : palette.outline,
+                    width: 1,
+                  ),
                 ),
               ),
               child: Column(
@@ -93,7 +99,7 @@ Future<T?> showNeuBottomSheet<T>({
                         ],
                       ),
                     ),
-                    Container(height: 1, color: palette.outline),
+                    const AppDivider(),
                   ] else
                     const SizedBox(height: AppSpacing.sm),
                   Flexible(

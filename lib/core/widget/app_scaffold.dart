@@ -1,9 +1,10 @@
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Khung màn hình của app. Giống `CupertinoPageScaffold`, thêm nền chuyển màu cho kiểu kính.
+/// Khung màn hình của app. Giống `CupertinoPageScaffold`, thêm nền riêng cho hai kiểu kính.
 ///
 /// Mỗi màn tự vẽ nền (không vẽ chung một lớp dưới cùng), để lúc chuyển màn không nhìn
 /// xuyên thấy màn trước.
@@ -33,7 +34,7 @@ class AppScaffold extends StatelessWidget {
   }
 
   Widget _scaffold(BuildContext context) {
-    if (!context.isGlass) {
+    if (!context.hasBackdrop) {
       return CupertinoPageScaffold(
         navigationBar: navigationBar,
         backgroundColor: backgroundColor,
@@ -43,28 +44,29 @@ class AppScaffold extends StatelessWidget {
     }
 
     final bar = navigationBar;
-    return GlassBackground(
-      child: CupertinoPageScaffold(
-        backgroundColor: context.palette.background,
-        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-        // Thanh tiêu đề trong suốt thì Cupertino cho nội dung chui xuống dưới nó. Tự xếp
-        // cột để bố cục giống hệt kiểu neumorphism.
-        child: bar == null
-            ? child
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  bar,
-                  Expanded(
-                    child: MediaQuery.removePadding(
-                      context: context,
-                      removeTop: true,
-                      child: child,
-                    ),
+    final page = CupertinoPageScaffold(
+      backgroundColor: context.palette.background,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      // Thanh tiêu đề trong suốt thì Cupertino cho nội dung chui xuống dưới nó. Tự xếp
+      // cột để bố cục giống hệt kiểu neumorphism.
+      child: bar == null
+          ? child
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                bar,
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: child,
                   ),
-                ],
-              ),
-      ),
+                ),
+              ],
+            ),
     );
+    return context.isFrost
+        ? FrostGround(child: page)
+        : GlassBackground(child: page);
   }
 }

@@ -1,6 +1,8 @@
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_segments.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_box.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -28,6 +30,7 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isFrost) return _frost(context);
     return NeuInset(
       depth: 3,
       radius: AppRadius.pill,
@@ -64,6 +67,46 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
     );
   }
 
+  Widget _frost(BuildContext context) {
+    final index = items.indexOf(selected);
+    if (activeLabelBuilder == null) {
+      return FrostSegments(
+        start: index < 0 ? 0 : index / items.length,
+        end: index < 0 ? 0 : (index + 1) / items.length,
+        height: height,
+        child: Row(
+          children: [
+            for (final item in items) Expanded(child: _segment(context, item)),
+          ],
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final total = constraints.maxWidth;
+        final active = _activeWidth(context, total);
+        final idle = (total - active) / (items.length - 1);
+        return FrostSegments(
+          start: idle * index / total,
+          end: (idle * index + active) / total,
+          height: height,
+          child: Row(
+            children: [
+              for (final item in items)
+                AnimatedContainer(
+                  key: ValueKey(item),
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  width: item == selected ? active : idle,
+                  child: _segment(context, item),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   /// Width the selected label needs, never narrower than an equal share and
   /// never so wide that the other segments become unreadable.
   double _activeWidth(BuildContext context, double total) {
@@ -82,7 +125,7 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
   }
 
   TextStyle _activeStyle(BuildContext context) => AppTextStyles.label.copyWith(
-    color: context.palette.accent,
+    color: context.isFrost ? context.palette.onAccent : context.palette.accent,
     fontWeight: FontWeight.w700,
   );
 
@@ -95,13 +138,30 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
       style: isActive
           ? _activeStyle(context)
           : AppTextStyles.label.copyWith(
-              color: context.palette.textSecondary,
+              color: context.isFrost
+                  ? context.palette.textPrimary
+                  : context.palette.textSecondary,
               fontWeight: FontWeight.w500,
             ),
       maxLines: 1,
     );
     // Nhãn dài hơn ô thì thu nhỏ chữ, không cắt bớt.
     final label = FittedBox(fit: BoxFit.scaleDown, child: text);
+
+    if (context.isFrost) {
+      return Semantics(
+        button: true,
+        selected: isActive,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(item),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Center(child: FrostTextShadow(child: label)),
+          ),
+        ),
+      );
+    }
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
@@ -42,7 +43,7 @@ class IndexDetailScreen extends StatelessWidget {
       )..load(),
       child: AppScaffold(
         backgroundColor: palette.background,
-        navigationBar: CupertinoNavigationBar(
+        navigationBar: AppNavigationBar(
           backgroundColor: palette.background,
           border: null,
           middle: Text(code),

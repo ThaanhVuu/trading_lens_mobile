@@ -496,7 +496,7 @@ class _AlertsTab extends StatelessWidget {
                       vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: palette.outline)),
+                      border: context.rowDivider(inset: AppSpacing.md),
                     ),
                     child: Row(
                       children: [
@@ -554,9 +554,7 @@ class _AlertRow extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        border: showDivider
-            ? Border(top: BorderSide(color: palette.outline))
-            : null,
+        border: showDivider ? context.rowDivider(inset: AppSpacing.md) : null,
       ),
       child: Row(
         children: [

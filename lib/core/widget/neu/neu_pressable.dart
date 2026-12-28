@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -29,6 +31,7 @@ class NeuPressable extends StatefulWidget {
     this.padding,
     this.semanticLabel,
     this.fill,
+    this.card = false,
   });
 
   final Widget child;
@@ -52,6 +55,10 @@ class NeuPressable extends StatefulWidget {
   /// Nút chính của màn hình thì tô đặc màu này, chữ dùng `palette.onAccent`.
   /// Null là nút nổi cùng màu nền.
   final Color? fill;
+
+  /// Cả thẻ nội dung bấm được chứ không phải nút: kiểu kính mờ vẽ bằng kính trong như
+  /// các thẻ khác.
+  final bool card;
 
   @override
   State<NeuPressable> createState() => _NeuPressableState();
@@ -114,6 +121,8 @@ class _NeuPressableState extends State<NeuPressable> {
                 // Thu nhỏ nội dung tối đa 2 % khi ấn.
                 child: Transform.scale(scale: 1 - 0.02 * t, child: child),
               );
+
+              if (context.isFrost) return _frost(context, t, content);
 
               final fill = widget.fill;
               if (fill != null) {
@@ -179,6 +188,34 @@ class _NeuPressableState extends State<NeuPressable> {
             },
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _frost(BuildContext context, double t, Widget content) {
+    final radius = FrostMetrics.radius(widget.radius);
+    if (widget.card) {
+      return CustomPaint(
+        painter: ClearPainter(
+          radius: radius,
+          tone: context.frost.clear,
+          scale: FrostMetrics.clear(widget.depth),
+          pressed: t,
+        ),
+        child: content,
+      );
+    }
+    final lip = FrostMetrics.lip(widget.depth, height: widget.height);
+    return CustomPaint(
+      painter: FrostPainter(
+        radius: radius,
+        tone: FrostMetrics.tone(context, widget.fill),
+        lip: lip,
+        pressed: t,
+      ),
+      child: Transform.translate(
+        offset: Offset(0, FrostPainter.sink(lip, t)),
+        child: FrostTextShadow(child: content),
       ),
     );
   }

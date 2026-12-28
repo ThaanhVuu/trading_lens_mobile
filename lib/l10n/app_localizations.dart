@@ -834,6 +834,12 @@ abstract class AppLocalizations {
   /// **'Liquid Glass'**
   String get profileStyleGlass;
 
+  /// No description provided for @profileStyleFrost.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised glass'**
+  String get profileStyleFrost;
+
   /// No description provided for @profileAppearance.
   ///
   /// In en, this message translates to:

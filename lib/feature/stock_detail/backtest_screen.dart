@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
@@ -158,7 +159,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
 
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text('${l10n.stockDetailBacktest} · ${widget.code}'),
@@ -445,9 +446,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
                             vertical: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
-                            border: Border(
-                              top: BorderSide(color: palette.outline),
-                            ),
+                            border: context.rowDivider(inset: AppSpacing.md),
                           ),
                           child: Row(
                             children: [

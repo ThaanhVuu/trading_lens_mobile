@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/confirm_delete.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
@@ -92,15 +93,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final palette = context.palette;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         middle: Text(l10n.portfolioTitle),
         trailing: widget.signedIn
-            ? CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: _add,
-                child: Icon(CupertinoIcons.add, color: palette.accent),
-              )
+            ? NavIconButton(size: 24, onPressed: _add, icon: CupertinoIcons.add)
             : null,
       ),
       child: SafeArea(
@@ -320,7 +317,7 @@ class _Section extends StatelessWidget {
               vertical: AppSpacing.sm,
             ),
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: context.palette.outline)),
+              border: context.rowDivider(inset: AppSpacing.md),
             ),
             child: child,
           ),

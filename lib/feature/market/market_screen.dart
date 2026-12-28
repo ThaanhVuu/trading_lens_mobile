@@ -398,7 +398,7 @@ class _IndexesGroupsSection extends StatelessWidget {
                       vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: palette.outline)),
+                      border: context.rowDivider(inset: AppSpacing.md),
                     ),
                     child: Row(
                       children: [
@@ -467,7 +467,7 @@ class _IndexesGroupsSection extends StatelessWidget {
                       vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: palette.outline)),
+                      border: context.rowDivider(inset: AppSpacing.md),
                     ),
                     child: Row(
                       children: [

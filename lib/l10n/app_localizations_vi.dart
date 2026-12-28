@@ -412,6 +412,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileStyleGlass => 'Liquid Glass';
 
   @override
+  String get profileStyleFrost => 'Kính nổi';
+
+  @override
   String get profileAppearance => 'Sáng / tối';
 
   @override

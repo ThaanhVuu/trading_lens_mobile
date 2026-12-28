@@ -1,6 +1,7 @@
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/theme/app_colors.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_tab_bar.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/refraction_filter.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -51,6 +52,13 @@ class LiquidTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isFrost) {
+      return FrostTabBar(
+        labels: [for (final item in items) item.label],
+        currentIndex: currentIndex,
+        onTap: onTap,
+      );
+    }
     final resolvedTone =
         tone ??
         (CupertinoTheme.brightnessOf(context) == Brightness.dark

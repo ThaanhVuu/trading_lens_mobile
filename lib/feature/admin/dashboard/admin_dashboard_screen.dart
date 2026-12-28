@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_divider.dart';
 import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
@@ -620,7 +621,7 @@ class _BreakdownCard extends StatelessWidget {
           if (state.syncStatus != null && userTotal > 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: Container(height: 1, color: palette.outline),
+              child: const AppDivider(),
             ),
           if (userTotal > 0) ...[
             Row(
@@ -883,7 +884,7 @@ class _FailedAlertsCard extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: palette.outline)),
+                border: context.rowDivider(inset: AppSpacing.md),
               ),
               child: Row(
                 children: [
@@ -964,7 +965,7 @@ class _RecentRunsCard extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: palette.outline)),
+                border: context.rowDivider(inset: AppSpacing.md),
               ),
               child: Row(
                 children: [
@@ -1049,7 +1050,7 @@ class _RecentUsersCard extends StatelessWidget {
                   vertical: AppSpacing.sm,
                 ),
                 decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: palette.outline)),
+                  border: context.rowDivider(inset: AppSpacing.md),
                 ),
                 child: Row(
                   children: [

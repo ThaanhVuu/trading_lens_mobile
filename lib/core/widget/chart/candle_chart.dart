@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_divider.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 
 import 'dart:math' as math;
@@ -546,7 +547,7 @@ class _CandleChartState extends State<CandleChart> {
         ),
         if (widget.oscillatorPane != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          Container(height: 1, color: palette.outline),
+          const AppDivider(),
           const SizedBox(height: AppSpacing.xs),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -799,7 +800,7 @@ class _CandleBasePainter extends CustomPainter {
       final b = bars[i];
       final cx = i * step + step / 2;
       final isUp = b.close >= b.open;
-      final col = isUp ? market.up : market.down;
+      final col = isUp ? market.fill.up : market.fill.down;
 
       final wickPaint = Paint()
         ..color = col

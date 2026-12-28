@@ -106,7 +106,8 @@ class GlassPainter extends CustomPainter {
       old.depth != depth;
 }
 
-/// Làm mờ nội dung phía sau hộp thoại và bottom sheet. Kiểu neumorphism thì giữ nguyên.
+/// Làm mờ nội dung phía sau hộp thoại và bottom sheet, dùng cho hai kiểu kính. Kiểu
+/// neumorphism thì giữ nguyên.
 class GlassBlur extends StatelessWidget {
   const GlassBlur({super.key, required this.borderRadius, required this.child});
 
@@ -115,7 +116,7 @@ class GlassBlur extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isGlass) return child;
+    if (!context.hasBackdrop) return child;
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(

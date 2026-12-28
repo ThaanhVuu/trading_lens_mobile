@@ -21,6 +21,7 @@ class DigestCard extends StatelessWidget {
       color: palette.textSecondary,
     );
     return NeuPressable(
+      card: true,
       depth: 4,
       padding: const EdgeInsets.all(AppSpacing.lg),
       onPressed: () => context.push(AppRouter.digest),

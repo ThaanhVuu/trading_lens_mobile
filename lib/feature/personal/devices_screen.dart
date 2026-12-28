@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
@@ -113,7 +114,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
     final palette = context.palette;
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(middle: Text(l10n.devicesTitle)),
+      navigationBar: AppNavigationBar(middle: Text(l10n.devicesTitle)),
       child: SafeArea(
         child: LoadingOverlay(
           loading: _loading,

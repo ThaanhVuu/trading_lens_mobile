@@ -53,6 +53,7 @@ class MarketColors {
     required this.reference,
     required this.ceiling,
     required this.floor,
+    this.fillColors,
   });
 
   final Color up;
@@ -60,6 +61,12 @@ class MarketColors {
   final Color reference;
   final Color ceiling;
   final Color floor;
+
+  /// Màu cho mảng đặc khi màu chữ quá sẫm để tô cả mảng.
+  final MarketColors? fillColors;
+
+  /// Dùng cho nến, thanh tỉ lệ; chữ thì dùng màu trực tiếp.
+  MarketColors get fill => fillColors ?? this;
 
   static const dark = MarketColors(
     up: Color(0xFF34D27A),
@@ -78,12 +85,44 @@ class MarketColors {
     floor: Color(0xFF4FD1E8),
   );
 
+  /// Trên kính mờ tối: chữ như kính tối, mảng đặc bớt chói.
+  static const frostDark = MarketColors(
+    up: Color(0xFF34D27A),
+    down: Color(0xFFFF9494),
+    reference: Color(0xFFF5C542),
+    ceiling: Color(0xFFDCA8FF),
+    floor: Color(0xFF4FD1E8),
+    fillColors: MarketColors(
+      up: Color(0xFF2FB56B),
+      down: Color(0xFFE0605C),
+      reference: Color(0xFFD9AE42),
+      ceiling: Color(0xFFB57BE0),
+      floor: Color(0xFF3FAFC6),
+    ),
+  );
+
   static const light = MarketColors(
     up: Color(0xFF0F7A3D),
     down: Color(0xFFC62828),
     reference: Color(0xFF8A5300),
     ceiling: Color(0xFF7E22CE),
     floor: Color(0xFF0B6680),
+  );
+
+  /// Trên kính mờ sáng: nền xám sẫm hơn hai kiểu kia nên màu đậm hơn một nấc.
+  static const frostLight = MarketColors(
+    up: Color(0xFF0A552A),
+    down: Color(0xFF951717),
+    reference: Color(0xFF654600),
+    ceiling: Color(0xFF6A1CAD),
+    floor: Color(0xFF0A526B),
+    fillColors: MarketColors(
+      up: Color(0xFF3D8A5E),
+      down: Color(0xFFBC4A45),
+      reference: Color(0xFFC09C48),
+      ceiling: Color(0xFF8B4FC4),
+      floor: Color(0xFF2F7F9C),
+    ),
   );
 
   /// Màu tương ứng với [status].

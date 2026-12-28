@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
+import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
@@ -33,6 +35,23 @@ class NeuInset extends StatelessWidget {
     if (context.isGlass) {
       return CustomPaint(
         painter: GlassPainter(radius: radius, palette: palette, sunken: true),
+        child: Container(
+          width: width,
+          height: height,
+          padding: padding,
+          alignment: height != null ? Alignment.center : null,
+          child: child,
+        ),
+      );
+    }
+
+    if (context.isFrost) {
+      return CustomPaint(
+        painter: ClearPainter(
+          radius: FrostMetrics.radius(radius),
+          tone: context.frost.clear,
+          scale: FrostMetrics.clear(depth, height: height),
+        ),
         child: Container(
           width: width,
           height: height,

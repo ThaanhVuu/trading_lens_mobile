@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
@@ -123,7 +124,7 @@ class _SimulateScreenState extends State<SimulateScreen> {
 
     return AppScaffold(
       backgroundColor: palette.background,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text('${l10n.simTitle} · ${widget.code}'),
@@ -346,9 +347,7 @@ class _SimulateScreenState extends State<SimulateScreen> {
       };
       return Container(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: palette.outline)),
-        ),
+        decoration: BoxDecoration(border: context.rowDivider()),
         child: Row(
           children: [
             Expanded(

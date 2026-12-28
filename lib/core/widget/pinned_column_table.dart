@@ -65,7 +65,7 @@ class PinnedColumnTable extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: strong ? palette.accent.withValues(alpha: 0.12) : null,
-        border: Border(top: BorderSide(color: palette.outline)),
+        border: context.rowDivider(),
       ),
       child: child,
     );
