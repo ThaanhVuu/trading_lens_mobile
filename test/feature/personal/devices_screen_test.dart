@@ -31,6 +31,16 @@ class _Repo extends DeviceRepository {
         lastSeenAt: null,
         current: false,
       ),
+    if (!revoked.contains('old'))
+      const LoginDevice(
+        id: 'old',
+        os: 'iPad',
+        browser: 'ByteTrading',
+        ip: null,
+        lastSeenAt: null,
+        current: false,
+        signedIn: false,
+      ),
   ];
 
   @override
@@ -66,7 +76,7 @@ void main() {
       find.text('Vị trí: Hanoi, Việt Nam (ước tính theo mạng)'),
       findsOneWidget,
     );
-    expect(find.text('Chưa rõ vị trí'), findsOneWidget);
+    expect(find.text('Chưa rõ vị trí'), findsNWidgets(2));
     // Máy đang dùng không có nút đăng xuất ở đây.
     expect(find.text('Đăng xuất'), findsOneWidget);
 
@@ -77,5 +87,16 @@ void main() {
 
     expect(repo.revoked, ['laptop']);
     expect(find.text('Thiết bị không rõ'), findsNothing);
+
+    // Máy quen đã đăng xuất nằm ở mục riêng, xóa được.
+    expect(find.text('Thiết bị quen'), findsOneWidget);
+    await tester.ensureVisible(find.text('Xóa'));
+    await tester.tap(find.text('Xóa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa thiết bị quen này?'), findsOneWidget);
+    await tester.tap(find.text('Xóa').last);
+    await tester.pumpAndSettle();
+    expect(repo.revoked, ['laptop', 'old']);
+    expect(find.text('Thiết bị quen'), findsNothing);
   });
 }

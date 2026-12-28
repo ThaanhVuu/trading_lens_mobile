@@ -72,7 +72,11 @@
   "devicesCancel": "Huỷ",
   "devicesRetry": "Thử lại",
   "devicesLoadFailed": "Không tải được danh sách thiết bị.",
-  "devicesRevokeFailed": "Không đăng xuất được thiết bị.",
+  "devicesRevokeFailed": "Không thực hiện được. Vui lòng thử lại.",
+  "devicesTrusted": "Thiết bị quen",
+  "devicesTrustedHint": "Các máy này đã đăng xuất nhưng vẫn được nhớ, đăng nhập lại không cần mã OTP. Xóa máy bạn không còn dùng.",
+  "devicesForget": "Xóa",
+  "devicesForgetTitle": "Xóa thiết bị quen này?",
   "@devicesLastSeen": {
     "placeholders": {
       "time": {

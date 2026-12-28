@@ -11,6 +11,7 @@ class LoginDevice {
     this.location,
     required this.lastSeenAt,
     required this.current,
+    this.signedIn = true,
   });
 
   factory LoginDevice.fromJson(Map<String, dynamic> json) => LoginDevice(
@@ -21,6 +22,7 @@ class LoginDevice {
     location: json['location'] as String?,
     lastSeenAt: DateTime.tryParse(json['lastSeenAt'] as String? ?? ''),
     current: json['current'] as bool? ?? false,
+    signedIn: json['signedIn'] as bool? ?? true,
   );
 
   final String id;
@@ -32,6 +34,9 @@ class LoginDevice {
   final String? location;
   final DateTime? lastSeenAt;
   final bool current;
+
+  /// Sai là máy quen đã đăng xuất: đăng nhập lại không cần mã OTP.
+  final bool signedIn;
 
   /// Địa chỉ trong mạng nội bộ không nói lên máy đang ở đâu.
   static String? _publicIp(String? ip) =>

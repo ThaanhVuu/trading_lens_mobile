@@ -245,7 +245,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesLoadFailed => 'Không tải được danh sách thiết bị.';
 
   @override
-  String get devicesRevokeFailed => 'Không đăng xuất được thiết bị.';
+  String get devicesRevokeFailed => 'Không thực hiện được. Vui lòng thử lại.';
+
+  @override
+  String get devicesTrusted => 'Thiết bị quen';
+
+  @override
+  String get devicesTrustedHint =>
+      'Các máy này đã đăng xuất nhưng vẫn được nhớ, đăng nhập lại không cần mã OTP. Xóa máy bạn không còn dùng.';
+
+  @override
+  String get devicesForget => 'Xóa';
+
+  @override
+  String get devicesForgetTitle => 'Xóa thiết bị quen này?';
 
   @override
   String get authLogout => 'Đăng xuất';

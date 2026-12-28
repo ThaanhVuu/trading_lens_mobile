@@ -245,7 +245,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesLoadFailed => 'Could not load your devices.';
 
   @override
-  String get devicesRevokeFailed => 'Could not sign out the device.';
+  String get devicesRevokeFailed => 'That did not work. Please try again.';
+
+  @override
+  String get devicesTrusted => 'Remembered devices';
+
+  @override
+  String get devicesTrustedHint =>
+      'These are signed out but still remembered, so signing in on them needs no OTP. Remove any you no longer use.';
+
+  @override
+  String get devicesForget => 'Remove';
+
+  @override
+  String get devicesForgetTitle => 'Remove this remembered device?';
 
   @override
   String get authLogout => 'Sign out';

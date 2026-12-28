@@ -103,7 +103,11 @@
   "devicesCancel": "Cancel",
   "devicesRetry": "Retry",
   "devicesLoadFailed": "Could not load your devices.",
-  "devicesRevokeFailed": "Could not sign out the device.",
+  "devicesRevokeFailed": "That did not work. Please try again.",
+  "devicesTrusted": "Remembered devices",
+  "devicesTrustedHint": "These are signed out but still remembered, so signing in on them needs no OTP. Remove any you no longer use.",
+  "devicesForget": "Remove",
+  "devicesForgetTitle": "Remove this remembered device?",
   "@devicesLastSeen": {
     "placeholders": {
       "time": {

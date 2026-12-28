@@ -531,8 +531,32 @@ abstract class AppLocalizations {
   /// No description provided for @devicesRevokeFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not sign out the device.'**
+  /// **'That did not work. Please try again.'**
   String get devicesRevokeFailed;
+
+  /// No description provided for @devicesTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembered devices'**
+  String get devicesTrusted;
+
+  /// No description provided for @devicesTrustedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These are signed out but still remembered, so signing in on them needs no OTP. Remove any you no longer use.'**
+  String get devicesTrustedHint;
+
+  /// No description provided for @devicesForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get devicesForget;
+
+  /// No description provided for @devicesForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this remembered device?'**
+  String get devicesForgetTitle;
 
   /// No description provided for @authLogout.
   ///

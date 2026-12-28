@@ -51,7 +51,9 @@ class _DevicesScreenState extends State<DevicesScreen> {
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: Text(l10n.devicesRevokeTitle),
+        title: Text(
+          device.signedIn ? l10n.devicesRevokeTitle : l10n.devicesForgetTitle,
+        ),
         content: Text(l10n.devicesRevokeMessage),
         actions: [
           CupertinoDialogAction(
@@ -61,7 +63,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.authLogout),
+            child: Text(device.signedIn ? l10n.authLogout : l10n.devicesForget),
           ),
         ],
       ),
@@ -106,7 +108,34 @@ class _DevicesScreenState extends State<DevicesScreen> {
               ],
               // Giữ chỗ cho vòng xoay khi chưa có dữ liệu.
               if (_devices == null && _loading) const SizedBox(height: 120),
-              for (final device in _devices ?? const <LoginDevice>[])
+              for (final (i, device)
+                  in (_devices ?? const <LoginDevice>[]).indexed) ...[
+                // Máy chủ xếp máy quen đã đăng xuất ở cuối.
+                if (!device.signedIn && (i == 0 || _devices![i - 1].signedIn))
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.sm,
+                      bottom: AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.devicesTrusted,
+                          style: AppTextStyles.headline.copyWith(
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.devicesTrustedHint,
+                          style: AppTextStyles.label.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: _DeviceCard(
@@ -114,6 +143,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
                     onRevoke: () => _revoke(device),
                   ),
                 ),
+              ],
             ],
           ),
         ),
@@ -190,7 +220,7 @@ class _DeviceCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 onPressed: onRevoke,
                 child: Text(
-                  l10n.authLogout,
+                  device.signedIn ? l10n.authLogout : l10n.devicesForget,
                   style: AppTextStyles.body.copyWith(
                     color: palette.danger,
                     fontWeight: FontWeight.w600,
