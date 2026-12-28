@@ -63,7 +63,7 @@ void main() {
     expect(find.text('Android · ứng dụng'), findsOneWidget);
     expect(find.text('Thiết bị không rõ'), findsOneWidget);
     expect(
-      find.text('Gần Hanoi, Việt Nam (ước tính theo mạng)'),
+      find.text('Vị trí: Hanoi, Việt Nam (ước tính theo mạng)'),
       findsOneWidget,
     );
     expect(find.text('Chưa rõ vị trí'), findsOneWidget);

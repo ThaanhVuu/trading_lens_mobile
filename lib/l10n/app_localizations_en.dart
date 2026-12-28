@@ -2767,7 +2767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String devicesPlace(String place) {
-    return 'Near $place (estimated from the network)';
+    return 'Location: $place (estimated from the network)';
   }
 
   @override

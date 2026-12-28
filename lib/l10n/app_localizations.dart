@@ -4743,7 +4743,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesPlace.
   ///
   /// In en, this message translates to:
-  /// **'Near {place} (estimated from the network)'**
+  /// **'Location: {place} (estimated from the network)'**
   String devicesPlace(String place);
 
   /// No description provided for @devicesNoPlace.

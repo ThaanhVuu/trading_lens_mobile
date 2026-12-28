@@ -858,7 +858,7 @@
   "@econPeriodMonth": {"placeholders": {"month": {"type": "int"}, "year": {"type": "String"}}},
   "econPeriodQuarter": "quý {quarter}/{year}",
   "@econPeriodQuarter": {"placeholders": {"quarter": {"type": "String"}, "year": {"type": "String"}}},
-  "devicesPlace": "Gần {place} (ước tính theo mạng)",
+  "devicesPlace": "Vị trí: {place} (ước tính theo mạng)",
   "@devicesPlace": {"placeholders": {"place": {"type": "String"}}},
   "devicesNoPlace": "Chưa rõ vị trí"
 }

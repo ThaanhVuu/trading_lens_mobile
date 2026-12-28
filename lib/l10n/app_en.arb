@@ -1025,7 +1025,7 @@
   "@econPeriodMonth": {"placeholders": {"month": {"type": "int"}, "year": {"type": "String"}}},
   "econPeriodQuarter": "Q{quarter} {year}",
   "@econPeriodQuarter": {"placeholders": {"quarter": {"type": "String"}, "year": {"type": "String"}}},
-  "devicesPlace": "Near {place} (estimated from the network)",
+  "devicesPlace": "Location: {place} (estimated from the network)",
   "@devicesPlace": {"placeholders": {"place": {"type": "String"}}},
   "devicesNoPlace": "Location unknown"
 }

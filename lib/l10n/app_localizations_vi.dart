@@ -2742,7 +2742,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String devicesPlace(String place) {
-    return 'Gần $place (ước tính theo mạng)';
+    return 'Vị trí: $place (ước tính theo mạng)';
   }
 
   @override
