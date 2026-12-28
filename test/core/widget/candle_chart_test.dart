@@ -151,10 +151,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(cross(), const Offset(55, 100));
 
-    // Nhãn giá: lệch tay 5 px vẫn không nhảy, và nến đang chọn giữ nguyên.
+    // Nhãn giá: kéo ngay không cần giữ, nến đang chọn giữ nguyên.
     var gesture = await tester.startGesture(origin + const Offset(260, 105));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(cross(), const Offset(55, 100));
     await gesture.moveTo(origin + const Offset(200, 65));
     await tester.pump();
     expect(cross(), const Offset(55, 60));
@@ -164,8 +162,6 @@ void main() {
 
     // Nhãn ngày: đổi nến, đường giá đứng yên; quá mép thì dừng ở nến cuối.
     gesture = await tester.startGesture(origin + const Offset(70, 226));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(cross(), const Offset(55, 60));
     await gesture.moveTo(origin + const Offset(120, 150));
     await tester.pump();
     expect(cross(), const Offset(105, 60));
@@ -173,7 +169,46 @@ void main() {
     await gesture.moveTo(origin + const Offset(280, 150));
     await tester.pump();
     expect(find.text('24/01/2026'), findsOneWidget);
+    await gesture.moveTo(origin + const Offset(120, 150));
     await gesture.up();
+    await tester.pumpAndSettle();
+
+    // Dấu cộng: kéo cả hai đường.
+    gesture = await tester.startGesture(origin + const Offset(105, 60));
+    await gesture.moveTo(origin + const Offset(155, 100));
+    await tester.pump();
+    expect(cross(), const Offset(155, 100));
+    await gesture.up();
+  });
+
+  testWidgets('dragging the price label does not scroll the page', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      CupertinoApp(
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ListView(
+          controller: scroll,
+          children: [
+            CandleChart(bars: bars(24)),
+            const SizedBox(height: 2000),
+          ],
+        ),
+      ),
+    );
+    await tester.tapAt(at(tester, 55));
+    await tester.pumpAndSettle();
+    final right = tester.getTopRight(find.byType(CandleChart)).dx - 20;
+    await tester.dragFrom(
+      Offset(right, at(tester, 0).dy),
+      const Offset(0, -60),
+    );
+    await tester.pumpAndSettle();
+    expect(scroll.offset, 0);
   });
 
   testWidgets('indicator lines are cut at the edge of the price area', (
