@@ -120,6 +120,62 @@ void main() {
     expect(find.text('11/01/2026'), findsOneWidget);
   });
 
+  testWidgets('holding a label drags only its own line', (tester) async {
+    await pump(tester, 24);
+    // Đường ngang vẽ sau đường dọc; dấu cộng nằm đúng giao điểm.
+    Offset cross() {
+      late Offset center;
+      expect(
+        tester.renderObject(
+          find
+              .descendant(
+                of: find.byType(CandleChart),
+                matching: find.byType(CustomPaint),
+              )
+              .last,
+        ),
+        paints..something((method, args) {
+          if (method != #drawLine) return false;
+          final from = args[0] as Offset;
+          final to = args[1] as Offset;
+          if ((to - from).distance != 12) return false;
+          center = (from + to) / 2;
+          return true;
+        }),
+      );
+      return center;
+    }
+
+    final origin = at(tester, 0) - const Offset(0, 100);
+    await tester.tapAt(at(tester, 55));
+    await tester.pumpAndSettle();
+    expect(cross(), const Offset(55, 100));
+
+    // Nhãn giá: lệch tay 5 px vẫn không nhảy, và nến đang chọn giữ nguyên.
+    var gesture = await tester.startGesture(origin + const Offset(260, 105));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(cross(), const Offset(55, 100));
+    await gesture.moveTo(origin + const Offset(200, 65));
+    await tester.pump();
+    expect(cross(), const Offset(55, 60));
+    expect(find.text('06/01/2026'), findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    // Nhãn ngày: đổi nến, đường giá đứng yên; quá mép thì dừng ở nến cuối.
+    gesture = await tester.startGesture(origin + const Offset(70, 226));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(cross(), const Offset(55, 60));
+    await gesture.moveTo(origin + const Offset(120, 150));
+    await tester.pump();
+    expect(cross(), const Offset(105, 60));
+    expect(find.text('11/01/2026'), findsOneWidget);
+    await gesture.moveTo(origin + const Offset(280, 150));
+    await tester.pump();
+    expect(find.text('24/01/2026'), findsOneWidget);
+    await gesture.up();
+  });
+
   testWidgets('indicator lines are cut at the edge of the price area', (
     tester,
   ) async {

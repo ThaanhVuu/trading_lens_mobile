@@ -2450,7 +2450,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calendarIntro =>
-      'Ngày Cục Thống kê công bố các số liệu dưới đây. Bấm vào từng nhóm để xem đủ.';
+      'Ngày Cục Thống kê công bố các số liệu dưới đây. Bấm vào từng nhóm để xem đủ, bấm vào từng dòng để xem con số.';
 
   @override
   String get calendarGrowth => 'Tăng trưởng kinh tế';
@@ -2700,4 +2700,51 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accuracyBacktestTitle => 'Kết quả thử 2021–2025';
+
+  @override
+  String get econItemScreen => 'Chi tiết số liệu';
+
+  @override
+  String econItemPending(String date, String period) {
+    return 'Kỳ này chưa có số, dự kiến công bố ngày $date. Bên dưới là số mới nhất đã có, của $period.';
+  }
+
+  @override
+  String econItemReleased(String period, String date) {
+    return 'Số liệu $period, công bố ngày $date';
+  }
+
+  @override
+  String get econItemReport => 'Báo cáo viết';
+
+  @override
+  String get econItemNote =>
+      'Dấu + hoặc − là mức tăng, giảm so với kỳ ghi ở đầu cột. Số “sơ bộ” và “ước tính” có thể được điều chỉnh sau. Nguồn: Cục Thống kê.';
+
+  @override
+  String get econItemNone =>
+      'Báo cáo chung hằng tháng của Cục Thống kê không có số này. Số được công bố trong văn bản riêng nên app chưa lấy được.';
+
+  @override
+  String econItemOpen(String period) {
+    return 'Mở báo cáo $period trên trang Cục Thống kê';
+  }
+
+  @override
+  String econPeriodMonth(int month, String year) {
+    return 'tháng $month/$year';
+  }
+
+  @override
+  String econPeriodQuarter(String quarter, String year) {
+    return 'quý $quarter/$year';
+  }
+
+  @override
+  String devicesPlace(String place) {
+    return 'Gần $place (ước tính theo mạng)';
+  }
+
+  @override
+  String get devicesNoPlace => 'Chưa rõ vị trí';
 }

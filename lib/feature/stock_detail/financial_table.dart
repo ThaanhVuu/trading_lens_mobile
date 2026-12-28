@@ -1,8 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
-import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/pinned_column_table.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -80,31 +78,11 @@ class FinancialTable extends StatefulWidget {
 }
 
 class _FinancialTableState extends State<FinancialTable> {
-  static const _rowHeight = 48.0;
-  static const _labelWidth = 150.0;
-  static const _columnWidth = 92.0;
-
   StatementKind _kind = StatementKind.income;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final table = StatementTable(widget.rows, _kind);
-    final header = AppTextStyles.caption.copyWith(
-      color: palette.textSecondary,
-      fontWeight: FontWeight.w700,
-    );
-
-    Widget cell(Widget child, {Alignment align = Alignment.centerRight}) =>
-        Container(
-          height: _rowHeight,
-          alignment: align,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: palette.outline)),
-          ),
-          child: child,
-        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,79 +115,21 @@ class _FinancialTableState extends State<FinancialTable> {
             child: Text(context.l10n.finNone),
           )
         else
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: _labelWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    cell(
-                      Text(context.l10n.finUnit, style: header),
-                      align: Alignment.centerLeft,
-                    ),
-                    for (final line in table.lines)
-                      cell(
-                        Text(
-                          line.label,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.caption.copyWith(
-                            color: palette.textPrimary,
-                            height: 1.2,
-                          ),
-                        ),
-                        align: Alignment.centerLeft,
-                      ),
+          PinnedColumnTable(
+            corner: context.l10n.finUnit,
+            columns: [
+              for (final period in table.periods)
+                _periodLabel(period, widget.quarterly),
+            ],
+            rows: [
+              for (final line in table.lines)
+                PinnedTableRow(
+                  label: line.label,
+                  cells: [
+                    for (final period in table.periods)
+                      formatStatementAmount(line.amounts[period]),
                   ],
                 ),
-              ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) => SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final period in table.periods)
-                          SizedBox(
-                            // Ít kỳ thì giãn ra hết chiều ngang, nhiều kỳ thì cuộn.
-                            width: math.max(
-                              _columnWidth,
-                              box.maxWidth / table.periods.length,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                cell(
-                                  Text(
-                                    _periodLabel(period, widget.quarterly),
-                                    style: header,
-                                  ),
-                                ),
-                                for (final line in table.lines)
-                                  cell(
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        formatStatementAmount(
-                                          line.amounts[period],
-                                        ),
-                                        style: AppTextStyles.labelNumber
-                                            .copyWith(
-                                              color: palette.textPrimary,
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
       ],

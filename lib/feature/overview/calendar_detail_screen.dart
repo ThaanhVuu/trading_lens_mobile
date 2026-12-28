@@ -7,6 +7,7 @@ import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/overview/calendar_topic.dart';
+import 'package:byte_trading_mobile/feature/overview/economic_item_screen.dart';
 import 'package:byte_trading_mobile/feature/overview/economy_card.dart';
 import 'package:byte_trading_mobile/feature/overview/overview_repository.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
@@ -143,6 +144,14 @@ class _CalendarDetailScreenState extends State<CalendarDetailScreen> {
                         onTap: () => setState(() {
                           if (!_open.remove(group.key)) _open.add(group.key);
                         }),
+                        onItem: (item) => Navigator.of(context).push(
+                          CupertinoPageRoute<void>(
+                            builder: (_) => EconomicItemScreen(
+                              title: item,
+                              releaseDate: widget.event.releaseDate ?? '',
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -170,6 +179,7 @@ class _TopicSection extends StatelessWidget {
     required this.open,
     required this.showDivider,
     required this.onTap,
+    required this.onItem,
   });
 
   final CalendarTopic topic;
@@ -177,6 +187,7 @@ class _TopicSection extends StatelessWidget {
   final bool open;
   final bool showDivider;
   final VoidCallback onTap;
+  final ValueChanged<String> onItem;
 
   @override
   Widget build(BuildContext context) {
@@ -240,15 +251,40 @@ class _TopicSection extends StatelessWidget {
           ),
           if (open)
             for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: 22 + AppSpacing.md,
-                  bottom: AppSpacing.md,
-                ),
-                child: Text(
-                  item,
-                  style: AppTextStyles.label.copyWith(
-                    color: palette.textPrimary,
+              Semantics(
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onItem(item),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: AppSizes.minTouch,
+                    ),
+                    margin: const EdgeInsets.only(left: 22 + AppSpacing.md),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: palette.outline)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: AppTextStyles.label.copyWith(
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Icon(
+                          CupertinoIcons.chevron_right,
+                          size: 14,
+                          color: palette.textSecondary,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

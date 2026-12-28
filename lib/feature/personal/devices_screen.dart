@@ -176,6 +176,12 @@ class _DeviceCard extends StatelessWidget {
               ),
               style: detail,
             ),
+          Text(
+            device.location == null
+                ? l10n.devicesNoPlace
+                : l10n.devicesPlace(device.location!),
+            style: detail,
+          ),
           if (device.ip != null) Text('IP: ${device.ip}', style: detail),
           if (!device.current)
             Align(

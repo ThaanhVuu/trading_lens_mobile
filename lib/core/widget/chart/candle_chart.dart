@@ -8,6 +8,7 @@ import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/market_colors.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:intl/intl.dart' show DateFormat;
 
 /// Chỗ cho hàng mốc thời gian dưới cột khối lượng.
@@ -152,6 +153,9 @@ class IndicatorPaneSeries {
   final List<double> guideLevels;
 }
 
+/// Phần của đường ngắm đang được kéo: cả hai, riêng nhãn giá hoặc riêng nhãn ngày.
+enum _Grab { both, price, time }
+
 class CandleChart extends StatefulWidget {
   const CandleChart({
     super.key,
@@ -188,6 +192,11 @@ class _CandleChartState extends State<CandleChart> {
 
   /// Độ cao ngón tay, cho đường giá ngang; null thì đường nằm ở giá đóng cửa.
   double? _crossY;
+
+  _Grab _grab = _Grab.both;
+
+  /// Từ ngón tay tới đường ngắm lúc bắt đầu giữ nhãn, để nhãn không nhảy một nhịp.
+  double _grabOffset = 0;
 
   @override
   void didUpdateWidget(covariant CandleChart oldWidget) {
@@ -227,6 +236,49 @@ class _CandleChartState extends State<CandleChart> {
       _selected = toggle && _selected == time ? null : time;
       _crossY = position.dy;
     });
+  }
+
+  /// Giữ ở cột giá hay hàng ngày thì chỉ kéo đường tương ứng; [cross] null khi
+  /// chưa có đường ngắm nào để kéo.
+  void _startHold(
+    Offset position,
+    double chartW,
+    List<ChartBar> visible,
+    Offset? cross,
+  ) {
+    _grab = cross == null
+        ? _Grab.both
+        : position.dx > chartW
+        ? _Grab.price
+        : position.dy >= widget.height - AppSpacing.sm
+        ? _Grab.time
+        : _Grab.both;
+    if (cross == null || _grab == _Grab.both) {
+      _selectAt(position, chartW, visible);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    final offset = _grab == _Grab.price
+        ? cross.dy - position.dy
+        : cross.dx - position.dx;
+    // Giữ xa nhãn thì đường ngắm tới thẳng chỗ ngón tay.
+    final reach = _grab == _Grab.price ? AppSizes.minTouch / 2 : 80;
+    _grabOffset = offset.abs() <= reach ? offset : 0;
+    // Chưa ai đặt đường ngang thì nó bám giá đóng cửa; kéo ngày không được làm nó chạy.
+    _crossY ??= cross.dy;
+    _moveHold(position, chartW, visible);
+  }
+
+  void _moveHold(Offset position, double chartW, List<ChartBar> visible) {
+    switch (_grab) {
+      case _Grab.both:
+        _selectAt(position, chartW, visible);
+      case _Grab.price:
+        setState(() => _crossY = position.dy + _grabOffset);
+      case _Grab.time:
+        final x = (position.dx + _grabOffset).clamp(0.0, chartW);
+        _selectAt(Offset(x, _crossY!), chartW, visible);
+    }
   }
 
   /// Sang nến liền kề, kéo biểu đồ theo nếu nến đó nằm ngoài khung.
@@ -357,10 +409,16 @@ class _CandleChartState extends State<CandleChart> {
                   visibleBars,
                   toggle: true,
                 ),
-                onLongPressStart: (d) =>
-                    _selectAt(d.localPosition, chartW, visibleBars),
+                onLongPressStart: (d) => _startHold(
+                  d.localPosition,
+                  chartW,
+                  visibleBars,
+                  selectedLocal == null
+                      ? null
+                      : Offset((selectedLocal + 0.5) * chartW / count, crossY),
+                ),
                 onLongPressMoveUpdate: (d) =>
-                    _selectAt(d.localPosition, chartW, visibleBars),
+                    _moveHold(d.localPosition, chartW, visibleBars),
                 onHorizontalDragStart: (_) => _dragRest = 0,
                 onHorizontalDragUpdate: (d) {
                   // Cộng dồn phần lẻ, không thì kéo chậm biểu đồ đứng im.

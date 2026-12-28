@@ -1,6 +1,7 @@
 import 'package:byte_trading_mobile/core/http/api_endpoint.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
+import 'package:byte_trading_mobile/feature/overview/economic_item.dart';
 import 'package:dio/dio.dart';
 
 class IndexQuote {
@@ -626,6 +627,19 @@ class OverviewRepository {
           .whereType<Map>()
           .map((e) => NewsItem.fromJson(Map<String, dynamic>.from(e)))
           .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Số liệu của một dòng trong ngày công bố.
+  Future<EconomicItem> fetchCalendarItem(String date, String title) async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.calendarItem(date),
+        queryParameters: {'title': title},
+      );
+      return EconomicItem.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

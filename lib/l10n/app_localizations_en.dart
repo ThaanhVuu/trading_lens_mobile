@@ -2475,7 +2475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarIntro =>
-      'On this day the statistics office publishes the data below. Tap a group to see everything in it.';
+      'On this day the statistics office publishes the data below. Tap a group to see everything in it, then a line to see its figures.';
 
   @override
   String get calendarGrowth => 'Economic growth';
@@ -2725,4 +2725,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accuracyBacktestTitle => '2021–2025 test results';
+
+  @override
+  String get econItemScreen => 'Figure details';
+
+  @override
+  String econItemPending(String date, String period) {
+    return 'This period is not out yet; it is due on $date. Below are the latest figures available, for $period.';
+  }
+
+  @override
+  String econItemReleased(String period, String date) {
+    return 'Figures for $period, released on $date';
+  }
+
+  @override
+  String get econItemReport => 'The report says';
+
+  @override
+  String get econItemNote =>
+      'A + or − is the change against the period named in the column header. Preliminary and estimated figures may be revised later. Source: National Statistics Office.';
+
+  @override
+  String get econItemNone =>
+      'The statistics office\'s regular report does not include this figure. It is published in a separate document the app cannot read yet.';
+
+  @override
+  String econItemOpen(String period) {
+    return 'Open the $period report on the statistics office site';
+  }
+
+  @override
+  String econPeriodMonth(int month, String year) {
+    return '$month/$year';
+  }
+
+  @override
+  String econPeriodQuarter(String quarter, String year) {
+    return 'Q$quarter $year';
+  }
+
+  @override
+  String devicesPlace(String place) {
+    return 'Near $place (estimated from the network)';
+  }
+
+  @override
+  String get devicesNoPlace => 'Location unknown';
 }

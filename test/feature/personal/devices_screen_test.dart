@@ -17,7 +17,8 @@ class _Repo extends DeviceRepository {
       id: 'mine',
       os: 'Android',
       browser: 'ByteTrading',
-      ip: '10.0.0.2',
+      ip: '113.22.1.2',
+      location: 'Hanoi, Việt Nam',
       lastSeenAt: null,
       current: true,
     ),
@@ -37,6 +38,15 @@ class _Repo extends DeviceRepository {
 }
 
 void main() {
+  test('địa chỉ nội bộ của máy chủ không hiện ra', () {
+    String? ip(String value) =>
+        LoginDevice.fromJson({'deviceId': 'x', 'ip': value}).ip;
+    expect(ip('172.18.0.10'), isNull);
+    expect(ip('192.168.1.5'), isNull);
+    expect(ip('172.64.0.1'), '172.64.0.1');
+    expect(ip('2405:4802::1'), '2405:4802::1');
+  });
+
   testWidgets('chỉ đăng xuất được máy khác, sau khi xác nhận', (tester) async {
     final repo = _Repo();
     await tester.pumpWidget(
@@ -52,6 +62,11 @@ void main() {
 
     expect(find.text('Android · ứng dụng'), findsOneWidget);
     expect(find.text('Thiết bị không rõ'), findsOneWidget);
+    expect(
+      find.text('Gần Hanoi, Việt Nam (ước tính theo mạng)'),
+      findsOneWidget,
+    );
+    expect(find.text('Chưa rõ vị trí'), findsOneWidget);
     // Máy đang dùng không có nút đăng xuất ở đây.
     expect(find.text('Đăng xuất'), findsOneWidget);
 

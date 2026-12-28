@@ -8,6 +8,7 @@ class LoginDevice {
     required this.os,
     required this.browser,
     required this.ip,
+    this.location,
     required this.lastSeenAt,
     required this.current,
   });
@@ -16,7 +17,8 @@ class LoginDevice {
     id: json['deviceId'] as String,
     os: json['os'] as String? ?? '',
     browser: json['browser'] as String? ?? '',
-    ip: json['ip'] as String?,
+    ip: _publicIp(json['ip'] as String?),
+    location: json['location'] as String?,
     lastSeenAt: DateTime.tryParse(json['lastSeenAt'] as String? ?? ''),
     current: json['current'] as bool? ?? false,
   );
@@ -25,8 +27,20 @@ class LoginDevice {
   final String os;
   final String browser;
   final String? ip;
+
+  /// Ước tính theo mạng, ví dụ "Hanoi, Việt Nam".
+  final String? location;
   final DateTime? lastSeenAt;
   final bool current;
+
+  /// Địa chỉ trong mạng nội bộ không nói lên máy đang ở đâu.
+  static String? _publicIp(String? ip) =>
+      ip == null ||
+          RegExp(
+            r'^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|0:0:0:0:0:0:0:1$|f[cd])',
+          ).hasMatch(ip)
+      ? null
+      : ip;
 
   /// Tên hiển thị; rỗng khi máy chủ không nhận ra máy.
   String get name {

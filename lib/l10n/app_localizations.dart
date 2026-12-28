@@ -4287,7 +4287,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarIntro.
   ///
   /// In en, this message translates to:
-  /// **'On this day the statistics office publishes the data below. Tap a group to see everything in it.'**
+  /// **'On this day the statistics office publishes the data below. Tap a group to see everything in it, then a line to see its figures.'**
   String get calendarIntro;
 
   /// No description provided for @calendarGrowth.
@@ -4685,6 +4685,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'2021–2025 test results'**
   String get accuracyBacktestTitle;
+
+  /// No description provided for @econItemScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure details'**
+  String get econItemScreen;
+
+  /// No description provided for @econItemPending.
+  ///
+  /// In en, this message translates to:
+  /// **'This period is not out yet; it is due on {date}. Below are the latest figures available, for {period}.'**
+  String econItemPending(String date, String period);
+
+  /// No description provided for @econItemReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures for {period}, released on {date}'**
+  String econItemReleased(String period, String date);
+
+  /// No description provided for @econItemReport.
+  ///
+  /// In en, this message translates to:
+  /// **'The report says'**
+  String get econItemReport;
+
+  /// No description provided for @econItemNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A + or − is the change against the period named in the column header. Preliminary and estimated figures may be revised later. Source: National Statistics Office.'**
+  String get econItemNote;
+
+  /// No description provided for @econItemNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The statistics office\'s regular report does not include this figure. It is published in a separate document the app cannot read yet.'**
+  String get econItemNone;
+
+  /// No description provided for @econItemOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the {period} report on the statistics office site'**
+  String econItemOpen(String period);
+
+  /// No description provided for @econPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}/{year}'**
+  String econPeriodMonth(int month, String year);
+
+  /// No description provided for @econPeriodQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Q{quarter} {year}'**
+  String econPeriodQuarter(String quarter, String year);
+
+  /// No description provided for @devicesPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Near {place} (estimated from the network)'**
+  String devicesPlace(String place);
+
+  /// No description provided for @devicesNoPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unknown'**
+  String get devicesNoPlace;
 }
 
 class _AppLocalizationsDelegate
