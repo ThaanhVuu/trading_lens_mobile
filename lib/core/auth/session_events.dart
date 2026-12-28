@@ -16,6 +16,8 @@ class SessionEvents with WidgetsBindingObserver {
   final AuthSessionCubit _session;
   final _devicesChanged = StreamController<void>.broadcast();
 
+  final _planChanged = StreamController<void>.broadcast();
+
   CancelToken? _connection;
   Timer? _reconnect;
   int _failures = 0;
@@ -27,6 +29,8 @@ class SessionEvents with WidgetsBindingObserver {
   static const _silence = Duration(seconds: 45);
 
   Stream<void> get devicesChanged => _devicesChanged.stream;
+
+  Stream<void> get planChanged => _planChanged.stream;
 
   void start() {
     // Trình duyệt chỉ trả dữ liệu khi kết nối đã đóng, nên bản web không dùng được.
@@ -77,6 +81,8 @@ class SessionEvents with WidgetsBindingObserver {
         switch (line) {
           case 'event:devices-changed':
             _devicesChanged.add(null);
+          case 'event:plan-changed':
+            _planChanged.add(null);
           case 'event:signed-out':
             await _session.forceLogout(endedByServer: true);
             return;

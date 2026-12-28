@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
@@ -18,7 +19,6 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/market/index_detail_cubit.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
-import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -50,9 +50,8 @@ class IndexDetailScreen extends StatelessWidget {
         child: SafeArea(
           child: BlocBuilder<IndexDetailCubit, IndexDetailState>(
             builder: (context, state) => switch (state.status) {
-              RequestStatus.failure => NeuErrorView(
-                message: AppLocalizations.of(context)
-                    .apiError(state.errorKey ?? 'unknown'),
+              RequestStatus.failure => ApiErrorView(
+                errorKey: state.errorKey ?? 'unknown',
                 onRetry: () => context.read<IndexDetailCubit>().load(),
               ),
               RequestStatus.success => _IndexDetailBody(state: state),

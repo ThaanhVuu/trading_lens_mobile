@@ -132,6 +132,7 @@ class AdminDashboardScreen extends StatelessWidget {
                               (user?.canAccessIamUsers ?? false) ||
                               (user?.canAccessIamGroups ?? false),
                           canManageThemes: user?.canManageThemes ?? false,
+                          canAccessPlans: user?.canAccessPlans ?? false,
                           onRunEod: () => cubit.triggerQuickEod(user),
                           onRunNews: () => cubit.triggerQuickNews(user),
                           onStop: cubit.emergencyStop,
@@ -679,6 +680,7 @@ class _QuickActionsCard extends StatelessWidget {
     required this.canAccessSync,
     required this.canAccessIam,
     required this.canManageThemes,
+    required this.canAccessPlans,
     required this.onRunEod,
     required this.onRunNews,
     required this.onStop,
@@ -689,6 +691,7 @@ class _QuickActionsCard extends StatelessWidget {
   final bool canAccessSync;
   final bool canAccessIam;
   final bool canManageThemes;
+  final bool canAccessPlans;
   final VoidCallback onRunEod;
   final VoidCallback onRunNews;
   final VoidCallback onStop;
@@ -797,6 +800,21 @@ class _QuickActionsCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (canAccessPlans) ...[
+            const SizedBox(height: AppSpacing.sm),
+            NeuPressable(
+              height: 40,
+              radius: AppRadius.pill,
+              onPressed: () => context.push(AppRouter.adminPlans),
+              child: Text(
+                '${l10n.plansTitle} ▸',
+                style: AppTextStyles.caption.copyWith(
+                  color: palette.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
           if (canManageThemes) ...[
             const SizedBox(height: AppSpacing.sm),
             NeuPressable(

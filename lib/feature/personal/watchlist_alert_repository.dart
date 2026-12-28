@@ -125,6 +125,7 @@ class PriceAlert {
     this.createdAt,
     this.triggeredAt,
     this.extra = const [],
+    this.repeatHours,
   });
 
   final String id;
@@ -137,6 +138,9 @@ class PriceAlert {
   final DateTime? createdAt;
   final DateTime? triggeredAt;
   final List<AlertCondition> extra;
+
+  /// Sau bao nhiêu giờ thì được báo lại, null là chỉ báo một lần.
+  final int? repeatHours;
 
   factory PriceAlert.fromJson(Map<String, dynamic> json) => PriceAlert(
     id: json['id']?.toString() ?? '',
@@ -153,6 +157,7 @@ class PriceAlert {
         ? DateTime.tryParse(json['triggeredAt'] as String)
         : null,
     extra: AlertCondition.listFrom(json['extra']),
+    repeatHours: (json['repeatHours'] as num?)?.toInt(),
   );
 }
 
@@ -288,6 +293,7 @@ class WatchlistAlertRepository {
     required double threshold,
     String? note,
     List<AlertCondition> extra = const [],
+    int? repeatHours,
   }) async {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
@@ -298,6 +304,7 @@ class WatchlistAlertRepository {
           'operator': operator,
           'threshold': threshold,
           if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+          'repeatHours': ?repeatHours,
           if (extra.isNotEmpty) 'extra': [for (final c in extra) c.toJson()],
         },
       );

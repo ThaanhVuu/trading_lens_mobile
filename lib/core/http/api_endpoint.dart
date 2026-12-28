@@ -24,6 +24,13 @@ abstract final class ApiEndpoints {
   static String userPermissionGroups(String id) =>
       '/identity/users/$id/permission-groups';
 
+  static const plans = '/identity/plans';
+  static const planMine = '/identity/plans/mine';
+  static const planRequests = '/identity/plans/requests';
+  static const planUsage = '/market/plan/usage';
+  static const adminPlans = '/identity/admin/plans';
+  static const adminPlanSubscriptions = '/identity/admin/plans/subscriptions';
+
   static const permissionGroups = '/identity/permissionGroups';
   static const permissionsCatalog = '/identity/permissionGroups/permissions';
   static String permissionGroupById(String id) =>

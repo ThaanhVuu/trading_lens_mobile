@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -64,6 +66,9 @@ class _ForecastCardState extends State<ForecastCard>
           final Widget body;
           if (snapshot.connectionState != ConnectionState.done) {
             body = const NeuSkeleton(height: 96);
+          } else if (snapshot.error case ApiException(:final l10nKey)
+              when isPlanError(l10nKey)) {
+            body = ApiErrorView(errorKey: l10nKey);
           } else if (snapshot.hasError) {
             body = CupertinoButton(
               onPressed: () => setState(() {

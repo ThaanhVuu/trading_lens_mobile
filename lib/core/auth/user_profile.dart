@@ -90,7 +90,12 @@ class UserProfile extends Equatable {
 
   bool get canManageThemes => hasPerm('MARKET_THEME_MANAGE');
 
+  bool get canManagePlans => hasPerm('PLAN_CATALOG_UPDATE');
+  bool get canManageSubscriptions => hasPerm('PLAN_SUBSCRIPTION_UPDATE');
+  bool get canAccessPlans => canManagePlans || canManageSubscriptions;
+
   bool get canAccessAdmin =>
+      canAccessPlans ||
       canAccessSync ||
       canAccessIamUsers ||
       canAccessIamGroups ||

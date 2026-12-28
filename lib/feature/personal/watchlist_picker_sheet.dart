@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
@@ -8,7 +10,6 @@ import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/input_field.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
-import 'package:byte_trading_mobile/core/widget/neu/neu_alert_dialog.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
@@ -128,6 +129,7 @@ Future<void> showCreateAlertSheet(
     required double threshold,
     String? note,
     List<AlertCondition> extra,
+    int? repeatHours,
   })?
   onSubmit,
 }) async {
@@ -155,6 +157,7 @@ Future<void> showCreateAlertSheet(
   String code = initialSymbol ?? '';
   final conditions = [_ConditionDraft()];
   String note = '';
+  int? repeatHours;
 
   await showNeuBottomSheet<void>(
     context: context,
@@ -205,6 +208,37 @@ Future<void> showCreateAlertSheet(
               icon: CupertinoIcons.text_alignleft,
               onChanged: (v) => note = v,
             ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.alertRepeat,
+              style: AppTextStyles.label.copyWith(color: palette.textSecondary),
+            ),
+            Wrap(
+              spacing: AppSpacing.xs,
+              children: [
+                for (final hours in const [null, 1, 4, 24])
+                  NeuChip(
+                    label: hours == null
+                        ? l10n.alertRepeatOnce
+                        : l10n.alertRepeatHours(hours),
+                    selected: repeatHours == hours,
+                    onTap: () {
+                      final plan = PlanCubit.instance?.state;
+                      if (hours != null &&
+                          plan != null &&
+                          !plan.canRepeatEvery(hours)) {
+                        showApiErrorDialog(
+                          ctx,
+                          title: l10n.alertCreate,
+                          errorKey: 'market_plan_alert_repeat',
+                        );
+                        return;
+                      }
+                      setState(() => repeatHours = hours);
+                    },
+                  ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.lg),
             NeuPressable(
               height: AppSizes.buttonHeight,
@@ -225,6 +259,7 @@ Future<void> showCreateAlertSheet(
                     threshold: ready.first.threshold,
                     note: note.trim().isEmpty ? null : note.trim(),
                     extra: ready.sublist(1),
+                    repeatHours: repeatHours,
                   ),
                 );
               },
@@ -355,14 +390,10 @@ Future<void> _submit(BuildContext sheet, Future<void> Function() action) async {
     if (sheet.mounted) Navigator.of(sheet).pop();
   } on ApiException catch (e) {
     if (!sheet.mounted) return;
-    await showCupertinoDialog<void>(
-      context: sheet,
-      builder: (ctx) => NeuAlertDialog(
-        title: l10n.watchlistTitle,
-        message: l10n.apiError(e.l10nKey),
-        buttonText: l10n.commonOk,
-        onPressed: () => Navigator.of(ctx).pop(),
-      ),
+    await showApiErrorDialog(
+      sheet,
+      title: l10n.watchlistTitle,
+      errorKey: e.l10nKey,
     );
   }
 }

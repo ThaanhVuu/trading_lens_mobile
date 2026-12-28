@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
@@ -73,8 +74,8 @@ class OverviewScreen extends StatelessWidget {
                         const _OverviewSkeleton()
                       else if (state.status == RequestStatus.failure &&
                           state.overview == null)
-                        NeuErrorView(
-                          message: l10n.apiError(state.errorKey ?? 'unknown'),
+                        ApiErrorView(
+                          errorKey: state.errorKey ?? 'unknown',
                           onRetry: () =>
                               context.read<OverviewCubit>().loadAll(),
                         )

@@ -212,6 +212,7 @@ class WatchlistAlertCubit extends Cubit<WatchlistAlertState> {
     required double threshold,
     String? note,
     List<AlertCondition> extra = const [],
+    int? repeatHours,
   }) async {
     try {
       final created = await _repo.createAlert(
@@ -221,6 +222,7 @@ class WatchlistAlertCubit extends Cubit<WatchlistAlertState> {
         threshold: threshold,
         note: note,
         extra: extra,
+        repeatHours: repeatHours,
       );
       if (isClosed) return;
       emit(state.copyWith(alerts: [created, ...state.alerts]));

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
@@ -210,8 +211,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
     if (answer != null) return _AnswerCard(answer);
     final error = exchange.errorKey;
     if (error != null) {
-      return NeuErrorView(
-        message: l10n.apiError(error),
+      return ApiErrorView(
+        errorKey: error,
         retryLabel: l10n.assistantRetry,
         onRetry: () => _ask(exchange),
       );

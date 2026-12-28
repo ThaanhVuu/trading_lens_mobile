@@ -1,0 +1,492 @@
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
+import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/util/market_format.dart';
+import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
+import 'package:byte_trading_mobile/core/widget/input_field.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_chip.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
+import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
+import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/core/widget/status_badge.dart';
+import 'package:byte_trading_mobile/feature/admin/plans/plan_editor_screen.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_models.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_repository.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+
+enum _Tab { plans, subscriptions }
+
+/// Quản lý gói đang bán và duyệt đăng ký. Mỗi thẻ hiện theo quyền tương ứng.
+class AdminPlansScreen extends StatefulWidget {
+  const AdminPlansScreen({
+    super.key,
+    required this.repository,
+    required this.canEdit,
+    required this.canApprove,
+  });
+
+  final PlanRepository repository;
+  final bool canEdit;
+  final bool canApprove;
+
+  @override
+  State<AdminPlansScreen> createState() => _AdminPlansScreenState();
+}
+
+class _AdminPlansScreenState extends State<AdminPlansScreen> {
+  late _Tab _tab = widget.canApprove ? _Tab.subscriptions : _Tab.plans;
+  List<Plan>? _plans;
+  List<PlanSubscription>? _subscriptions;
+  String? _errorKey;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final plans = widget.canEdit
+          ? await widget.repository.all()
+          : await widget.repository.onSale();
+      final subscriptions = widget.canApprove
+          ? await widget.repository.subscriptions()
+          : <PlanSubscription>[];
+      if (!mounted) return;
+      setState(() {
+        _plans = plans;
+        _subscriptions = subscriptions;
+        _errorKey = null;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _errorKey = e.l10nKey);
+    }
+  }
+
+  Future<void> _edit(Plan? plan) async {
+    final changed = await Navigator.of(context, rootNavigator: true).push<bool>(
+      CupertinoPageRoute(
+        builder: (_) =>
+            PlanEditorScreen(plan: plan, repository: widget.repository),
+      ),
+    );
+    if (changed != true) return;
+    PlanCubit.instance?.refresh();
+    if (mounted) await _load();
+  }
+
+  Future<void> _decide(PlanSubscription item, String action) async {
+    final (question, confirm) = switch (action) {
+      'approve' => (
+        'Duyệt gói ${item.planName} cho ${item.username}? Gói chạy ngay.',
+        'Duyệt',
+      ),
+      'reject' => ('Từ chối yêu cầu của ${item.username}?', 'Từ chối'),
+      _ => (
+        'Kết thúc gói ${item.planName} của ${item.username} ngay bây giờ? '
+            'Những ngày còn lại sẽ mất.',
+        'Kết thúc',
+      ),
+    };
+    final ok = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        content: Text('$question\n${item.username} sẽ nhận được email.'),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(ctx.l10n.devicesCancel),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: action != 'approve',
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(confirm),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    String? error;
+    try {
+      await widget.repository.decide(item.id, action);
+    } on ApiException catch (e) {
+      error = e.l10nKey;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) {
+      await showApiErrorDialog(
+        context,
+        title: context.l10n.plansTitle,
+        errorKey: error,
+      );
+    }
+    if (mounted) await _load();
+  }
+
+  Future<void> _grant() async {
+    final plans = [
+      for (final p in _plans ?? const <Plan>[])
+        if (!p.isDefault && p.active) p,
+    ];
+    if (plans.isEmpty) return;
+    final done = await showNeuBottomSheet<bool>(
+      context: context,
+      title: 'Tặng gói',
+      builder: (_) => _GrantForm(plans: plans, repository: widget.repository),
+    );
+    if (done == true && mounted) await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final plans = _plans;
+    return AppScaffold(
+      backgroundColor: palette.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(context.l10n.plansTitle),
+        trailing: plans == null
+            ? null
+            : CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: _tab == _Tab.plans ? () => _edit(null) : _grant,
+                child: Icon(
+                  _tab == _Tab.plans ? CupertinoIcons.add : CupertinoIcons.gift,
+                  semanticLabel: _tab == _Tab.plans ? 'Thêm gói' : 'Tặng gói',
+                ),
+              ),
+      ),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.screenH),
+          children: [
+            if (widget.canEdit && widget.canApprove) ...[
+              NeuSegmentedGroove<_Tab>(
+                items: const [_Tab.subscriptions, _Tab.plans],
+                selected: _tab,
+                onChanged: (tab) => setState(() => _tab = tab),
+                labelBuilder: (tab) =>
+                    tab == _Tab.plans ? 'Các gói' : 'Đăng ký',
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+            if (_errorKey != null)
+              ApiErrorView(errorKey: _errorKey!, onRetry: _load)
+            else if (plans == null)
+              const NeuSkeleton(height: 320)
+            else if (_tab == _Tab.plans)
+              for (final plan in plans) ...[
+                _PlanRow(plan: plan, onTap: () => _edit(plan)),
+                const SizedBox(height: AppSpacing.md),
+              ]
+            else
+              ..._subscriptionSections(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _subscriptionSections() {
+    final items = _subscriptions ?? const <PlanSubscription>[];
+    if (items.isEmpty) {
+      return const [
+        NeuEmptyView(
+          icon: CupertinoIcons.tray,
+          message: 'Chưa có ai đăng ký gói.',
+        ),
+      ];
+    }
+    final pending = items.where((s) => s.status == 'PENDING').toList();
+    final running = items.where((s) => s.status != 'PENDING').toList();
+    return [
+      for (final (title, list) in [
+        ('Chờ duyệt (${pending.length})', pending),
+        ('Đang chạy (${running.length})', running),
+      ])
+        if (list.isNotEmpty) ...[
+          Text(
+            title,
+            style: AppTextStyles.label.copyWith(
+              color: context.palette.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final item in list) ...[
+            _SubscriptionCard(item: item, onAction: _busy ? null : _decide),
+            const SizedBox(height: AppSpacing.md),
+          ],
+        ],
+    ];
+  }
+}
+
+class _PlanRow extends StatelessWidget {
+  const _PlanRow({required this.plan, required this.onTap});
+
+  final Plan plan;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final prices = [
+      for (final v in plan.variants)
+        if (v.active)
+          '${PlanVariant.label(context.l10n, v.durationDays)} ${planPrice(v.price)}',
+    ];
+    return NeuPressable(
+      radius: AppRadius.md,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      onPressed: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 6,
+            height: 40,
+            decoration: BoxDecoration(
+              color: PlanDesign.color(plan.design.accent) ?? palette.accent,
+              borderRadius: AppRadius.pillAll,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      plan.name,
+                      style: AppTextStyles.headline.copyWith(
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    if (plan.isDefault)
+                      const StatusBadge(
+                        label: 'Mặc định',
+                        tone: StatusTone.info,
+                      ),
+                    if (!plan.active)
+                      const StatusBadge(
+                        label: 'Ngừng bán',
+                        tone: StatusTone.neutral,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  plan.isDefault
+                      ? 'Dành cho khách và người chưa mua gói'
+                      : prices.isEmpty
+                      ? 'Chưa đặt giá'
+                      : prices.join(' · '),
+                  style: AppTextStyles.caption.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_right,
+            size: 16,
+            color: palette.textSecondary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubscriptionCard extends StatelessWidget {
+  const _SubscriptionCard({required this.item, required this.onAction});
+
+  final PlanSubscription item;
+  final void Function(PlanSubscription item, String action)? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final l10n = context.l10n;
+    final pending = item.status == 'PENDING';
+    final muted = AppTextStyles.caption.copyWith(color: palette.textSecondary);
+    Widget button(String label, String action, Color color) => Expanded(
+      child: NeuPressable(
+        height: 40,
+        radius: AppRadius.pill,
+        depth: 3,
+        onPressed: onAction == null ? null : () => onAction!(item, action),
+        child: Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+    return NeuSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.username,
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ),
+              StatusBadge(
+                label: switch (item.kind) {
+                  'TRIAL' => 'Dùng thử',
+                  'GRANT' => 'Được tặng',
+                  _ => 'Mua',
+                },
+                tone: StatusTone.info,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            [
+              item.planName,
+              PlanVariant.label(l10n, item.durationDays),
+              if (item.kind == 'PURCHASE') planPrice(item.price),
+            ].join(' · '),
+            style: AppTextStyles.body.copyWith(color: palette.textPrimary),
+          ),
+          Text(
+            pending
+                ? 'Gửi lúc ${MarketFormat.dateTime(item.requestedAt?.toLocal())}'
+                : 'Từ ${MarketFormat.date(item.startsAt?.toLocal())} '
+                      'đến ${MarketFormat.date(item.endsAt?.toLocal())}',
+            style: muted,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: pending
+                ? [
+                    button('Từ chối', 'reject', palette.danger),
+                    const SizedBox(width: AppSpacing.sm),
+                    button('Duyệt', 'approve', palette.accent),
+                  ]
+                : [button('Kết thúc sớm', 'end', palette.danger)],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GrantForm extends StatefulWidget {
+  const _GrantForm({required this.plans, required this.repository});
+
+  final List<Plan> plans;
+  final PlanRepository repository;
+
+  @override
+  State<_GrantForm> createState() => _GrantFormState();
+}
+
+class _GrantFormState extends State<_GrantForm> {
+  late String _planId = widget.plans.first.id;
+  String _username = '';
+  String _days = '30';
+  String? _error;
+  bool _busy = false;
+
+  Future<void> _submit() async {
+    final days = int.tryParse(_days.trim());
+    if (_username.trim().isEmpty || days == null || days <= 0) {
+      setState(() => _error = 'Nhập tên đăng nhập và số ngày.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repository.grant(_username.trim(), _planId, days);
+      if (mounted) Navigator.of(context).pop(true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = e.code == 'common.not_found'
+            ? 'Không có tài khoản này.'
+            : context.l10n.apiErrorText(e.l10nKey);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InputField(
+          placeholder: 'Tên đăng nhập',
+          icon: CupertinoIcons.person,
+          onChanged: (v) => _username = v,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        InputField(
+          placeholder: 'Số ngày (mặc định 30)',
+          icon: CupertinoIcons.calendar,
+          keyboardType: TextInputType.number,
+          onChanged: (v) => _days = v.trim().isEmpty ? '30' : v,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            for (final p in widget.plans)
+              NeuChip(
+                label: p.name,
+                selected: p.id == _planId,
+                onTap: () => setState(() => _planId = p.id),
+              ),
+          ],
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            _error!,
+            style: AppTextStyles.caption.copyWith(color: palette.danger),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        NeuPressable(
+          height: AppSizes.buttonHeight,
+          radius: AppRadius.pill,
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? const CupertinoActivityIndicator(radius: 9)
+              : Text(
+                  'Tặng',
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.accent,
+                    fontSize: 15,
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}

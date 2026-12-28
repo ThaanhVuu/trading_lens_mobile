@@ -713,6 +713,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'market_theme_existed': 'A group with this name already exists.',
       'market_symbol_invalid': 'Invalid symbol.',
       'market_group_not_found': 'This group no longer exists.',
+      'market_plan_feature': 'Your plan does not include this feature.',
+      'market_plan_history': 'Your plan does not go back that far.',
+      'market_plan_watchlist_limit':
+          'You are following as many symbols as your plan allows.',
+      'market_plan_alert_limit': 'You have as many active alerts as your plan allows. Pause one or upgrade to add more.',
+      'market_plan_alert_repeat':
+          'Your plan does not allow alerts to repeat that often.',
+      'market_plan_indicator_limit': 'You are showing as many indicators as your plan allows. Turn one off or upgrade to add more.',
+      'plan_input_invalid': 'Some fields are not valid. Check the plan again.',
+      'plan_name_existed': 'A plan with this name already exists.',
+      'plan_changed': 'Someone else just changed this plan. Open it again.',
+      'plan_default_required':
+          'The default plan cannot be turned off or deleted.',
+      'plan_in_use': 'People have used this plan, so it cannot be deleted. Stop selling it instead.',
+      'plan_not_available': 'This plan is no longer sold for that period.',
+      'plan_request_pending': 'You already have a request waiting.',
+      'plan_request_closed': 'This request has already been handled.',
+      'plan_trial_used': 'Each account gets one trial.',
       'other': 'Something went wrong. Please try again.',
     });
     return '$_temp0';
@@ -2825,4 +2843,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesNoPlace => 'Location unknown';
+
+  @override
+  String get plansTitle => 'Plans';
+
+  @override
+  String get planYours => 'Your plan';
+
+  @override
+  String get planStaff => 'Admin, no limits';
+
+  @override
+  String planUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String planTrialUntil(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
+  String planPending(String plan, String duration) {
+    return 'Waiting for approval: $plan, $duration';
+  }
+
+  @override
+  String get planInUse => 'Current';
+
+  @override
+  String get planSubscribe => 'Subscribe';
+
+  @override
+  String get planRenew => 'Renew';
+
+  @override
+  String planTryDays(int days) {
+    return 'Try for $days days';
+  }
+
+  @override
+  String planTrialStarted(int days) {
+    return 'Your $days-day trial starts now.';
+  }
+
+  @override
+  String get planRequested =>
+      'Request sent. You will get an email once it is approved, and the plan starts right away.';
+
+  @override
+  String get planCancelled => 'Request cancelled.';
+
+  @override
+  String get planPaymentNote =>
+      'There is no in-app payment yet. Subscribe sends a request that an admin reviews. Renewing early adds to the days you have left.';
+
+  @override
+  String get planSeeAll => 'See plans';
+
+  @override
+  String get planLimitTitle => 'Upgrade needed';
+
+  @override
+  String get planNoVariant => 'Not sold for this period';
+
+  @override
+  String planPerMonth(String price) {
+    return '≈ $price/month';
+  }
+
+  @override
+  String planMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get planUnlimited => 'Unlimited';
+
+  @override
+  String get planHistoryAll => 'All';
+
+  @override
+  String get planLimitHistory => 'Price history';
+
+  @override
+  String get planLimitIndicators => 'Indicators at once';
+
+  @override
+  String get planLimitWatchlist => 'Watched symbols';
+
+  @override
+  String get planLimitAlerts => 'Active alerts';
+
+  @override
+  String get planLimitRepeat => 'Alerts repeat after';
+
+  @override
+  String get planLimitAssistant => 'AI questions a day';
+
+  @override
+  String get planFeatureRanking => 'Stock ranking';
+
+  @override
+  String get planFeatureForecast => 'Price forecast';
+
+  @override
+  String get planFeatureBacktest => 'Backtesting';
+
+  @override
+  String get alertRepeat => 'Repeat while the conditions still hold';
+
+  @override
+  String get alertRepeatOnce => 'Once';
+
+  @override
+  String alertRepeatHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alertRepeatsEvery(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return 'repeats after $_temp0';
+  }
 }

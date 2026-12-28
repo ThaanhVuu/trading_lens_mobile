@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
@@ -72,17 +73,11 @@ class WatchlistAlertScreen extends StatelessWidget {
               prev.errorKey != curr.errorKey || prev.message != curr.message,
           listener: (context, state) {
             if (state.errorKey != null) {
-              showCupertinoDialog<void>(
-                context: context,
-                builder: (ctx) => NeuAlertDialog(
-                  title: l10n.watchlistTitle,
-                  message: l10n.apiError(state.errorKey!),
-                  buttonText: l10n.commonOk,
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    context.read<WatchlistAlertCubit>().clearNotice();
-                  },
-                ),
+              context.read<WatchlistAlertCubit>().clearNotice();
+              showApiErrorDialog(
+                context,
+                title: l10n.watchlistTitle,
+                errorKey: state.errorKey!,
               );
             } else if (state.message != null) {
               showCupertinoDialog<void>(
@@ -563,6 +558,7 @@ class _AlertRow extends StatelessWidget {
                 ),
                 Text(
                   '${[AlertCondition(alert.metric, alert.operator, alert.threshold), ...alert.extra].map((c) => alertConditionText(context.l10n, c)).join(' + ')}'
+                  '${alert.repeatHours == null ? '' : ' · ${context.l10n.alertRepeatsEvery(alert.repeatHours!)}'}'
                   '${alert.note != null && alert.note!.isNotEmpty ? ' · ${alert.note}' : ''}',
                   style: AppTextStyles.caption.copyWith(
                     color: palette.textSecondary,

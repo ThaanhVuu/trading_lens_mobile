@@ -706,6 +706,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'market_theme_existed': 'Đã có nhóm mang tên này.',
       'market_symbol_invalid': 'Mã cổ phiếu không hợp lệ.',
       'market_group_not_found': 'Nhóm này không còn nữa.',
+      'market_plan_feature': 'Gói của bạn chưa có tính năng này.',
+      'market_plan_history': 'Gói của bạn không xem được dữ liệu cũ như vậy.',
+      'market_plan_watchlist_limit': 'Bạn đã dùng hết số mã theo dõi của gói.',
+      'market_plan_alert_limit':
+          'Bạn đã bật hết số cảnh báo của gói. Tắt bớt hoặc nâng gói để thêm.',
+      'market_plan_alert_repeat':
+          'Gói của bạn chưa cho báo lại thường xuyên như vậy.',
+      'market_plan_indicator_limit':
+          'Bạn đã bật hết số chỉ báo của gói. Tắt bớt hoặc nâng gói để thêm.',
+      'plan_input_invalid': 'Có ô chưa đúng. Kiểm tra lại nội dung gói.',
+      'plan_name_existed': 'Đã có gói tên này.',
+      'plan_changed': 'Gói vừa được người khác sửa. Mở lại để xem bản mới.',
+      'plan_default_required':
+          'Phải luôn có gói mặc định, không tắt hay xoá được.',
+      'plan_in_use':
+          'Gói đã có người dùng nên không xoá được. Hãy ngừng bán gói này.',
+      'plan_not_available': 'Gói này không còn bán theo kỳ đã chọn.',
+      'plan_request_pending': 'Bạn đang có một yêu cầu chờ duyệt.',
+      'plan_request_closed': 'Yêu cầu này đã được xử lý.',
+      'plan_trial_used': 'Mỗi tài khoản chỉ được dùng thử một lần.',
       'other': 'Có lỗi xảy ra. Vui lòng thử lại.',
     });
     return '$_temp0';
@@ -2795,4 +2815,136 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesNoPlace => 'Chưa rõ vị trí';
+
+  @override
+  String get plansTitle => 'Gói dịch vụ';
+
+  @override
+  String get planYours => 'Gói của bạn';
+
+  @override
+  String get planStaff => 'Quản trị, không giới hạn';
+
+  @override
+  String planUntil(String date) {
+    return 'Dùng đến $date';
+  }
+
+  @override
+  String planTrialUntil(String date) {
+    return 'Dùng thử đến $date';
+  }
+
+  @override
+  String planPending(String plan, String duration) {
+    return 'Đang chờ duyệt: $plan, $duration';
+  }
+
+  @override
+  String get planInUse => 'Đang dùng';
+
+  @override
+  String get planSubscribe => 'Đăng ký';
+
+  @override
+  String get planRenew => 'Gia hạn';
+
+  @override
+  String planTryDays(int days) {
+    return 'Dùng thử $days ngày';
+  }
+
+  @override
+  String planTrialStarted(int days) {
+    return 'Bạn được dùng thử $days ngày, bắt đầu từ bây giờ.';
+  }
+
+  @override
+  String get planRequested =>
+      'Đã gửi yêu cầu. Khi được duyệt, bạn sẽ nhận email và gói chạy ngay.';
+
+  @override
+  String get planCancelled => 'Đã huỷ yêu cầu.';
+
+  @override
+  String get planPaymentNote =>
+      'Chưa thanh toán trong app. Bấm Đăng ký để gửi yêu cầu, quản trị viên sẽ liên hệ và duyệt. Gia hạn sớm thì ngày còn lại được cộng dồn.';
+
+  @override
+  String get planSeeAll => 'Xem các gói';
+
+  @override
+  String get planLimitTitle => 'Cần nâng gói';
+
+  @override
+  String get planNoVariant => 'Không bán theo kỳ này';
+
+  @override
+  String planPerMonth(String price) {
+    return '≈ $price/tháng';
+  }
+
+  @override
+  String planMonths(int count) {
+    return '$count tháng';
+  }
+
+  @override
+  String planYears(int count) {
+    return '$count năm';
+  }
+
+  @override
+  String planDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String get planUnlimited => 'Không giới hạn';
+
+  @override
+  String get planHistoryAll => 'Toàn bộ';
+
+  @override
+  String get planLimitHistory => 'Lịch sử giá';
+
+  @override
+  String get planLimitIndicators => 'Chỉ báo cùng lúc';
+
+  @override
+  String get planLimitWatchlist => 'Mã theo dõi';
+
+  @override
+  String get planLimitAlerts => 'Cảnh báo đang bật';
+
+  @override
+  String get planLimitRepeat => 'Báo lại sau';
+
+  @override
+  String get planLimitAssistant => 'Hỏi AI mỗi ngày';
+
+  @override
+  String get planFeatureRanking => 'Xếp hạng cổ phiếu';
+
+  @override
+  String get planFeatureForecast => 'Dự báo giá';
+
+  @override
+  String get planFeatureBacktest => 'Kiểm thử chiến lược';
+
+  @override
+  String get alertRepeat => 'Báo lại nếu điều kiện vẫn đúng';
+
+  @override
+  String get alertRepeatOnce => 'Một lần';
+
+  @override
+  String alertRepeatHours(int hours) {
+    return '$hours giờ';
+  }
+
+  @override
+  String alertRepeatsEvery(int hours) {
+    return 'báo lại sau $hours giờ';
+  }
 }

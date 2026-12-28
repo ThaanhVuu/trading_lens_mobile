@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/admin/iam/permission_text.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/auth/user_profile.dart';
@@ -645,15 +646,7 @@ class _FlatTreeRow extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      StatusBadge(
-                        label: switch (statusStr) {
-                          'ACTIVE' => 'Hoạt động',
-                          'LOCK' => 'Đã khóa',
-                          'EXPIRED' => 'Hết hạn',
-                          _ => statusStr,
-                        },
-                        tone: tone,
-                      ),
+                      StatusBadge(label: _statusText(statusStr), tone: tone),
                       if (isOwnGroup)
                         NeuInset(
                           depth: 2,
@@ -963,7 +956,7 @@ class _UserRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              StatusBadge(label: summary.status.toUpperCase(), tone: tone),
+              StatusBadge(label: _statusText(summary.status), tone: tone),
               const SizedBox(width: AppSpacing.xs),
               Icon(
                 CupertinoIcons.chevron_right,
@@ -1113,14 +1106,14 @@ class _GroupFormSheetState extends State<_GroupFormSheet> {
         Row(
           children: [
             NeuChip(
-              label: 'ACTIVE',
+              label: 'Hoạt động',
               selected: _status == 'ACTIVE',
               activeColor: palette.statusSuccess,
               onTap: () => setState(() => _status = 'ACTIVE'),
             ),
             const SizedBox(width: AppSpacing.sm),
             NeuChip(
-              label: 'LOCK',
+              label: 'Khoá',
               selected: _status == 'LOCK',
               activeColor: palette.danger,
               onTap: () => setState(() => _status = 'LOCK'),
@@ -1139,21 +1132,38 @@ class _GroupFormSheetState extends State<_GroupFormSheet> {
             style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
           )
         else
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final perm in _availablePerms)
-                NeuChip(
-                  label: perm.code,
-                  selected: _selectedPerms.contains(perm.code),
-                  onTap: () => setState(() {
-                    if (!_selectedPerms.remove(perm.code)) {
-                      _selectedPerms.add(perm.code);
-                    }
-                  }),
-                ),
-            ],
-          ),
+          for (final MapEntry(key: section, value: codes) in groupPermissions(
+            _availablePerms.map((p) => p.code),
+          ).entries) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              section,
+              style: AppTextStyles.label.copyWith(
+                color: palette.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                for (final code in codes)
+                  NeuChip(
+                    label: permissionLabel(code),
+                    selected: _selectedPerms.contains(code),
+                    onTap: () => setState(() {
+                      if (!_selectedPerms.remove(code)) {
+                        _selectedPerms.add(code);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Quyền ở đây dành cho người quản trị. Khách được dùng gì thì đặt ở Gói dịch vụ.',
+          style: AppTextStyles.caption.copyWith(color: palette.textSecondary),
+        ),
         if (_error != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -1305,7 +1315,7 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 ),
               ),
             ),
-            StatusBadge(label: detail.status.toUpperCase(), tone: tone),
+            StatusBadge(label: _statusText(detail.status), tone: tone),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -1350,8 +1360,13 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final p in detail.permissions.toList()..sort())
-                StatusBadge(label: p, tone: StatusTone.neutral),
+              for (final code in groupPermissions(
+                detail.permissions,
+              ).values.expand((codes) => codes))
+                StatusBadge(
+                  label: permissionLabel(code),
+                  tone: StatusTone.neutral,
+                ),
             ],
           ),
         if (widget.canUpdate) ...[
@@ -1444,3 +1459,10 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     );
   }
 }
+
+String _statusText(String status) => switch (status.toUpperCase()) {
+  'ACTIVE' => 'Hoạt động',
+  'LOCK' => 'Đã khoá',
+  'EXPIRED' => 'Hết hạn',
+  final other => other,
+};

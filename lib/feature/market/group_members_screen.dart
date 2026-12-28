@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
@@ -13,7 +14,6 @@ import 'package:byte_trading_mobile/feature/admin/themes/theme_editor_screen.dar
 import 'package:byte_trading_mobile/core/ws/market_ws_hub.dart';
 import 'package:byte_trading_mobile/feature/market/group_members_cubit.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
-import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -45,9 +45,8 @@ class GroupMembersScreen extends StatelessWidget {
           ),
           child: SafeArea(
             child: switch (state.status) {
-              RequestStatus.failure => NeuErrorView(
-                message: AppLocalizations.of(context)
-                    .apiError(state.errorKey ?? 'unknown'),
+              RequestStatus.failure => ApiErrorView(
+                errorKey: state.errorKey ?? 'unknown',
                 onRetry: () => context.read<GroupMembersCubit>().load(),
               ),
               RequestStatus.success => _MemberList(state: state),

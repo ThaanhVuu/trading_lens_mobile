@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:byte_trading_mobile/feature/plan/plan_repository.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/auth/dpop_signer.dart';
 import 'package:byte_trading_mobile/core/auth/secure_kv_store.dart';
@@ -95,6 +99,7 @@ Future<void> setupServiceLocator() async {
   getIt.registerSingleton<SystemRepository>(SystemRepository(dio));
   getIt.registerSingleton<IamRepository>(IamRepository(dio));
   getIt.registerSingleton<DeviceRepository>(DeviceRepository(dio));
+  getIt.registerSingleton<PlanRepository>(PlanRepository(dio));
 
   // Route-scoped Cubit factories
   getIt.registerFactory<OnboardingCubit>(
@@ -122,5 +127,9 @@ Future<void> setupServiceLocator() async {
   );
 
   await authSessionCubit.bootstrap();
+  final planCubit = PlanCubit(getIt(), authSessionCubit);
+  getIt.registerSingleton<PlanCubit>(planCubit);
+  unawaited(planCubit.refresh());
+  sessionEvents.planChanged.listen((_) => planCubit.refresh(withUsage: true));
   sessionEvents.start();
 }

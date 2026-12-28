@@ -85,12 +85,12 @@ class AuthDpopInterceptor extends QueuedInterceptorsWrapper {
         if (code == 400 || code == 401 || code == 403) {
           await onSessionExpired();
         }
-        handler.next(err);
+        await _retryAsGuest(err, handler);
         return;
       }
       if (accessToken == null) {
         await onSessionExpired();
-        handler.next(err);
+        await _retryAsGuest(err, handler);
         return;
       }
     }
@@ -104,6 +104,30 @@ class AuthDpopInterceptor extends QueuedInterceptorsWrapper {
       handler.resolve(await refreshDio.fetch<dynamic>(retry));
     } on DioException catch (e) {
       handler.next(e);
+    }
+  }
+
+  /// Không làm mới được token thì xem như khách: phần công khai vẫn mở được, phần
+  /// riêng vẫn bị từ chối như cũ.
+  Future<void> _retryAsGuest(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final request = err.requestOptions;
+    if (request.method != 'GET' ||
+        !request.headers.containsKey('Authorization')) {
+      handler.next(err);
+      return;
+    }
+    final headers = {...request.headers}
+      ..remove('Authorization')
+      ..remove('DPoP');
+    try {
+      handler.resolve(
+        await refreshDio.fetch<dynamic>(request.copyWith(headers: headers)),
+      );
+    } on DioException {
+      handler.next(err);
     }
   }
 

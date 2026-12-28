@@ -104,6 +104,11 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               _Menu([
                 (
+                  icon: CupertinoIcons.star_circle,
+                  label: l10n.plansTitle,
+                  onTap: () => context.push(AppRouter.plans),
+                ),
+                (
                   icon: CupertinoIcons.briefcase,
                   label: l10n.portfolioTitle,
                   onTap: () => context.push(AppRouter.portfolio),
@@ -188,6 +193,11 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               _Menu([
+                (
+                  icon: CupertinoIcons.star_circle,
+                  label: l10n.plansTitle,
+                  onTap: () => context.push(AppRouter.plans),
+                ),
                 (
                   icon: CupertinoIcons.book,
                   label: l10n.learnTitle,

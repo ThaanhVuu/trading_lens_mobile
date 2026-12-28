@@ -136,6 +136,7 @@ class _TradeFormState extends State<TradeForm> {
         AsOfDateChip(
           date: _date,
           emptyLabel: l10n.portfolioToday,
+          limitedByPlan: false,
           onChanged: (v) => setState(() => _date = v),
         ),
         const SizedBox(height: AppSpacing.sm),

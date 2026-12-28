@@ -29,6 +29,9 @@ class NeuAlertDialog extends StatelessWidget {
     required this.buttonText,
     required this.onPressed,
     this.icon = CupertinoIcons.exclamationmark_circle,
+    this.iconColor,
+    this.secondaryText,
+    this.onSecondary,
   });
 
   final String title;
@@ -39,6 +42,13 @@ class NeuAlertDialog extends StatelessWidget {
   final VoidCallback onPressed;
 
   final IconData icon;
+
+  /// Bỏ trống là màu báo lỗi.
+  final Color? iconColor;
+
+  /// Nút phụ dạng chữ ở dưới, bỏ trống thì không có.
+  final String? secondaryText;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +79,7 @@ class NeuAlertDialog extends StatelessWidget {
                 width: 60,
                 height: 60,
                 radius: AppRadius.pill,
-                child: Icon(icon, size: 26, color: palette.danger),
+                child: Icon(icon, size: 26, color: iconColor ?? palette.danger),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
@@ -108,6 +118,18 @@ class NeuAlertDialog extends StatelessWidget {
                   ),
                 ),
               ),
+              if (secondaryText != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                CupertinoButton(
+                  onPressed: onSecondary,
+                  child: Text(
+                    secondaryText!,
+                    style: AppTextStyles.label.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

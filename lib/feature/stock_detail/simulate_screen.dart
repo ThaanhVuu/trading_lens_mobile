@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/chip_scroller.dart';
 
@@ -178,8 +179,7 @@ class _SimulateScreenState extends State<SimulateScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             if (_loading) const NeuSkeleton(height: 220),
-            if (_error != null)
-              NeuErrorView(message: l10n.apiError(_error!), onRetry: _load),
+            if (_error != null) ApiErrorView(errorKey: _error!, onRetry: _load),
             if (sim != null) ...[
               _result(context, sim),
               const SizedBox(height: AppSpacing.lg),

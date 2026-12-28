@@ -1275,7 +1275,7 @@ abstract class AppLocalizations {
   /// Translated error messages keyed by backend error code.
   ///
   /// In en, this message translates to:
-  /// **'{code, select, auth_too_many_attempts{Too many attempts. Wait a while and try again.} auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} permission_group_has_children{This group still has child groups. Delete them first.} permission_group_default_undeletable{New accounts join this group, so it cannot be deleted.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} market_assistant_limit{No questions left today. Please come back tomorrow.} market_assistant_busy{The assistant is busy. Please try again in a minute.} market_assistant_unavailable{The assistant is not available. Please try again later.} market_portfolio_not_enough_shares{Not enough shares to sell on that date.} market_symbol_data_not_found{No price data for this symbol.} market_theme_label_invalid{The theme needs a name of at most 60 characters.} market_theme_source_invalid{Enter a source name and a link starting with https://} market_theme_symbols_invalid{A theme needs 1 to 100 symbols.} market_theme_symbols_unknown{Some symbols are not listed.} market_theme_existed{A group with this name already exists.} market_symbol_invalid{Invalid symbol.} market_group_not_found{This group no longer exists.} other{Something went wrong. Please try again.}}'**
+  /// **'{code, select, auth_too_many_attempts{Too many attempts. Wait a while and try again.} auth_invalid_credentials{Incorrect username, email or password.} auth_dpop_proof_required{Device verification failed. Please try again.} common_required{Some required information is missing. Please try again.} common_not_found{Requested data was not found.} common_forbidden{You do not have permission for this action.} common_unauthorized{Your session expired. Please sign in again.} common_conflict{Data conflict occurred. Please refresh and try again.} network{Unable to connect. Please check your connection and try again.} permission_code_invalid{Use MODULE_RESOURCE_ACTION for the permission code.} permission_code_too_long{The permission code is too long.} permission_group_family_tree_invalid{The parent must be the last group in the ancestor list.} permission_group_not_a_subset{You can only assign permissions held by the parent group.} permission_group_expired{This permission group has expired.} permission_group_parent_null{Select a parent group.} permission_group_parent_locked{The parent group is locked.} permission_group_has_children{This group still has child groups. Delete them first.} permission_group_default_undeletable{New accounts join this group, so it cannot be deleted.} user_email_empty{Enter your email address.} user_email_invalid{Enter a valid email address.} user_email_immutable{Email cannot be changed while unique emails are required.} user_email_existed{This email address is already registered.} user_username_empty{Enter your username.} user_username_invalid{Use 3–50 letters, digits, dots, underscores or hyphens for your username.} user_username_existed{This username is already taken.} user_password_invalid{Use 8–72 characters including uppercase and lowercase letters, a number and a special character.} user_current_password_invalid{The current password is incorrect.} ml_job_running{A job is already running.} ml_unavailable{The ML service is not responding.} auth_otp_format{Enter the six-digit code.} auth_otp_invalid{Incorrect code. Please try again.} auth_otp_expired{This code has expired or is no longer valid. Request a new code.} auth_otp_attempts_exceeded{Too many incorrect attempts. Request a new code.} auth_selection_invalid{The account selection is no longer valid. Sign in again.} auth_session_invalid{Your session is no longer valid. Sign in again.} common_too_many_requests{Too many requests. Please wait before trying again.} common_validation_failed{Check the information you entered and try again.} common_conflict_detail{This information is already in use.} common_bad_request{Check the information you entered and try again.} common_internal_error{Server error. Please try again later.} common_service_unavailable{The service is temporarily unavailable.} common_stale_data{Data has changed. Refresh and try again.} market_assistant_limit{No questions left today. Please come back tomorrow.} market_assistant_busy{The assistant is busy. Please try again in a minute.} market_assistant_unavailable{The assistant is not available. Please try again later.} market_portfolio_not_enough_shares{Not enough shares to sell on that date.} market_symbol_data_not_found{No price data for this symbol.} market_theme_label_invalid{The theme needs a name of at most 60 characters.} market_theme_source_invalid{Enter a source name and a link starting with https://} market_theme_symbols_invalid{A theme needs 1 to 100 symbols.} market_theme_symbols_unknown{Some symbols are not listed.} market_theme_existed{A group with this name already exists.} market_symbol_invalid{Invalid symbol.} market_group_not_found{This group no longer exists.} market_plan_feature{Your plan does not include this feature.} market_plan_history{Your plan does not go back that far.} market_plan_watchlist_limit{You are following as many symbols as your plan allows.} market_plan_alert_limit{You have as many active alerts as your plan allows. Pause one or upgrade to add more.} market_plan_alert_repeat{Your plan does not allow alerts to repeat that often.} market_plan_indicator_limit{You are showing as many indicators as your plan allows. Turn one off or upgrade to add more.} plan_input_invalid{Some fields are not valid. Check the plan again.} plan_name_existed{A plan with this name already exists.} plan_changed{Someone else just changed this plan. Open it again.} plan_default_required{The default plan cannot be turned off or deleted.} plan_in_use{People have used this plan, so it cannot be deleted. Stop selling it instead.} plan_not_available{This plan is no longer sold for that period.} plan_request_pending{You already have a request waiting.} plan_request_closed{This request has already been handled.} plan_trial_used{Each account gets one trial.} other{Something went wrong. Please try again.}}'**
   String apiError(String code);
 
   /// No description provided for @rankingTitle.
@@ -4829,6 +4829,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location unknown'**
   String get devicesNoPlace;
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get plansTitle;
+
+  /// No description provided for @planYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get planYours;
+
+  /// No description provided for @planStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin, no limits'**
+  String get planStaff;
+
+  /// No description provided for @planUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String planUntil(String date);
+
+  /// No description provided for @planTrialUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial until {date}'**
+  String planTrialUntil(String date);
+
+  /// No description provided for @planPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval: {plan}, {duration}'**
+  String planPending(String plan, String duration);
+
+  /// No description provided for @planInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get planInUse;
+
+  /// No description provided for @planSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get planSubscribe;
+
+  /// No description provided for @planRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get planRenew;
+
+  /// No description provided for @planTryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Try for {days} days'**
+  String planTryDays(int days);
+
+  /// No description provided for @planTrialStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {days}-day trial starts now.'**
+  String planTrialStarted(int days);
+
+  /// No description provided for @planRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. You will get an email once it is approved, and the plan starts right away.'**
+  String get planRequested;
+
+  /// No description provided for @planCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled.'**
+  String get planCancelled;
+
+  /// No description provided for @planPaymentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no in-app payment yet. Subscribe sends a request that an admin reviews. Renewing early adds to the days you have left.'**
+  String get planPaymentNote;
+
+  /// No description provided for @planSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get planSeeAll;
+
+  /// No description provided for @planLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade needed'**
+  String get planLimitTitle;
+
+  /// No description provided for @planNoVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sold for this period'**
+  String get planNoVariant;
+
+  /// No description provided for @planPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {price}/month'**
+  String planPerMonth(String price);
+
+  /// No description provided for @planMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String planMonths(int count);
+
+  /// No description provided for @planYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String planYears(int count);
+
+  /// No description provided for @planDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String planDays(int count);
+
+  /// No description provided for @planUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get planUnlimited;
+
+  /// No description provided for @planHistoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get planHistoryAll;
+
+  /// No description provided for @planLimitHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Price history'**
+  String get planLimitHistory;
+
+  /// No description provided for @planLimitIndicators.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicators at once'**
+  String get planLimitIndicators;
+
+  /// No description provided for @planLimitWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watched symbols'**
+  String get planLimitWatchlist;
+
+  /// No description provided for @planLimitAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Active alerts'**
+  String get planLimitAlerts;
+
+  /// No description provided for @planLimitRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts repeat after'**
+  String get planLimitRepeat;
+
+  /// No description provided for @planLimitAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'AI questions a day'**
+  String get planLimitAssistant;
+
+  /// No description provided for @planFeatureRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock ranking'**
+  String get planFeatureRanking;
+
+  /// No description provided for @planFeatureForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Price forecast'**
+  String get planFeatureForecast;
+
+  /// No description provided for @planFeatureBacktest.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtesting'**
+  String get planFeatureBacktest;
+
+  /// No description provided for @alertRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat while the conditions still hold'**
+  String get alertRepeat;
+
+  /// No description provided for @alertRepeatOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get alertRepeatOnce;
+
+  /// No description provided for @alertRepeatHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String alertRepeatHours(int hours);
+
+  /// No description provided for @alertRepeatsEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'repeats after {hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String alertRepeatsEvery(int hours);
 }
 
 class _AppLocalizationsDelegate

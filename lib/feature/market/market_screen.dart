@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
@@ -290,8 +291,8 @@ class _BoardSection extends StatelessWidget {
           const NeuSkeleton(height: 300)
         else if (state.status == RequestStatus.failure &&
             state.boardRows.isEmpty)
-          NeuErrorView(
-            message: l10n.apiError(state.errorKey ?? 'unknown'),
+          ApiErrorView(
+            errorKey: state.errorKey ?? 'unknown',
             onRetry: () => cubit.loadBoard(reset: true),
           )
         else if (state.boardRows.isEmpty &&

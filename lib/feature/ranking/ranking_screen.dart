@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
@@ -95,8 +96,8 @@ class RankingScreen extends StatelessWidget {
                 if (state.status == RequestStatus.loading)
                   const NeuSkeleton(height: 180)
                 else if (state.status == RequestStatus.failure)
-                  NeuErrorView(
-                    message: l10n.apiError(state.errorKey ?? 'unknown'),
+                  ApiErrorView(
+                    errorKey: state.errorKey ?? 'unknown',
                     onRetry: () => cubit.load(signedIn: state.signedIn),
                   )
                 else if (model == null)

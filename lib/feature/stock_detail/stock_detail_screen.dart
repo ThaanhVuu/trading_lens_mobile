@@ -1,3 +1,5 @@
+import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/hint/market_term.dart';
 import 'package:byte_trading_mobile/core/widget/hint/term_hint.dart';
@@ -101,8 +103,8 @@ class StockDetailScreen extends StatelessWidget {
               );
             }
             if (state.status == RequestStatus.failure && state.detail == null) {
-              return NeuErrorView(
-                message: l10n.apiError(state.errorKey ?? 'unknown'),
+              return ApiErrorView(
+                errorKey: state.errorKey ?? 'unknown',
                 onRetry: cubit.loadInitial,
               );
             }
@@ -385,7 +387,8 @@ class StockDetailScreen extends StatelessWidget {
                               label: name,
                               height: 28,
                               selected: state.activeIndicators.contains(name),
-                              onTap: () => cubit.toggleIndicator(name),
+                              onTap: () =>
+                                  _toggleIndicator(context, cubit, name),
                             ),
                         ],
                       ),
@@ -926,4 +929,28 @@ class _SessionsTab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Gói giới hạn số chỉ báo bật cùng lúc. Đổi qua lại giữa các chỉ báo khung phụ
+/// không tính là bật thêm.
+void _toggleIndicator(
+  BuildContext context,
+  StockDetailCubit cubit,
+  String name,
+) {
+  final active = cubit.state.activeIndicators;
+  final limit = PlanCubit.instance?.state.limits?.indicators;
+  final oscillator = StockDetailCubit.oscillators.contains(name);
+  final kept = active.where(
+    (n) => !oscillator || !StockDetailCubit.oscillators.contains(n),
+  );
+  if (!active.contains(name) && limit != null && kept.length >= limit) {
+    showApiErrorDialog(
+      context,
+      title: context.l10n.planLimitTitle,
+      errorKey: 'market_plan_indicator_limit',
+    );
+    return;
+  }
+  cubit.toggleIndicator(name);
 }

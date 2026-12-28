@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_bottom_sheet.dart';
 import 'package:byte_trading_mobile/core/widget/market/as_of_date_chip.dart';
@@ -352,7 +353,7 @@ class _BacktestScreenState extends State<BacktestScreen> {
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.md),
-              NeuErrorView(message: l10n.apiError(_error!), onRetry: _run),
+              ApiErrorView(errorKey: _error!, onRetry: _run),
             ],
             if (_result != null) ...[
               const SizedBox(height: AppSpacing.md),

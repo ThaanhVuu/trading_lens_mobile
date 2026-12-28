@@ -1,3 +1,7 @@
+import 'package:byte_trading_mobile/feature/admin/plans/admin_plans_screen.dart';
+import 'package:byte_trading_mobile/feature/plan/plans_screen.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_repository.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
 import 'package:byte_trading_mobile/feature/handbook/handbook_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/simulate_screen.dart';
 import 'package:byte_trading_mobile/feature/stock_detail/stock_detail_repository.dart';
@@ -73,6 +77,7 @@ abstract final class AppRouter {
   static const handbook = '/handbook';
   static const digest = '/digest';
   static const learn = '/learn';
+  static const plans = '/plans';
   static String lesson(String name) => '$learn/$name';
   static String assistantFor(String symbol) => '$assistant?symbol=$symbol';
 
@@ -80,6 +85,7 @@ abstract final class AppRouter {
   static const adminSync = '/admin/sync';
   static const adminIam = '/admin/iam';
   static const adminThemes = '/admin/themes';
+  static const adminPlans = '/admin/plans';
 }
 
 GoRouter createRouter() {
@@ -208,6 +214,18 @@ GoRouter createRouter() {
       ),
 
       // Detail Push Routes
+      GoRoute(
+        path: AppRouter.plans,
+        builder: (context, state) => PlansScreen(cubit: getIt<PlanCubit>()),
+      ),
+      GoRoute(
+        path: AppRouter.adminPlans,
+        builder: (context, state) => AdminPlansScreen(
+          repository: getIt<PlanRepository>(),
+          canEdit: authSession.state.user?.canManagePlans ?? false,
+          canApprove: authSession.state.user?.canManageSubscriptions ?? false,
+        ),
+      ),
       GoRoute(
         path: AppRouter.adminThemes,
         builder: (context, state) =>

@@ -1,4 +1,5 @@
 import 'package:byte_trading_mobile/core/http/api_endpoint.dart';
+import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:dio/dio.dart';
 
 double? _num(Object? v) => (v as num?)?.toDouble();
@@ -208,10 +209,14 @@ class ForecastRepository {
   final Dio _dio;
 
   Future<Forecast> fetchForecast(String code) async {
-    final res = await _dio.get<Map<String, dynamic>>(
-      ApiEndpoints.stockForecast(code.toUpperCase()),
-    );
-    return Forecast.fromJson(res.data ?? const {});
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.stockForecast(code.toUpperCase()),
+      );
+      return Forecast.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
   }
 
   /// [market] là `stock` hoặc `crypto`.
