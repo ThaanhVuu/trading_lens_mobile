@@ -10,6 +10,9 @@ enum AppStyle {
 
   /// Nút kính mờ dày có gờ nổi, thẻ kính trong, trên nền xám.
   frost,
+
+  /// Kính trong mép bẻ cong nền phía sau, như iOS. Bố cục y hệt [glass].
+  lens,
 }
 
 /// Cho cây widget bên dưới biết đang dùng kiểu nào. Không có thì là neumorphism.

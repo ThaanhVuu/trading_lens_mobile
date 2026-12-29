@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/lens/lens_ground.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
@@ -65,6 +66,7 @@ class AppScaffold extends StatelessWidget {
               ],
             ),
     );
+    if (context.isLens) return LensGround(child: page);
     return context.isFrost
         ? FrostGround(child: page)
         : GlassBackground(child: page);

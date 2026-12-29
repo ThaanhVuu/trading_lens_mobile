@@ -28,7 +28,12 @@ class NeuChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     if (context.isFrost) return _frost(context);
-    final fg = selected
+    // Liquid Glass 2: chip đang chọn là kính nhuộm màu nhấn. Chip có màu riêng giữ kiểu
+    // lõm để màu chữ vẫn là màu của nó.
+    final filled = context.isLens && selected && activeColor == null;
+    final fg = filled
+        ? palette.onAccent
+        : selected
         ? (activeColor ?? palette.accent)
         : palette.textSecondary;
 
@@ -42,7 +47,7 @@ class NeuChip extends StatelessWidget {
     );
 
     return _tappable(
-      selected
+      selected && !filled
           ? NeuInset(
               height: height,
               depth: 3,
@@ -52,6 +57,7 @@ class NeuChip extends StatelessWidget {
             )
           : NeuBox(
               height: height,
+              color: filled ? palette.accent : null,
               depth: 3,
               radius: AppRadius.pill,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

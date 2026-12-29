@@ -79,8 +79,11 @@ class LiquidTabBar extends StatelessWidget {
             children: [
               // Nền bầu dục của mục đang chọn, trượt theo `currentIndex`.
               AnimatedAlign(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOutCubic,
+                duration: Duration(milliseconds: context.isLens ? 420 : 250),
+                // Liquid Glass 2: trượt quá một chút rồi về, như iOS.
+                curve: context.isLens
+                    ? const Cubic(0.3, 1.35, 0.5, 1)
+                    : Curves.easeOutCubic,
                 alignment: Alignment(
                   -1 + 2 * currentIndex / (items.length - 1),
                   0,

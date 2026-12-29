@@ -415,6 +415,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStyleFrost => 'Raised glass';
 
   @override
+  String get profileStyleLens => 'Liquid Glass 2';
+
+  @override
   String get profileAppearance => 'Light / dark';
 
   @override

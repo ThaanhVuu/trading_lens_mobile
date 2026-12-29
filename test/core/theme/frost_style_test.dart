@@ -116,7 +116,7 @@ void main() {
     await AppSettingsCubit(prefs).setStyle(AppStyle.frost);
     expect(AppSettingsCubit(prefs).state.style, AppStyle.frost);
     await prefs.setString('app_style', 'something-else');
-    expect(AppSettingsCubit(prefs).state.style, AppStyle.neumorphic);
+    expect(AppSettingsCubit(prefs).state.style, AppStyle.glass);
   });
 
   testWidgets('the tab bar fits long labels, large text and small screens', (

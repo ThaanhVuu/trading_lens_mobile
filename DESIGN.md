@@ -217,7 +217,11 @@ dưới mức 3:1 của mục 9, nên đây không phải thiết kế cuối.)
 - Nội dung do AI viết (bản tin, nhận xét danh mục) luôn có dòng nói rõ là AI viết và không phải khuyến nghị.
 
 ### 5.5c Kiểu giao diện
-- Hai kiểu, chọn ở trang Cá nhân: `neumorphic` (mặc định) và `glass`. Sáng/tối chọn riêng.
+- Bốn kiểu, chọn ở trang Cá nhân: `glass` (mặc định), `neumorphic`, `frost` và `lens` (Liquid Glass 2).
+  Sáng/tối chọn riêng.
+- `lens` có bố cục y hệt `glass` (có test so từng vị trí), chỉ khác mặt kính: `LensGlass` bẻ cong nền ở mép
+  bằng `shaders/lens_surface.frag`. Kính lấy từ ảnh nền dựng sẵn của `LensGround`, không dùng `BackdropFilter`
+  cho từng thẻ. Trong hộp thoại và bottom sheet không có nền này nên kính vẽ kiểu đơn giản.
 - Màn hình dùng `AppScaffold`; thẻ, nút, rãnh dùng `Neu*` như thường, các widget này tự vẽ theo kiểu đang
   chọn. Không viết nhánh riêng trong màn hình; màu lấy từ `context.palette` và `context.market`.
 - Thẻ kính không dùng `BackdropFilter` (tốn máy, nền vốn đã mượt). Chỉ thanh tab, hộp thoại và bottom sheet

@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/lens/lens_glass.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
@@ -123,6 +124,21 @@ class _NeuPressableState extends State<NeuPressable> {
               );
 
               if (context.isFrost) return _frost(context, t, content);
+              if (context.isLens) {
+                // Kính phồng lên và sáng thêm khi ấn, như nút của iOS.
+                return Transform.scale(
+                  scale: 1 + (widget.card ? 0.012 : 0.035) * t,
+                  child: LensGlass(
+                    radius: widget.radius,
+                    color: widget.fill,
+                    lift:
+                        (widget.card || widget.fill != null ? 0 : 0.06) +
+                        0.08 * t,
+                    depth: widget.depth,
+                    child: content,
+                  ),
+                );
+              }
 
               final fill = widget.fill;
               if (fill != null) {

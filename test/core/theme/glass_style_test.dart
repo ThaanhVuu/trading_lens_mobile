@@ -62,9 +62,9 @@ void main() {
   test('the chosen style is remembered', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    expect(AppSettingsCubit(prefs).state.style, AppStyle.neumorphic);
-    await AppSettingsCubit(prefs).setStyle(AppStyle.glass);
     expect(AppSettingsCubit(prefs).state.style, AppStyle.glass);
+    await AppSettingsCubit(prefs).setStyle(AppStyle.neumorphic);
+    expect(AppSettingsCubit(prefs).state.style, AppStyle.neumorphic);
   });
 
   test('navigation bars pick readable status bar icons', () {

@@ -16,8 +16,11 @@ extension AppThemeContext on BuildContext {
   AppPalette get palette =>
       AppPalette.of(AppStyleScope.of(this), CupertinoTheme.brightnessOf(this));
 
-  /// Đang dùng kiểu kính (liquid glass) thay cho neumorphism.
-  bool get isGlass => AppStyleScope.of(this) == AppStyle.glass;
+  /// Đang dùng một trong hai kiểu kính trong (Liquid Glass 1 và 2).
+  bool get isGlass => AppStyleScope.of(this) == AppStyle.glass || isLens;
+
+  /// Đang dùng Liquid Glass 2: như [isGlass] nhưng mép kính bẻ cong nền.
+  bool get isLens => AppStyleScope.of(this) == AppStyle.lens;
 
   /// Đang dùng kiểu kính mờ có gờ nổi.
   bool get isFrost => AppStyleScope.of(this) == AppStyle.frost;
@@ -43,7 +46,8 @@ extension AppThemeContext on BuildContext {
   /// Màu thị trường: `context.market.up`.
   MarketColors get market => switch (AppStyleScope.of(this)) {
     AppStyle.neumorphic => _isDark ? MarketColors.dark : MarketColors.light,
-    AppStyle.glass => _isDark ? MarketColors.glassDark : MarketColors.light,
+    AppStyle.glass ||
+    AppStyle.lens => _isDark ? MarketColors.glassDark : MarketColors.light,
     AppStyle.frost =>
       _isDark ? MarketColors.frostDark : MarketColors.frostLight,
   };

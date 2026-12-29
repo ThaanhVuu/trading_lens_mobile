@@ -10,7 +10,7 @@ class AppSettingsState extends Equatable {
   const AppSettingsState({
     this.themePreference = AppThemePreference.dark,
     this.localeCode = 'vi',
-    this.style = AppStyle.neumorphic,
+    this.style = AppStyle.glass,
   });
 
   final AppThemePreference themePreference;
@@ -49,7 +49,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           localeCode: _prefs.getString(_localeKey) ?? 'vi',
           style:
               AppStyle.values.asNameMap()[_prefs.getString(_styleKey)] ??
-              AppStyle.neumorphic,
+              AppStyle.glass,
         ),
       );
 

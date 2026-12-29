@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+import 'package:byte_trading_mobile/core/widget/lens/lens_ground.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
 import 'package:byte_trading_mobile/feature/admin/status_text.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_inset.dart';
@@ -220,27 +222,32 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      for (final (i, style) in AppStyle.values.indexed) ...[
-                        if (i > 0) const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: _StyleOption(
-                            style: style,
-                            label: switch (style) {
-                              AppStyle.neumorphic => l10n.profileStyleNeu,
-                              AppStyle.glass => l10n.profileStyleGlass,
-                              AppStyle.frost => l10n.profileStyleFrost,
-                            },
-                            selected: style == settingsState.style,
-                            onTap: () => context
-                                .read<AppSettingsCubit>()
-                                .setStyle(style),
+                  for (final (i, pair)
+                      in AppStyle.values.slices(2).indexed) ...[
+                    if (i > 0) const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        for (final (j, style) in pair.indexed) ...[
+                          if (j > 0) const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: _StyleOption(
+                              style: style,
+                              label: switch (style) {
+                                AppStyle.neumorphic => l10n.profileStyleNeu,
+                                AppStyle.glass => l10n.profileStyleGlass,
+                                AppStyle.frost => l10n.profileStyleFrost,
+                                AppStyle.lens => l10n.profileStyleLens,
+                              },
+                              selected: style == settingsState.style,
+                              onTap: () => context
+                                  .read<AppSettingsCubit>()
+                                  .setStyle(style),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     l10n.profileAppearance,
@@ -518,6 +525,7 @@ class _StylePreview extends StatelessWidget {
       ),
     );
     if (context.isFrost) return FrostGround(child: content);
+    if (context.isLens) return LensGround(child: content);
     return context.isGlass
         ? GlassBackground(child: content)
         : ColoredBox(color: palette.background, child: content);

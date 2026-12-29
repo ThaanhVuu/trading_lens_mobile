@@ -96,6 +96,7 @@ class AppPalette {
     return switch (style) {
       AppStyle.neumorphic => isDark ? dark : light,
       AppStyle.glass => isDark ? glassDark : glassLight,
+      AppStyle.lens => isDark ? lensDark : lensLight,
       AppStyle.frost => isDark ? frostDark : frostLight,
     };
   }
@@ -186,6 +187,61 @@ class AppPalette {
       Color(0xFFCFE0FF),
       Color(0xFFDDF3F0),
       Color(0xFFE9DBFF),
+    ],
+  );
+
+  /// Liquid Glass 2, bản tối. [surface] là màu phủ lên kính, [glassBackdrop] là màu nền
+  /// rồi màu các dải uốn phía sau.
+  static const lensDark = AppPalette(
+    background: Color(0x00000000),
+    surface: Color(0x80141417),
+    surfaceElevated: Color(0xD91D1D22),
+    outline: Color(0xFF454A57),
+    shadowLight: Color(0xBFFFFFFF),
+    shadowDark: Color(0x66000000),
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFD0D3DB),
+    accent: Color(0xFF94C8FF),
+    onAccent: Color(0xFF071525),
+    danger: Color(0xFFFF9C95),
+    statusSuccess: Color(0xFF34D27A),
+    statusWarning: Color(0xFFF5C542),
+    statusInfo: Color(0xFF94C8FF),
+    glassSunken: Color(0x40000000),
+    glassBackdrop: [
+      Color(0xFF1A2340),
+      Color(0xFF0F1220),
+      Color(0xFF2B4275),
+      Color(0xFF4A2F63),
+      Color(0xFF1C4A61),
+      Color(0xFF6A3A3E),
+    ],
+  );
+
+  /// Liquid Glass 2, bản sáng.
+  static const lensLight = AppPalette(
+    background: Color(0x00FFFFFF),
+    surface: Color(0x80FFFFFF),
+    surfaceElevated: Color(0xE6FAFAFC),
+    outline: Color(0xFFBFC7D6),
+    shadowLight: Color(0xE6FFFFFF),
+    shadowDark: Color(0x33203050),
+    textPrimary: Color(0xFF0E1320),
+    textSecondary: Color(0xFF3B4254),
+    accent: Color(0xFF0A4CB0),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFAB1717),
+    statusSuccess: Color(0xFF0B6B34),
+    statusWarning: Color(0xFF8F4207),
+    statusInfo: Color(0xFF1D4ED8),
+    glassSunken: Color(0x14203050),
+    glassBackdrop: [
+      Color(0xFFE4ECFB),
+      Color(0xFFF6F8FD),
+      Color(0xFFC3D8FC),
+      Color(0xFFDDD2FA),
+      Color(0xFFBFE6EC),
+      Color(0xFFFAD3C6),
     ],
   );
 

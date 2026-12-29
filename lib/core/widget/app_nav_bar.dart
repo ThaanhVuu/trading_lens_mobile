@@ -1,3 +1,4 @@
+import 'package:byte_trading_mobile/core/widget/lens/lens_glass.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
@@ -46,6 +47,26 @@ class AppNavigationBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    if (context.isLens) {
+      return CupertinoNavigationBar(
+        leading: ModalRoute.of(context)?.canPop ?? false
+            ? NavIconButton(
+                icon: CupertinoIcons.back,
+                color: context.palette.textPrimary,
+                label: CupertinoLocalizations.of(context).backButtonLabel,
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            : null,
+        middle: this.middle,
+        trailing: trailing,
+        backgroundColor: backgroundColor,
+        border: border,
+        // Không thì lúc chuyển màn nút bay trên lớp phủ, mất nền để bẻ cong.
+        transitionBetweenRoutes: false,
+        // Nền có mép rõ, thanh tiêu đề mà làm mờ thì lộ ra một vệt nhoè.
+        enableBackgroundFilterBlur: false,
+      );
+    }
     if (!context.isFrost) return _bar;
 
     final middle = this.middle;
@@ -111,6 +132,9 @@ class NavIconButton extends StatelessWidget {
   /// Chỉ dùng ở các kiểu không có nút tròn.
   final EdgeInsetsGeometry padding;
 
+  /// Vừa trong thanh tiêu đề cao 44, vùng chạm vẫn đủ 44.
+  static const double _lensSize = 36;
+
   @override
   Widget build(BuildContext context) {
     final image = Icon(
@@ -123,7 +147,17 @@ class NavIconButton extends StatelessWidget {
       return CupertinoButton(
         padding: padding,
         onPressed: onPressed,
-        child: image,
+        child: context.isLens
+            ? LensGlass(
+                radius: _lensSize / 2,
+                lift: 0.06,
+                depth: 3,
+                child: SizedBox.square(
+                  dimension: _lensSize,
+                  child: Center(child: image),
+                ),
+              )
+            : image,
       );
     }
     return NeuPressable(
