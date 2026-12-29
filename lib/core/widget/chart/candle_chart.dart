@@ -157,8 +157,8 @@ class IndicatorPaneSeries {
   final List<double> guideLevels;
 }
 
-/// Phần của đường ngắm đang được kéo: cả hai, riêng nhãn giá hoặc riêng nhãn ngày.
-enum _Grab { both, price, time }
+/// Chỗ đang được kéo. Nhãn giá chỉ đổi giá; dấu cộng và nhãn ngày chỉ đổi nến.
+enum _Grab { cross, price, time }
 
 /// Nhận kéo ngay khi chạm, để trang phía sau không giành lấy thao tác mà cuộn.
 class _EagerDrag extends PanGestureRecognizer {
@@ -203,13 +203,17 @@ class _CandleChartState extends State<CandleChart> {
   /// Nến đang chọn, nhớ theo thời gian để kéo hay phóng vẫn đúng nến đó.
   DateTime? _selected;
 
-  /// Độ cao ngón tay, cho đường giá ngang; null thì đường nằm ở giá đóng cửa.
+  /// Độ cao đường giá khi kéo nhãn giá; null thì đường nằm ở giá đóng cửa, tức đỉnh
+  /// thân nến xanh hoặc đáy thân nến đỏ. Đổi nến là về null.
   double? _crossY;
 
   /// Vị trí đường ngắm và ngón tay lúc bắt đầu kéo.
   Offset _dragCross = Offset.zero;
   Offset _dragFinger = Offset.zero;
   bool _dragged = false;
+
+  /// Mỗi lúc chỉ kéo được một chỗ, ngón thứ hai chạm vào thì bỏ qua.
+  _Grab? _grabbing;
 
   @override
   void didUpdateWidget(covariant CandleChart oldWidget) {
@@ -236,18 +240,17 @@ class _CandleChartState extends State<CandleChart> {
   }
 
   void _selectAt(
-    Offset position,
+    double dx,
     double chartW,
     List<ChartBar> visible, {
     bool toggle = false,
   }) {
-    final dx = position.dx;
     if (dx < 0 || dx > chartW) return;
     final step = chartW / visible.length;
     final time = visible[(dx / step).floor().clamp(0, visible.length - 1)].time;
     setState(() {
       _selected = toggle && _selected == time ? null : time;
-      _crossY = position.dy;
+      _crossY = null;
     });
   }
 
@@ -268,30 +271,36 @@ class _CandleChartState extends State<CandleChart> {
           _EagerDrag.new,
           (drag) => drag
             ..onStart = (d) {
+              if (_grabbing != null) return;
+              _grabbing = grab;
               _dragCross = cross;
               _dragFinger = d.globalPosition;
               _dragged = false;
               HapticFeedback.selectionClick();
             }
             ..onUpdate = (d) {
+              if (_grabbing != grab) return;
               final moved = d.globalPosition - _dragFinger;
               if (!_dragged && moved.distance < 4) return;
               _dragged = true;
               final to = _dragCross + moved;
-              _selectAt(
-                Offset(
-                  grab == _Grab.price ? _dragCross.dx : to.dx.clamp(0, chartW),
-                  grab == _Grab.time ? _dragCross.dy : to.dy,
-                ),
-                chartW,
-                visible,
-              );
+              if (grab == _Grab.price) {
+                setState(() => _crossY = to.dy);
+              } else {
+                _selectAt(to.dx.clamp(0, chartW), chartW, visible);
+              }
             }
             ..onEnd = (d) {
+              if (_grabbing != grab) return;
+              _grabbing = null;
               // Chạm mà không kéo thì vẫn là chọn hoặc bỏ chọn nến.
-              if (_dragged || grab != _Grab.both) return;
-              final box = area.topLeft + _tapInHandle;
-              _selectAt(box, chartW, visible, toggle: true);
+              if (_dragged || grab != _Grab.cross) return;
+              _selectAt(
+                area.left + _tapInHandle.dx,
+                chartW,
+                visible,
+                toggle: true,
+              );
             }
             ..onDown = (d) => _tapInHandle = d.localPosition,
         ),
@@ -305,7 +314,10 @@ class _CandleChartState extends State<CandleChart> {
     const touch = AppSizes.minTouch;
     const dateW = 150.0;
     return [
-      (_Grab.both, Rect.fromCenter(center: cross, width: touch, height: touch)),
+      (
+        _Grab.cross,
+        Rect.fromCenter(center: cross, width: touch, height: touch),
+      ),
       (
         _Grab.price,
         Rect.fromLTWH(
@@ -386,6 +398,8 @@ class _CandleChartState extends State<CandleChart> {
     final selectedLocal = found >= startIndex && found < endIndex
         ? found - startIndex
         : null;
+    // Nến đang chọn ra khỏi khung thì các chỗ kéo cũng mất theo.
+    if (selectedLocal == null) _grabbing = null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -450,17 +464,18 @@ class _CandleChartState extends State<CandleChart> {
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) => _selectAt(
-                  d.localPosition,
+                  d.localPosition.dx,
                   chartW,
                   visibleBars,
                   toggle: true,
                 ),
                 onLongPressStart: (d) =>
-                    _selectAt(d.localPosition, chartW, visibleBars),
+                    _selectAt(d.localPosition.dx, chartW, visibleBars),
                 onLongPressMoveUpdate: (d) =>
-                    _selectAt(d.localPosition, chartW, visibleBars),
+                    _selectAt(d.localPosition.dx, chartW, visibleBars),
                 onHorizontalDragStart: (_) => _dragRest = 0,
                 onHorizontalDragUpdate: (d) {
+                  if (_grabbing != null) return;
                   // Cộng dồn phần lẻ, không thì kéo chậm biểu đồ đứng im.
                   _dragRest += d.delta.dx / math.max(4, chartW / count);
                   final deltaBars = _dragRest.truncate();
@@ -930,7 +945,7 @@ class _CandleBasePainter extends CustomPainter {
       oldDelegate.palette != palette;
 }
 
-/// Đường ngắm: dọc theo nến đang chọn, ngang theo ngón tay, kèm nhãn ở hai trục.
+/// Đường ngắm: dọc theo nến đang chọn, ngang theo giá, kèm nhãn ở hai trục.
 class _CrosshairPainter extends CustomPainter {
   _CrosshairPainter({
     required this.index,
