@@ -40,12 +40,29 @@ class PlanRepository {
     return PlanUsage.fromJson(res.data ?? const {});
   });
 
-  Future<void> request(String planId, int durationDays) => _run(
-    () => _dio.post<void>(
+  /// Trả về mã đơn, để mở màn thanh toán.
+  Future<String> request(String planId, int durationDays) => _run(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
       ApiEndpoints.planRequests,
       data: {'planId': planId, 'durationDays': durationDays},
-    ),
-  );
+    );
+    return res.data?['id']?.toString() ?? '';
+  });
+
+  Future<PlanOrder> order(String id) => _run(() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '${ApiEndpoints.planRequests}/$id',
+    );
+    return PlanOrder.fromJson(res.data ?? const {});
+  });
+
+  /// Hỏi lại ngân hàng ngay; vẫn chưa thấy tiền thì máy chủ báo quản trị viên.
+  Future<PlanOrder> checkPayment(String id) => _run(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '${ApiEndpoints.planRequests}/$id/check',
+    );
+    return PlanOrder.fromJson(res.data ?? const {});
+  });
 
   Future<void> cancelRequest(String id) =>
       _run(() => _dio.delete<void>('${ApiEndpoints.planRequests}/$id'));
@@ -77,6 +94,24 @@ class PlanRepository {
     );
     return _list(res.data, PlanSubscription.fromJson);
   });
+
+  Future<List<PlanPayment>> paymentsToHandle() => _run(() async {
+    final res = await _dio.get<List<dynamic>>(ApiEndpoints.adminPlanPayments);
+    return _list(res.data, PlanPayment.fromJson);
+  });
+
+  Future<void> assignPayment(int transactionId, String orderId) => _run(
+    () => _dio.post<void>(
+      '${ApiEndpoints.adminPlanPayments}/$transactionId/assign',
+      data: {'orderId': orderId},
+    ),
+  );
+
+  Future<void> handlePayment(int transactionId) => _run(
+    () => _dio.post<void>(
+      '${ApiEndpoints.adminPlanPayments}/$transactionId/handled',
+    ),
+  );
 
   /// [action]: approve, reject hoặc end.
   Future<void> decide(String id, String action) => _run(

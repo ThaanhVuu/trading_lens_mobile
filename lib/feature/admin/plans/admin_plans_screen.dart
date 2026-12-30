@@ -43,6 +43,7 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
   late _Tab _tab = widget.canApprove ? _Tab.subscriptions : _Tab.plans;
   List<Plan>? _plans;
   List<PlanSubscription>? _subscriptions;
+  List<PlanPayment> _payments = const [];
   String? _errorKey;
   bool _busy = false;
 
@@ -60,10 +61,14 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
       final subscriptions = widget.canApprove
           ? await widget.repository.subscriptions()
           : <PlanSubscription>[];
+      final payments = widget.canApprove
+          ? await widget.repository.paymentsToHandle()
+          : <PlanPayment>[];
       if (!mounted) return;
       setState(() {
         _plans = plans;
         _subscriptions = subscriptions;
+        _payments = payments;
         _errorKey = null;
       });
     } on ApiException catch (e) {
@@ -114,10 +119,74 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
       ),
     );
     if (ok != true || !mounted) return;
+    await _send(() => widget.repository.decide(item.id, action));
+  }
+
+  Future<void> _assign(PlanPayment payment) async {
+    final orders = [
+      for (final s in _subscriptions ?? const <PlanSubscription>[])
+        if (s.status == 'PENDING') s,
+    ];
+    final order = await showCupertinoModalPopup<PlanSubscription>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: Text('Gán ${planPrice(payment.amount)} cho đơn nào?'),
+        message: Text(
+          orders.isEmpty
+              ? 'Không có đơn nào đang chờ.'
+              : 'Đủ tiền thì gói chạy ngay và khách nhận được email.',
+        ),
+        actions: [
+          for (final s in orders)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.of(ctx).pop(s),
+              child: Text(
+                '${s.username} · ${s.planName} · '
+                'cần ${planPrice(s.price - s.paid)}',
+              ),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(ctx.l10n.devicesCancel),
+        ),
+      ),
+    );
+    if (order == null || !mounted) return;
+    await _send(
+      () => widget.repository.assignPayment(payment.transactionId, order.id),
+    );
+  }
+
+  Future<void> _handled(PlanPayment payment) async {
+    final ok = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        content: Text(
+          'Đánh dấu đã xử lý ${planPrice(payment.surplus)}? App không tự '
+          'chuyển tiền, nếu cần hoàn thì hãy chuyển khoản trước.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(ctx.l10n.devicesCancel),
+          ),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Đã xử lý'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _send(() => widget.repository.handlePayment(payment.transactionId));
+  }
+
+  Future<void> _send(Future<void> Function() action) async {
     setState(() => _busy = true);
     String? error;
     try {
-      await widget.repository.decide(item.id, action);
+      await action();
     } on ApiException catch (e) {
       error = e.l10nKey;
     }
@@ -199,7 +268,7 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
 
   List<Widget> _subscriptionSections() {
     final items = _subscriptions ?? const <PlanSubscription>[];
-    if (items.isEmpty) {
+    if (items.isEmpty && _payments.isEmpty) {
       return const [
         NeuEmptyView(
           icon: CupertinoIcons.tray,
@@ -209,18 +278,28 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
     }
     final pending = items.where((s) => s.status == 'PENDING').toList();
     final running = items.where((s) => s.status != 'PENDING').toList();
+    final heading = AppTextStyles.label.copyWith(
+      color: context.palette.textSecondary,
+    );
     return [
+      if (_payments.isNotEmpty) ...[
+        Text('Tiền cần xử lý (${_payments.length})', style: heading),
+        const SizedBox(height: AppSpacing.sm),
+        for (final payment in _payments) ...[
+          _PaymentCard(
+            payment: payment,
+            onAssign: _busy ? null : () => _assign(payment),
+            onHandled: _busy ? null : () => _handled(payment),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ],
       for (final (title, list) in [
         ('Chờ duyệt (${pending.length})', pending),
         ('Đang chạy (${running.length})', running),
       ])
         if (list.isNotEmpty) ...[
-          Text(
-            title,
-            style: AppTextStyles.label.copyWith(
-              color: context.palette.textSecondary,
-            ),
-          ),
+          Text(title, style: heading),
           const SizedBox(height: AppSpacing.sm),
           for (final item in list) ...[
             _SubscriptionCard(item: item, onAction: _busy ? null : _decide),
@@ -324,21 +403,10 @@ class _SubscriptionCard extends StatelessWidget {
     final l10n = context.l10n;
     final pending = item.status == 'PENDING';
     final muted = AppTextStyles.caption.copyWith(color: palette.textSecondary);
-    Widget button(String label, String action, Color color) => Expanded(
-      child: NeuPressable(
-        height: 40,
-        radius: AppRadius.pill,
-        depth: 3,
-        fill: color == palette.accent ? color : null,
-        onPressed: onAction == null ? null : () => onAction!(item, action),
-        child: Text(
-          label,
-          style: AppTextStyles.label.copyWith(
-            color: color == palette.accent ? palette.onAccent : color,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    Widget button(String label, String action, Color color) => _CardButton(
+      label: label,
+      color: color,
+      onPressed: onAction == null ? null : () => onAction!(item, action),
     );
     return NeuSectionCard(
       child: Column(
@@ -370,6 +438,7 @@ class _SubscriptionCard extends StatelessWidget {
               item.planName,
               PlanVariant.label(l10n, item.durationDays),
               if (item.kind == 'PURCHASE') planPrice(item.price),
+              if (item.paid > 0) 'đã nhận ${planPrice(item.paid)}',
             ].join(' · '),
             style: AppTextStyles.body.copyWith(color: palette.textPrimary),
           ),
@@ -380,6 +449,13 @@ class _SubscriptionCard extends StatelessWidget {
                       'đến ${MarketFormat.date(item.endsAt?.toLocal())}',
             style: muted,
           ),
+          if (pending && item.reportedAt != null)
+            Text(
+              'Khách báo đã chuyển tiền lúc '
+              '${MarketFormat.dateTime(item.reportedAt!.toLocal())}. '
+              'Hãy xem tài khoản ngân hàng.',
+              style: muted.copyWith(color: palette.statusWarning),
+            ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: pending
@@ -389,6 +465,102 @@ class _SubscriptionCard extends StatelessWidget {
                     button('Duyệt', 'approve', palette.accent),
                   ]
                 : [button('Kết thúc sớm', 'end', palette.danger)],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardButton extends StatelessWidget {
+  const _CardButton({
+    required this.label,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final primary = color == palette.accent;
+    return Expanded(
+      child: NeuPressable(
+        height: 40,
+        radius: AppRadius.pill,
+        depth: 3,
+        fill: primary ? color : null,
+        onPressed: onPressed,
+        child: Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            color: primary ? palette.onAccent : color,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentCard extends StatelessWidget {
+  const _PaymentCard({
+    required this.payment,
+    required this.onAssign,
+    required this.onHandled,
+  });
+
+  final PlanPayment payment;
+  final VoidCallback? onAssign;
+  final VoidCallback? onHandled;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final muted = AppTextStyles.caption.copyWith(color: palette.textSecondary);
+    final owner = '${payment.username} · ${payment.planName}';
+    return NeuSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            planPrice(payment.surplus),
+            style: AppTextStyles.headline.copyWith(color: palette.textPrimary),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(switch (payment.orderStatus) {
+            null => 'Không khớp đơn nào',
+            'ACTIVE' => 'Chuyển thừa: $owner',
+            _ => 'Đơn đã đóng: $owner',
+          }, style: AppTextStyles.body.copyWith(color: palette.textPrimary)),
+          Text(
+            'Nhận lúc ${MarketFormat.dateTime(payment.receivedAt?.toLocal())}',
+            style: muted,
+          ),
+          if (payment.content.isNotEmpty)
+            Text('Nội dung: ${payment.content}', style: muted),
+          if (payment.reference.isNotEmpty)
+            Text('Mã tham chiếu: ${payment.reference}', style: muted),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              _CardButton(
+                label: 'Đã xử lý',
+                color: palette.textPrimary,
+                onPressed: onHandled,
+              ),
+              if (payment.assignable) ...[
+                const SizedBox(width: AppSpacing.sm),
+                _CardButton(
+                  label: 'Gán cho đơn',
+                  color: palette.accent,
+                  onPressed: onAssign,
+                ),
+              ],
+            ],
           ),
         ],
       ),

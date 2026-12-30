@@ -111,8 +111,12 @@ class PlanCubit extends Cubit<PlanState> {
       ? (errors.$1 ?? errors.$2)?.error
       : null;
 
-  Future<void> request(String planId, int days) =>
+  Future<String> request(String planId, int days) =>
       _change(() => _repo.request(planId, days));
+
+  Future<PlanOrder> order(String id) => _repo.order(id);
+
+  Future<PlanOrder> checkPayment(String id) => _repo.checkPayment(id);
 
   Future<void> cancelRequest(String id) =>
       _change(() => _repo.cancelRequest(id));
@@ -120,9 +124,10 @@ class PlanCubit extends Cubit<PlanState> {
   Future<void> startTrial(String planId) =>
       _change(() => _repo.startTrial(planId));
 
-  Future<void> _change(Future<void> Function() action) async {
-    await action();
+  Future<T> _change<T>(Future<T> Function() action) async {
+    final result = await action();
     await refresh(withUsage: true);
+    return result;
   }
 
   @override

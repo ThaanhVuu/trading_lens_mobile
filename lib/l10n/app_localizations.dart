@@ -4995,7 +4995,7 @@ abstract class AppLocalizations {
   /// No description provided for @planPending.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for approval: {plan}, {duration}'**
+  /// **'Waiting for payment: {plan}, {duration}'**
   String planPending(String plan, String duration);
 
   /// No description provided for @planInUse.
@@ -5031,7 +5031,7 @@ abstract class AppLocalizations {
   /// No description provided for @planRequested.
   ///
   /// In en, this message translates to:
-  /// **'Request sent. You will get an email once it is approved, and the plan starts right away.'**
+  /// **'Request sent. You will get an email once an admin approves it, and the plan starts right away.'**
   String get planRequested;
 
   /// No description provided for @planCancelled.
@@ -5043,8 +5043,110 @@ abstract class AppLocalizations {
   /// No description provided for @planPaymentNote.
   ///
   /// In en, this message translates to:
-  /// **'There is no in-app payment yet. Subscribe sends a request that an admin reviews. Renewing early adds to the days you have left.'**
+  /// **'Pay by bank transfer and the plan starts as soon as the money arrives. Renewing early adds to the days you have left.'**
   String get planPaymentNote;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payTitle;
+
+  /// No description provided for @payOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String payOpen(String amount);
+
+  /// No description provided for @payHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your banking app. If it is on this phone, take a screenshot and pick it there, or copy the details below.'**
+  String get payHint;
+
+  /// No description provided for @payBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get payBank;
+
+  /// No description provided for @payAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get payAccount;
+
+  /// No description provided for @payHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Account holder'**
+  String get payHolder;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get payAmount;
+
+  /// No description provided for @payContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get payContent;
+
+  /// No description provided for @payCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {field}'**
+  String payCopy(String field);
+
+  /// No description provided for @payWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the money. You can close this; the plan will still start.'**
+  String get payWaiting;
+
+  /// No description provided for @payShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {paid}, {left} to go.'**
+  String payShort(String paid, String left);
+
+  /// No description provided for @payDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. {plan} runs until {date}.'**
+  String payDone(String plan, String date);
+
+  /// No description provided for @payClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This order is closed. If you already paid, please contact an admin.'**
+  String get payClosed;
+
+  /// No description provided for @payQrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR code did not load. Use the details below.'**
+  String get payQrFailed;
+
+  /// No description provided for @payCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'I have paid'**
+  String get payCheck;
+
+  /// No description provided for @payCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get payCheckAgain;
+
+  /// No description provided for @payReported.
+  ///
+  /// In en, this message translates to:
+  /// **'No money seen yet. An admin has been told to check; do not pay again.'**
+  String get payReported;
 
   /// No description provided for @planSeeAll.
   ///

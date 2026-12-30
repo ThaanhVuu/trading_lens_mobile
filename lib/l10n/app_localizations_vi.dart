@@ -2914,7 +2914,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String planPending(String plan, String duration) {
-    return 'Đang chờ duyệt: $plan, $duration';
+    return 'Chờ thanh toán: $plan, $duration';
   }
 
   @override
@@ -2938,14 +2938,78 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get planRequested =>
-      'Đã gửi yêu cầu. Khi được duyệt, bạn sẽ nhận email và gói chạy ngay.';
+      'Đã gửi yêu cầu. Quản trị viên duyệt xong, bạn sẽ nhận email và gói chạy ngay.';
 
   @override
   String get planCancelled => 'Đã huỷ yêu cầu.';
 
   @override
   String get planPaymentNote =>
-      'Chưa thanh toán trong app. Bấm Đăng ký để gửi yêu cầu, quản trị viên sẽ liên hệ và duyệt. Gia hạn sớm thì ngày còn lại được cộng dồn.';
+      'Thanh toán bằng chuyển khoản ngân hàng, tiền về là gói chạy ngay. Gia hạn sớm thì ngày còn lại được cộng dồn.';
+
+  @override
+  String get payTitle => 'Thanh toán';
+
+  @override
+  String payOpen(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get payHint =>
+      'Quét mã bằng app ngân hàng. Nếu app ở cùng điện thoại này, chụp màn hình rồi chọn ảnh, hoặc sao chép thông tin bên dưới.';
+
+  @override
+  String get payBank => 'Ngân hàng';
+
+  @override
+  String get payAccount => 'Số tài khoản';
+
+  @override
+  String get payHolder => 'Chủ tài khoản';
+
+  @override
+  String get payAmount => 'Số tiền';
+
+  @override
+  String get payContent => 'Nội dung';
+
+  @override
+  String payCopy(String field) {
+    return 'Sao chép $field';
+  }
+
+  @override
+  String get payWaiting =>
+      'Đang chờ tiền về. Có thể đóng màn này, gói vẫn tự chạy.';
+
+  @override
+  String payShort(String paid, String left) {
+    return 'Đã nhận $paid, còn thiếu $left.';
+  }
+
+  @override
+  String payDone(String plan, String date) {
+    return 'Đã nhận tiền. Gói $plan dùng được đến $date.';
+  }
+
+  @override
+  String get payClosed =>
+      'Đơn này đã đóng. Nếu bạn đã chuyển tiền, hãy liên hệ quản trị viên.';
+
+  @override
+  String get payQrFailed =>
+      'Không tải được mã QR. Hãy chuyển theo thông tin bên dưới.';
+
+  @override
+  String get payCheck => 'Tôi đã chuyển tiền';
+
+  @override
+  String get payCheckAgain => 'Kiểm tra lại';
+
+  @override
+  String get payReported =>
+      'Chưa thấy tiền về. Đã báo quản trị viên kiểm tra, bạn không cần chuyển lại.';
 
   @override
   String get planSeeAll => 'Xem các gói';

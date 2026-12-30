@@ -2943,7 +2943,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String planPending(String plan, String duration) {
-    return 'Waiting for approval: $plan, $duration';
+    return 'Waiting for payment: $plan, $duration';
   }
 
   @override
@@ -2967,14 +2967,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planRequested =>
-      'Request sent. You will get an email once it is approved, and the plan starts right away.';
+      'Request sent. You will get an email once an admin approves it, and the plan starts right away.';
 
   @override
   String get planCancelled => 'Request cancelled.';
 
   @override
   String get planPaymentNote =>
-      'There is no in-app payment yet. Subscribe sends a request that an admin reviews. Renewing early adds to the days you have left.';
+      'Pay by bank transfer and the plan starts as soon as the money arrives. Renewing early adds to the days you have left.';
+
+  @override
+  String get payTitle => 'Payment';
+
+  @override
+  String payOpen(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get payHint =>
+      'Scan with your banking app. If it is on this phone, take a screenshot and pick it there, or copy the details below.';
+
+  @override
+  String get payBank => 'Bank';
+
+  @override
+  String get payAccount => 'Account number';
+
+  @override
+  String get payHolder => 'Account holder';
+
+  @override
+  String get payAmount => 'Amount';
+
+  @override
+  String get payContent => 'Message';
+
+  @override
+  String payCopy(String field) {
+    return 'Copy $field';
+  }
+
+  @override
+  String get payWaiting =>
+      'Waiting for the money. You can close this; the plan will still start.';
+
+  @override
+  String payShort(String paid, String left) {
+    return 'Received $paid, $left to go.';
+  }
+
+  @override
+  String payDone(String plan, String date) {
+    return 'Payment received. $plan runs until $date.';
+  }
+
+  @override
+  String get payClosed =>
+      'This order is closed. If you already paid, please contact an admin.';
+
+  @override
+  String get payQrFailed => 'The QR code did not load. Use the details below.';
+
+  @override
+  String get payCheck => 'I have paid';
+
+  @override
+  String get payCheckAgain => 'Check again';
+
+  @override
+  String get payReported =>
+      'No money seen yet. An admin has been told to check; do not pay again.';
 
   @override
   String get planSeeAll => 'See plans';

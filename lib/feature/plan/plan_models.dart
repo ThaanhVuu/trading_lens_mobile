@@ -263,6 +263,8 @@ class PlanSubscription {
     required this.price,
     required this.kind,
     required this.status,
+    this.paid = 0,
+    this.reportedAt,
     this.requestedAt,
     this.startsAt,
     this.endsAt,
@@ -277,6 +279,12 @@ class PlanSubscription {
   /// PURCHASE, TRIAL hoặc GRANT.
   final String kind;
   final String status;
+
+  /// Tiền đã nhận qua chuyển khoản.
+  final int paid;
+
+  /// Lúc khách báo đã chuyển tiền.
+  final DateTime? reportedAt;
   final DateTime? requestedAt;
   final DateTime? startsAt;
   final DateTime? endsAt;
@@ -290,10 +298,104 @@ class PlanSubscription {
         price: _int(json['price']) ?? 0,
         kind: json['kind']?.toString() ?? '',
         status: json['status']?.toString() ?? '',
+        paid: _int(json['paid']) ?? 0,
+        reportedAt: _date(json['reportedAt']),
         requestedAt: _date(json['requestedAt']),
         startsAt: _date(json['startsAt']),
         endsAt: _date(json['endsAt']),
       );
+}
+
+/// Thông tin chuyển khoản của một đơn; [amount] là số còn phải trả.
+class PlanTransfer {
+  const PlanTransfer({
+    required this.bankCode,
+    required this.accountNumber,
+    required this.accountName,
+    required this.amount,
+    required this.content,
+    required this.qrUrl,
+  });
+
+  final String bankCode;
+  final String accountNumber;
+  final String accountName;
+  final int amount;
+  final String content;
+  final String qrUrl;
+
+  factory PlanTransfer.fromJson(Map<String, dynamic> json) => PlanTransfer(
+    bankCode: json['bankCode']?.toString() ?? '',
+    accountNumber: json['accountNumber']?.toString() ?? '',
+    accountName: json['accountName']?.toString() ?? '',
+    amount: _int(json['amount']) ?? 0,
+    content: json['content']?.toString() ?? '',
+    qrUrl: json['qrUrl']?.toString() ?? '',
+  );
+}
+
+/// Tiền đã về nhưng quản trị viên phải tự xử lý.
+class PlanPayment {
+  const PlanPayment({
+    required this.transactionId,
+    required this.amount,
+    required this.surplus,
+    this.content = '',
+    this.reference = '',
+    this.receivedAt,
+    this.username,
+    this.planName,
+    this.orderStatus,
+  });
+
+  final int transactionId;
+  final int amount;
+
+  /// Phần chưa dùng cho đơn nào.
+  final int surplus;
+  final String content;
+  final String reference;
+  final DateTime? receivedAt;
+  final String? username;
+  final String? planName;
+
+  /// Null khi không khớp đơn nào.
+  final String? orderStatus;
+
+  /// Đã dùng một phần cho đơn cũ thì chỉ hoàn được, không gán sang đơn khác.
+  bool get assignable => surplus == amount;
+
+  factory PlanPayment.fromJson(Map<String, dynamic> json) => PlanPayment(
+    transactionId: _int(json['transactionId']) ?? 0,
+    amount: _int(json['amount']) ?? 0,
+    surplus: _int(json['surplus']) ?? 0,
+    content: json['content']?.toString() ?? '',
+    reference: json['reference']?.toString() ?? '',
+    receivedAt: _date(json['receivedAt']),
+    username: json['username']?.toString(),
+    planName: json['planName']?.toString(),
+    orderStatus: json['orderStatus']?.toString(),
+  );
+}
+
+class PlanOrder {
+  const PlanOrder({required this.subscription, this.transfer});
+
+  final PlanSubscription subscription;
+
+  /// Null khi đơn đã đóng hoặc chỉ quản trị viên duyệt được.
+  final PlanTransfer? transfer;
+
+  factory PlanOrder.fromJson(Map<String, dynamic> json) => PlanOrder(
+    subscription: PlanSubscription.fromJson(
+      Map<String, dynamic>.from(json['subscription'] as Map? ?? const {}),
+    ),
+    transfer: json['transfer'] is Map
+        ? PlanTransfer.fromJson(
+            Map<String, dynamic>.from(json['transfer'] as Map),
+          )
+        : null,
+  );
 }
 
 class MyPlan {

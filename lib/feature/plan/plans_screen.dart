@@ -12,6 +12,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
+import 'package:byte_trading_mobile/feature/plan/payment_sheet.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_card.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_models.dart';
@@ -40,7 +41,8 @@ class _PlansScreenState extends State<PlansScreen> {
     widget.cubit.refresh(withUsage: true);
   }
 
-  Future<void> _run(Future<void> Function() action, String done) async {
+  /// [done] null thì không báo gì thêm khi xong.
+  Future<void> _run(Future<void> Function() action, [String? done]) async {
     setState(() => _busy = true);
     String? error;
     try {
@@ -58,6 +60,7 @@ class _PlansScreenState extends State<PlansScreen> {
       );
       return;
     }
+    if (done == null) return;
     await showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => NeuAlertDialog(
@@ -70,6 +73,9 @@ class _PlansScreenState extends State<PlansScreen> {
       ),
     );
   }
+
+  void _pay(String orderId) =>
+      showPaymentSheet(context, cubit: widget.cubit, orderId: orderId);
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +110,7 @@ class _PlansScreenState extends State<PlansScreen> {
                   _MyPlanCard(
                     mine: mine,
                     usage: state.usage,
+                    onPay: _busy ? null : _pay,
                     onCancel: _busy
                         ? null
                         : (id) => _run(
@@ -185,10 +192,10 @@ class _PlansScreenState extends State<PlansScreen> {
             label: using && !mine.trial ? l10n.planRenew : l10n.planSubscribe,
             primary: !trial,
             onPressed: guard(
-              () => _run(
-                () => widget.cubit.request(plan.id, days),
-                l10n.planRequested,
-              ),
+              () => _run(() async {
+                final id = await widget.cubit.request(plan.id, days);
+                if (mounted) _pay(id);
+              }),
             ),
           ),
       ],
@@ -227,11 +234,13 @@ class _MyPlanCard extends StatelessWidget {
   const _MyPlanCard({
     required this.mine,
     required this.usage,
+    required this.onPay,
     required this.onCancel,
   });
 
   final MyPlan mine;
   final PlanUsage? usage;
+  final void Function(String id)? onPay;
   final void Function(String id)? onCancel;
 
   @override
@@ -311,6 +320,13 @@ class _MyPlanCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (pending.price > pending.paid) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _Action(
+                label: l10n.payOpen(planPrice(pending.price - pending.paid)),
+                onPressed: onPay == null ? null : () => onPay!(pending.id),
+              ),
+            ],
           ],
         ],
       ),

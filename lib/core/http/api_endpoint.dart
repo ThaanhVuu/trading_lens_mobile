@@ -29,6 +29,7 @@ abstract final class ApiEndpoints {
   static const planRequests = '/identity/plans/requests';
   static const planUsage = '/market/plan/usage';
   static const adminPlans = '/identity/admin/plans';
+  static const adminPlanPayments = '/identity/admin/plans/payments';
   static const adminPlanSubscriptions = '/identity/admin/plans/subscriptions';
 
   static const permissionGroups = '/identity/permissionGroups';
