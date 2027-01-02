@@ -200,6 +200,9 @@ void main() {
     permissions: {
       'MARKET_SYNC_READ',
       'MARKET_SYNC_EXECUTE',
+      'MARKET_SYNC_STOP',
+      'MARKET_ML_READ',
+      'MARKET_SYSTEM_READ',
       'IAM_USER_READ',
       'IAM_USER_UPDATE',
       'IAM_PERMISSION_READ',

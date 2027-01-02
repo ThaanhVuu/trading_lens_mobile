@@ -3011,6 +3011,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get payCheck => 'Tôi đã chuyển tiền';
 
   @override
+  String payCheckIn(String time) {
+    return 'Bấm được sau $time';
+  }
+
+  @override
   String get payCheckAgain => 'Kiểm tra lại';
 
   @override
@@ -3024,12 +3029,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String get planLimitTitle => 'Cần nâng gói';
 
   @override
-  String get planNoVariant => 'Không bán theo kỳ này';
+  String get planSeeDetail => 'Xem chi tiết';
 
   @override
-  String planPerMonth(String price) {
-    return '≈ $price/tháng';
+  String get planSeeTerms => 'Xem các thời hạn';
+
+  @override
+  String get planFree => 'Miễn phí';
+
+  @override
+  String planFromPerDay(String price) {
+    return 'Chỉ từ $price/ngày';
   }
+
+  @override
+  String planPerDay(String price) {
+    return '$price/ngày';
+  }
+
+  @override
+  String get planChooseTerm => 'Chọn thời hạn';
+
+  @override
+  String planSaving(int percent) {
+    return 'Rẻ hơn $percent% mỗi ngày';
+  }
+
+  @override
+  String get planNotSold => 'Gói này hiện chưa bán';
 
   @override
   String planMonths(int count) {

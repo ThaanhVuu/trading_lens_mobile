@@ -96,6 +96,70 @@ class PlanBenefit {
   final String kind;
 }
 
+/// Chi tiết ngoại hình thẻ; tên và giá trị trùng với máy chủ. Mặc định là kiểu thẻ
+/// có trước khi có phần này.
+class PlanStyle {
+  const PlanStyle({
+    this.background = 'plain',
+    this.baseEnd,
+    this.direction = 'diagonal',
+    this.pattern = 'none',
+    this.icon = 'none',
+    this.align = 'left',
+    this.corner = 'medium',
+    this.border = 'none',
+    this.textColor,
+    this.nameSize = 'medium',
+  });
+
+  /// plain theo nền app, solid một màu, gradient chuyển từ `PlanDesign.base` sang
+  /// [baseEnd].
+  final String background;
+  final String? baseEnd;
+  final String direction;
+  final String pattern;
+  final String icon;
+  final String align;
+  final String corner;
+  final String border;
+
+  /// Null thì tự chọn đen hoặc trắng theo nền.
+  final String? textColor;
+  final String nameSize;
+
+  bool get filled => background != 'plain';
+
+  factory PlanStyle.fromJson(Map<String, dynamic> json) {
+    String pick(String key, String fallback) =>
+        json[key]?.toString() ?? fallback;
+    return PlanStyle(
+      background: pick('background', 'plain'),
+      baseEnd: json['baseEnd']?.toString(),
+      direction: pick('direction', 'diagonal'),
+      pattern: pick('pattern', 'none'),
+      icon: pick('icon', 'none'),
+      align: pick('align', 'left'),
+      corner: pick('corner', 'medium'),
+      border: pick('border', 'none'),
+      textColor: json['textColor']?.toString(),
+      nameSize: pick('nameSize', 'medium'),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'background': background,
+    'baseEnd': baseEnd,
+    'direction': direction,
+    'pattern': pattern,
+    'icon': icon,
+    'align': align,
+    'corner': corner,
+    'border': border,
+    'textColor': textColor,
+    'nameSize': nameSize,
+  };
+}
+
 class PlanDesign {
   const PlanDesign({
     this.template = 'minimal',
@@ -103,6 +167,8 @@ class PlanDesign {
     this.base,
     this.intro = '',
     this.promo,
+    this.label,
+    this.style = const PlanStyle(),
     this.items = const [],
   });
 
@@ -111,6 +177,10 @@ class PlanDesign {
   final String? base;
   final String intro;
   final String? promo;
+
+  /// Nhãn ngắn trên tên gói, ví dụ "Phổ biến nhất".
+  final String? label;
+  final PlanStyle style;
   final List<PlanBenefit> items;
 
   static final _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
@@ -121,6 +191,13 @@ class PlanDesign {
   static Color? color(String? hex) => hex == null || !isHex(hex)
       ? null
       : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+
+  /// Độ tương phản theo WCAG, từ 1 đến 21.
+  static double contrast(Color a, Color b) {
+    final x = a.computeLuminance() + 0.05;
+    final y = b.computeLuminance() + 0.05;
+    return x > y ? x / y : y / x;
+  }
 
   /// Chữ đen hay trắng thì đọc rõ hơn trên nền này.
   static Color textOn(Color background) => background.computeLuminance() > 0.179
@@ -133,6 +210,10 @@ class PlanDesign {
     base: json['base']?.toString(),
     intro: json['intro']?.toString() ?? '',
     promo: json['promo']?.toString(),
+    label: json['label']?.toString(),
+    style: PlanStyle.fromJson(
+      Map<String, dynamic>.from(json['style'] as Map? ?? const {}),
+    ),
     items: [
       for (final item in json['items'] as List? ?? const [])
         if (item is Map)
@@ -149,6 +230,8 @@ class PlanDesign {
     'base': base,
     'intro': intro,
     'promo': promo,
+    'label': label,
+    'style': style.toJson(),
     'items': [
       for (final item in items) {'text': item.text, 'kind': item.kind},
     ],
@@ -162,16 +245,14 @@ class PlanVariant {
   final int price;
   final bool active;
 
-  int get months => switch (durationDays) {
-    365 => 12,
-    _ => durationDays ~/ 30,
-  };
+  /// Giá mỗi ngày, làm tròn lên để không báo rẻ hơn giá thật.
+  int get perDay => (price / durationDays).ceil();
 
-  static String label(AppLocalizations l10n, int days) => switch (days) {
-    30 || 90 || 180 => l10n.planMonths(days ~/ 30),
-    365 => l10n.planYears(1),
-    _ => l10n.planDays(days),
-  };
+  static String label(AppLocalizations l10n, int days) => days % 365 == 0
+      ? l10n.planYears(days ~/ 365)
+      : days % 30 == 0
+      ? l10n.planMonths(days ~/ 30)
+      : l10n.planDays(days);
 }
 
 class Plan {
@@ -201,11 +282,24 @@ class Plan {
   final List<PlanVariant> variants;
   final int? version;
 
-  PlanVariant? variant(int days) {
-    for (final v in variants) {
-      if (v.durationDays == days && v.active) return v;
-    }
-    return null;
+  /// Các thời hạn đang bán, ngắn trước.
+  List<PlanVariant> get terms =>
+      variants.where((v) => v.active && v.durationDays > 0).toList()
+        ..sort((a, b) => a.durationDays.compareTo(b.durationDays));
+
+  /// Giá mỗi ngày của thời hạn rẻ nhất; null khi chưa bán thời hạn nào.
+  int? get lowestPerDay {
+    final all = terms.map((v) => v.perDay);
+    return all.isEmpty ? null : all.reduce((a, b) => a < b ? a : b);
+  }
+
+  /// Phần trăm rẻ hơn mỗi ngày so với thời hạn ngắn nhất, làm tròn xuống.
+  int saving(PlanVariant term) {
+    final first = terms.firstOrNull;
+    if (first == null || first.price == 0) return 0;
+    final ratio =
+        term.price * first.durationDays / (first.price * term.durationDays);
+    return ratio >= 1 ? 0 : ((1 - ratio) * 100).floor();
   }
 
   factory Plan.fromJson(Map<String, dynamic> json) => Plan(
@@ -448,3 +542,14 @@ class PlanUsage {
 }
 
 String planPrice(num amount) => '${MarketFormat.price(amount)}đ';
+
+/// Một phương án thẻ do AI gợi ý. Quyền lợi không nằm trong này vì AI không được sửa.
+class PlanLook {
+  const PlanLook(this.title, this.design);
+
+  final String title;
+  final PlanDesign design;
+
+  factory PlanLook.fromJson(Map<String, dynamic> json) =>
+      PlanLook(json['title']?.toString() ?? '', PlanDesign.fromJson(json));
+}

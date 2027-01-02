@@ -1,14 +1,16 @@
-import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
+import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/admin/themes/theme_editor_screen.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Các chủ đề đang có; bấm để sửa, dấu cộng để thêm.
 class AdminThemesScreen extends StatefulWidget {
@@ -59,18 +61,23 @@ class _AdminThemesScreenState extends State<AdminThemesScreen> {
     final l10n = context.l10n;
     final palette = context.palette;
     final themes = _themes;
+    final user = context.watch<AuthSessionCubit>().state.user;
+    final canOpen =
+        user != null && (user.canUpdateThemes || user.canDeleteThemes);
     return AppScaffold(
       backgroundColor: palette.background,
       navigationBar: AppNavigationBar(
         backgroundColor: palette.background,
         border: null,
         middle: Text(l10n.themesTitle),
-        trailing: NavIconButton(
-          size: 24,
-          onPressed: () => _edit(null),
-          icon: CupertinoIcons.add,
-          label: l10n.themeNew,
-        ),
+        trailing: user?.canCreateThemes ?? false
+            ? NavIconButton(
+                size: 24,
+                onPressed: () => _edit(null),
+                icon: CupertinoIcons.add,
+                label: l10n.themeNew,
+              )
+            : null,
       ),
       child: SafeArea(
         child: ListView(
@@ -89,7 +96,7 @@ class _AdminThemesScreenState extends State<AdminThemesScreen> {
                       _ThemeRow(
                         theme: theme,
                         showDivider: i > 0,
-                        onTap: () => _edit(theme),
+                        onTap: canOpen ? () => _edit(theme) : null,
                       ),
                   ],
                 ),
@@ -110,7 +117,7 @@ class _ThemeRow extends StatelessWidget {
 
   final GroupSummary theme;
   final bool showDivider;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -148,11 +155,12 @@ class _ThemeRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              CupertinoIcons.chevron_right,
-              size: 16,
-              color: palette.textSecondary,
-            ),
+            if (onTap != null)
+              Icon(
+                CupertinoIcons.chevron_right,
+                size: 16,
+                color: palette.textSecondary,
+              ),
           ],
         ),
       ),

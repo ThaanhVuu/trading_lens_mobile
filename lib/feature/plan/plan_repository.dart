@@ -85,6 +85,22 @@ class PlanRepository {
           ),
   );
 
+  /// Nhờ AI gợi ý vài phương án thẻ theo [prompt], dựa trên gói đang sửa.
+  Future<List<PlanLook>> suggestLooks(Plan plan, String prompt, String facts) =>
+      _run(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          ApiEndpoints.adminPlanDesign,
+          data: {
+            'prompt': prompt,
+            'name': plan.name,
+            'facts': facts,
+            'current': plan.design.toJson()..remove('items'),
+          },
+          options: Options(receiveTimeout: const Duration(seconds: 90)),
+        );
+        return _list(res.data?['options'] as List?, PlanLook.fromJson);
+      });
+
   Future<void> delete(String id) =>
       _run(() => _dio.delete<void>('${ApiEndpoints.adminPlans}/$id'));
 

@@ -1,9 +1,10 @@
-import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
+import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/di/service_locator.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
+import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/input_field.dart';
 import 'package:byte_trading_mobile/core/widget/market/symbol_search_field.dart';
@@ -11,6 +12,7 @@ import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
 import 'package:byte_trading_mobile/feature/market/market_repository.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum ThemeEditResult { saved, deleted }
 
@@ -18,18 +20,35 @@ enum ThemeEditResult { saved, deleted }
 Future<ThemeEditResult?> openThemeEditor(
   BuildContext context, {
   GroupMembers? group,
-}) => Navigator.of(context, rootNavigator: true).push<ThemeEditResult>(
-  CupertinoPageRoute(
-    builder: (_) =>
-        ThemeEditorScreen(group: group, repository: getIt<MarketRepository>()),
-  ),
-);
+}) {
+  final user = context.read<AuthSessionCubit>().state.user;
+  return Navigator.of(context, rootNavigator: true).push<ThemeEditResult>(
+    CupertinoPageRoute(
+      builder: (_) => ThemeEditorScreen(
+        group: group,
+        repository: getIt<MarketRepository>(),
+        canSave:
+            (group == null ? user?.canCreateThemes : user?.canUpdateThemes) ??
+            false,
+        canDelete: user?.canDeleteThemes ?? false,
+      ),
+    ),
+  );
+}
 
 class ThemeEditorScreen extends StatefulWidget {
-  const ThemeEditorScreen({super.key, this.group, required this.repository});
+  const ThemeEditorScreen({
+    super.key,
+    this.group,
+    required this.repository,
+    this.canSave = true,
+    this.canDelete = true,
+  });
 
   final GroupMembers? group;
   final MarketRepository repository;
+  final bool canSave;
+  final bool canDelete;
 
   @override
   State<ThemeEditorScreen> createState() => _ThemeEditorScreenState();
@@ -275,20 +294,21 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
-            NeuPressable(
-              fill: palette.accent,
-              height: AppSizes.buttonHeight,
-              radius: AppRadius.pill,
-              onPressed: _busy ? null : _save,
-              child: Text(
-                l10n.commonSave,
-                style: AppTextStyles.headline.copyWith(
-                  color: palette.onAccent,
-                  fontSize: 15,
+            if (widget.canSave)
+              NeuPressable(
+                fill: palette.accent,
+                height: AppSizes.buttonHeight,
+                radius: AppRadius.pill,
+                onPressed: _busy ? null : _save,
+                child: Text(
+                  l10n.commonSave,
+                  style: AppTextStyles.headline.copyWith(
+                    color: palette.onAccent,
+                    fontSize: 15,
+                  ),
                 ),
               ),
-            ),
-            if (widget.group != null)
+            if (widget.group != null && widget.canDelete)
               CupertinoButton(
                 onPressed: _busy ? null : _delete,
                 child: Text(

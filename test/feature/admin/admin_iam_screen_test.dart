@@ -24,6 +24,7 @@ class _Session extends Cubit<AuthSessionState> implements AuthSessionCubit {
             permissions: {
               'IAM_PERMISSION_READ',
               'IAM_PERMISSION_UPDATE',
+              'IAM_PERMISSION_LOCK',
               'IAM_PERMISSION_DELETE',
             },
           ),

@@ -65,8 +65,9 @@ class GroupMembersScreen extends StatelessWidget {
 
 /// Chỉ hiện với quản trị viên và chỉ ở chủ đề; nhóm ngành theo nhà cung cấp.
 Widget? _editButton(BuildContext context, GroupMembers? group) {
+  final user = context.watch<AuthSessionCubit>().state.user;
   final canManage =
-      context.watch<AuthSessionCubit>().state.user?.canManageThemes ?? false;
+      user != null && (user.canUpdateThemes || user.canDeleteThemes);
   if (!canManage || group == null || !group.isTheme) return null;
   return CupertinoButton(
     padding: EdgeInsets.zero,

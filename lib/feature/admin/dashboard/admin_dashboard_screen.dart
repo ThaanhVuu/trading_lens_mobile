@@ -105,7 +105,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       if (isInitialLoading)
                         const _DashboardSkeleton()
                       else ...[
-                        if (user?.canAccessSync ?? false) ...[
+                        if (user?.canReadSystem ?? false) ...[
                           SystemMonitorCard(
                             repository: getIt<SystemRepository>(),
                           ),
@@ -129,6 +129,7 @@ class AdminDashboardScreen extends StatelessWidget {
                         _QuickActionsCard(
                           state: state,
                           canExecuteSync: user?.canExecuteSync ?? false,
+                          canStopSync: user?.canStopSync ?? false,
                           canAccessSync: user?.canAccessSync ?? false,
                           canAccessIam:
                               (user?.canAccessIamUsers ?? false) ||
@@ -677,6 +678,7 @@ class _QuickActionsCard extends StatelessWidget {
   const _QuickActionsCard({
     required this.state,
     required this.canExecuteSync,
+    required this.canStopSync,
     required this.canAccessSync,
     required this.canAccessIam,
     required this.canManageThemes,
@@ -688,6 +690,7 @@ class _QuickActionsCard extends StatelessWidget {
 
   final AdminDashboardState state;
   final bool canExecuteSync;
+  final bool canStopSync;
   final bool canAccessSync;
   final bool canAccessIam;
   final bool canManageThemes;
@@ -714,7 +717,7 @@ class _QuickActionsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (canExecuteSync) ...[
+          if (isRunning ? canStopSync : canExecuteSync) ...[
             if (isRunning)
               NeuPressable(
                 height: 44,

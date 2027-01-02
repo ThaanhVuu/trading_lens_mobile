@@ -47,6 +47,7 @@ class _AdminSyncView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final user = context.select((AuthSessionCubit c) => c.state.user);
     final canExecute = user?.canExecuteSync ?? false;
+    final canStop = user?.canStopSync ?? false;
     final bottomPad = MediaQuery.paddingOf(context).bottom + 96;
 
     return AppScaffold(
@@ -112,15 +113,18 @@ class _AdminSyncView extends StatelessWidget {
                       else ...[
                         _SummaryCard(status: state.status, jwks: state.jwks),
                         const SizedBox(height: AppSpacing.lg),
-                        MlJobsCard(
-                          repository: MlJobsRepository(getIt<Dio>()),
-                          canExecute: canExecute,
-                        ),
-                        if (canExecute) ...[
+                        if (user?.canReadMl ?? false)
+                          MlJobsCard(
+                            repository: MlJobsRepository(getIt<Dio>()),
+                            canExecute: user?.canExecuteMl ?? false,
+                          ),
+                        if (canExecute || canStop && state.isRunning) ...[
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
                             state: state,
                             cubit: cubit,
+                            canExecute: canExecute,
+                            canStop: canStop,
                             onCustom: () => _openCustomSheet(context, cubit),
                           ),
                         ],
@@ -461,11 +465,15 @@ class _QuickActionsSection extends StatelessWidget {
   const _QuickActionsSection({
     required this.state,
     required this.cubit,
+    required this.canExecute,
+    required this.canStop,
     required this.onCustom,
   });
 
   final SyncState state;
   final SyncCubit cubit;
+  final bool canExecute;
+  final bool canStop;
   final VoidCallback onCustom;
 
   @override
@@ -481,44 +489,46 @@ class _QuickActionsSection extends StatelessWidget {
             'Thao tác nhanh',
             style: AppTextStyles.headline.copyWith(color: palette.textPrimary),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _ActionPill(
-                label: 'Giá cuối ngày',
-                icon: CupertinoIcons.chart_bar_alt_fill,
-                color: palette.accent,
-                onPressed: disabled ? null : cubit.runClusterEod,
-              ),
-              _ActionPill(
-                label: 'Giá theo phút',
-                icon: CupertinoIcons.time,
-                color: palette.statusInfo,
-                onPressed: disabled ? null : cubit.runClusterMinutes,
-              ),
-              _ActionPill(
-                label: 'Chạy dữ liệu gốc',
-                icon: CupertinoIcons.square_stack_3d_up,
-                color: palette.statusSuccess,
-                onPressed: disabled ? null : cubit.runClusterReference,
-              ),
-              _ActionPill(
-                label: 'Tải tin tức',
-                icon: CupertinoIcons.news,
-                color: palette.statusWarning,
-                onPressed: disabled ? null : cubit.runClusterNews,
-              ),
-              _ActionPill(
-                label: 'Tùy chỉnh',
-                icon: CupertinoIcons.slider_horizontal_3,
-                color: palette.textPrimary,
-                onPressed: state.submitting ? null : onCustom,
-              ),
-            ],
-          ),
-          if (state.isRunning) ...[
+          if (canExecute) ...[
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                _ActionPill(
+                  label: 'Giá cuối ngày',
+                  icon: CupertinoIcons.chart_bar_alt_fill,
+                  color: palette.accent,
+                  onPressed: disabled ? null : cubit.runClusterEod,
+                ),
+                _ActionPill(
+                  label: 'Giá theo phút',
+                  icon: CupertinoIcons.time,
+                  color: palette.statusInfo,
+                  onPressed: disabled ? null : cubit.runClusterMinutes,
+                ),
+                _ActionPill(
+                  label: 'Chạy dữ liệu gốc',
+                  icon: CupertinoIcons.square_stack_3d_up,
+                  color: palette.statusSuccess,
+                  onPressed: disabled ? null : cubit.runClusterReference,
+                ),
+                _ActionPill(
+                  label: 'Tải tin tức',
+                  icon: CupertinoIcons.news,
+                  color: palette.statusWarning,
+                  onPressed: disabled ? null : cubit.runClusterNews,
+                ),
+                _ActionPill(
+                  label: 'Tùy chỉnh',
+                  icon: CupertinoIcons.slider_horizontal_3,
+                  color: palette.textPrimary,
+                  onPressed: state.submitting ? null : onCustom,
+                ),
+              ],
+            ),
+          ],
+          if (canStop && state.isRunning) ...[
             const SizedBox(height: AppSpacing.md),
             NeuPressable(
               width: double.infinity,

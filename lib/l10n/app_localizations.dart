@@ -5148,6 +5148,12 @@ abstract class AppLocalizations {
   /// **'I have paid'**
   String get payCheck;
 
+  /// No description provided for @payCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Available in {time}'**
+  String payCheckIn(String time);
+
   /// No description provided for @payCheckAgain.
   ///
   /// In en, this message translates to:
@@ -5172,17 +5178,53 @@ abstract class AppLocalizations {
   /// **'Upgrade needed'**
   String get planLimitTitle;
 
-  /// No description provided for @planNoVariant.
+  /// No description provided for @planSeeDetail.
   ///
   /// In en, this message translates to:
-  /// **'Not sold for this period'**
-  String get planNoVariant;
+  /// **'See details'**
+  String get planSeeDetail;
 
-  /// No description provided for @planPerMonth.
+  /// No description provided for @planSeeTerms.
   ///
   /// In en, this message translates to:
-  /// **'≈ {price}/month'**
-  String planPerMonth(String price);
+  /// **'See durations'**
+  String get planSeeTerms;
+
+  /// No description provided for @planFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get planFree;
+
+  /// No description provided for @planFromPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}/day'**
+  String planFromPerDay(String price);
+
+  /// No description provided for @planPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/day'**
+  String planPerDay(String price);
+
+  /// No description provided for @planChooseTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a duration'**
+  String get planChooseTerm;
+
+  /// No description provided for @planSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% less per day'**
+  String planSaving(int percent);
+
+  /// No description provided for @planNotSold.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is not on sale right now'**
+  String get planNotSold;
 
   /// No description provided for @planMonths.
   ///

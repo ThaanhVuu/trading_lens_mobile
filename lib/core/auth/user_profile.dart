@@ -71,32 +71,36 @@ class UserProfile extends Equatable {
 
   bool hasPerm(String code) => permissions.contains(code);
 
-  bool get canAccessSync =>
-      hasPerm('MARKET_SYNC_READ') || hasPerm('MARKET_SYNC_EXECUTE');
+  bool get canAccessSync => hasPerm('MARKET_SYNC_READ');
   bool get canExecuteSync => hasPerm('MARKET_SYNC_EXECUTE');
+  bool get canStopSync => hasPerm('MARKET_SYNC_STOP');
+  bool get canReadMl => hasPerm('MARKET_ML_READ');
+  bool get canExecuteMl => hasPerm('MARKET_ML_EXECUTE');
+  bool get canReadSystem => hasPerm('MARKET_SYSTEM_READ');
 
-  bool get canAccessIamUsers =>
-      hasPerm('IAM_USER_READ') || hasPerm('IAM_USER_UPDATE');
+  bool get canAccessIamUsers => hasPerm('IAM_USER_READ');
   bool get canUpdateIamUsers => hasPerm('IAM_USER_UPDATE');
+  bool get canLockIamUsers => hasPerm('IAM_USER_LOCK');
+  bool get canAssignIamUsers => hasPerm('IAM_USER_ASSIGN');
 
-  bool get canAccessIamGroups =>
-      hasPerm('IAM_PERMISSION_READ') ||
-      hasPerm('IAM_PERMISSION_CREATE') ||
-      hasPerm('IAM_PERMISSION_UPDATE') ||
-      hasPerm('IAM_PERMISSION_DELETE');
+  bool get canAccessIamGroups => hasPerm('IAM_PERMISSION_READ');
   bool get canCreateIamGroups => hasPerm('IAM_PERMISSION_CREATE');
   bool get canUpdateIamGroups => hasPerm('IAM_PERMISSION_UPDATE');
+  bool get canLockIamGroups => hasPerm('IAM_PERMISSION_LOCK');
   bool get canDeleteIamGroups => hasPerm('IAM_PERMISSION_DELETE');
 
-  bool get canManageThemes => hasPerm('MARKET_THEME_MANAGE');
+  bool get canCreateThemes => hasPerm('MARKET_THEME_CREATE');
+  bool get canUpdateThemes => hasPerm('MARKET_THEME_UPDATE');
+  bool get canDeleteThemes => hasPerm('MARKET_THEME_DELETE');
+  bool get canManageThemes =>
+      canCreateThemes || canUpdateThemes || canDeleteThemes;
 
-  bool get canManagePlans => hasPerm('PLAN_CATALOG_UPDATE');
-  bool get canManageSubscriptions => hasPerm('PLAN_SUBSCRIPTION_UPDATE');
-  bool get canAccessPlans => canManagePlans || canManageSubscriptions;
+  bool get canAccessPlans => permissions.any((p) => p.startsWith('PLAN_'));
 
   bool get canAccessAdmin =>
       canAccessPlans ||
       canAccessSync ||
+      canReadSystem ||
       canAccessIamUsers ||
       canAccessIamGroups ||
       canManageThemes;

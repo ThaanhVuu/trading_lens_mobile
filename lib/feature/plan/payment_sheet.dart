@@ -38,7 +38,12 @@ class PaymentView extends StatefulWidget {
 class _PaymentViewState extends State<PaymentView> {
   static const _interval = Duration(seconds: 4);
 
+  /// Tạo đơn xong chừng này mới cho báo đã chuyển, để tiền kịp về.
+  static const _checkDelay = Duration(minutes: 3);
+
   Timer? _timer;
+  Timer? _countdown;
+  DateTime? _checkFrom;
   PlanOrder? _order;
   String? _errorKey;
   String? _copied;
@@ -53,6 +58,7 @@ class _PaymentViewState extends State<PaymentView> {
   @override
   void dispose() {
     _timer?.cancel();
+    _countdown?.cancel();
     super.dispose();
   }
 
@@ -76,9 +82,32 @@ class _PaymentViewState extends State<PaymentView> {
     if (_order == null) return;
     if (_order!.subscription.status == 'PENDING') {
       _timer = Timer(_interval, _load);
+      _startCountdown(_order!.subscription.requestedAt);
     } else {
+      _countdown?.cancel();
       unawaited(widget.cubit.refresh(withUsage: true));
     }
+  }
+
+  /// Tính từ lúc tạo đơn nên đóng mở lại màn này không phải chờ lại từ đầu.
+  void _startCountdown(DateTime? requestedAt) {
+    if (_checkFrom != null) return;
+    final now = DateTime.now();
+    final latest = now.add(_checkDelay);
+    final from = requestedAt?.add(_checkDelay) ?? latest;
+    // Đồng hồ máy chạy chậm cũng không phải chờ quá thời gian quy định.
+    setState(() => _checkFrom = from.isAfter(latest) ? latest : from);
+    if (_checkWait == 0) return;
+    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() {});
+      if (_checkWait == 0) timer.cancel();
+    });
+  }
+
+  /// Số giây còn phải chờ, tính theo giờ thật vì app ngủ khi khách sang app ngân hàng.
+  int get _checkWait {
+    final left = _checkFrom?.difference(DateTime.now()) ?? _checkDelay;
+    return left.isNegative ? 0 : (left.inMilliseconds / 1000).ceil();
   }
 
   Future<void> _check() async {
@@ -140,6 +169,7 @@ class _PaymentViewState extends State<PaymentView> {
     final l10n = context.l10n;
     final palette = context.palette;
     final muted = AppTextStyles.label.copyWith(color: palette.textSecondary);
+    final wait = _checkWait;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -221,7 +251,7 @@ class _PaymentViewState extends State<PaymentView> {
         NeuPressable(
           height: AppSizes.buttonHeight,
           radius: AppRadius.pill,
-          onPressed: _checking ? null : _check,
+          onPressed: _checking || wait > 0 ? null : _check,
           child: _checking
               ? const CupertinoActivityIndicator(radius: 9)
               : Text(
@@ -232,6 +262,16 @@ class _PaymentViewState extends State<PaymentView> {
                   ),
                 ),
         ),
+        if (wait > 0) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.payCheckIn('${wait ~/ 60}:${'${wait % 60}'.padLeft(2, '0')}'),
+            textAlign: TextAlign.center,
+            style: muted.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ],
     );
   }

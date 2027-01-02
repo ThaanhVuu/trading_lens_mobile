@@ -126,6 +126,7 @@ abstract final class ApiEndpoints {
   // ── Market: Realtime & Admin Sync ─────────────────────────────────────────
   static const realtimeSnapshot = '/market/realtime/snapshot';
   static const system = '/market/admin/system';
+  static const adminPlanDesign = '/market/admin/plan-design';
   static const mlStatus = '/market/admin/ml/status';
   static String mlRun(String pipeline) =>
       '/market/admin/ml/run/${pipeline.toUpperCase()}';

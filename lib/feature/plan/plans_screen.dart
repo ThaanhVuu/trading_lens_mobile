@@ -1,5 +1,4 @@
 import 'package:byte_trading_mobile/core/widget/app_nav_bar.dart';
-import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
 import 'package:byte_trading_mobile/core/http/api_exception.dart';
 import 'package:byte_trading_mobile/core/router/app_router.dart';
 import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
@@ -8,13 +7,12 @@ import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/util/market_format.dart';
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_alert_dialog.dart';
-import 'package:byte_trading_mobile/core/widget/neu/neu_pressable.dart';
 import 'package:byte_trading_mobile/core/widget/neu/neu_section_card.dart';
-import 'package:byte_trading_mobile/core/widget/neu/neu_segmented_groove.dart';
 import 'package:byte_trading_mobile/core/widget/state_views.dart';
 import 'package:byte_trading_mobile/feature/plan/payment_sheet.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_card.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_cubit.dart';
+import 'package:byte_trading_mobile/feature/plan/plan_detail_screen.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_models.dart';
 import 'package:byte_trading_mobile/feature/plan/plan_prompt.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -32,7 +30,6 @@ class PlansScreen extends StatefulWidget {
 }
 
 class _PlansScreenState extends State<PlansScreen> {
-  int? _days;
   bool _busy = false;
 
   @override
@@ -88,14 +85,6 @@ class _PlansScreenState extends State<PlansScreen> {
         child: BlocBuilder<PlanCubit, PlanState>(
           bloc: widget.cubit,
           builder: (context, state) {
-            final durations = {
-              for (final p in state.plans)
-                for (final v in p.variants)
-                  if (v.active) v.durationDays,
-            }.toList()..sort();
-            final days = durations.contains(_days)
-                ? _days!
-                : durations.firstOrNull ?? 30;
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
@@ -120,17 +109,16 @@ class _PlansScreenState extends State<PlansScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
-                if (durations.length > 1) ...[
-                  NeuSegmentedGroove<int>(
-                    items: durations,
-                    selected: days,
-                    onChanged: (v) => setState(() => _days = v),
-                    labelBuilder: (d) => PlanVariant.label(l10n, d),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
                 for (final plan in state.plans) ...[
-                  _planCard(state, plan, days),
+                  PlanCard(
+                    plan: plan,
+                    badge:
+                        state.mine?.unlimited == false &&
+                            state.mine?.plan.id == plan.id
+                        ? l10n.planInUse
+                        : null,
+                    onTap: () => context.push(AppRouter.planDetail(plan.id)),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 if (state.plans.isNotEmpty)
@@ -147,87 +135,6 @@ class _PlansScreenState extends State<PlansScreen> {
       ),
     );
   }
-
-  Widget _planCard(PlanState state, Plan plan, int days) {
-    final l10n = context.l10n;
-    final mine = state.mine;
-    final using = mine != null && !mine.unlimited && mine.plan.id == plan.id;
-    final signedIn = context.watch<AuthSessionCubit>().state.isAuthenticated;
-
-    VoidCallback? guard(VoidCallback action) => _busy
-        ? null
-        : signedIn
-        ? action
-        : () => context.push(AppRouter.login);
-
-    final sells =
-        !plan.isDefault &&
-        plan.variant(days) != null &&
-        !(mine?.unlimited ?? false) &&
-        mine?.pending == null;
-    // Khách chưa đăng nhập vẫn thấy nút dùng thử, bấm vào thì đi đăng nhập.
-    final trial =
-        plan.trialDays != null &&
-        !plan.isDefault &&
-        (mine == null || mine.trialAvailable && !mine.unlimited);
-
-    return PlanCard(
-      plan: plan,
-      durationDays: days,
-      badge: using ? l10n.planInUse : null,
-      actions: [
-        if (trial)
-          _Action(
-            label: l10n.planTryDays(plan.trialDays!),
-            onPressed: guard(
-              () => _run(
-                () => widget.cubit.startTrial(plan.id),
-                l10n.planTrialStarted(plan.trialDays!),
-              ),
-            ),
-          ),
-        if (trial && sells) const SizedBox(height: AppSpacing.sm),
-        if (sells)
-          _Action(
-            label: using && !mine.trial ? l10n.planRenew : l10n.planSubscribe,
-            primary: !trial,
-            onPressed: guard(
-              () => _run(() async {
-                final id = await widget.cubit.request(plan.id, days);
-                if (mounted) _pay(id);
-              }),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({
-    required this.label,
-    required this.onPressed,
-    this.primary = true,
-  });
-
-  final String label;
-  final bool primary;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => NeuPressable(
-    height: AppSizes.buttonHeight,
-    radius: AppRadius.pill,
-    fill: primary ? context.palette.accent : null,
-    onPressed: onPressed,
-    child: Text(
-      label,
-      style: AppTextStyles.headline.copyWith(
-        color: primary ? context.palette.onAccent : context.palette.accent,
-        fontSize: 15,
-      ),
-    ),
-  );
 }
 
 class _MyPlanCard extends StatelessWidget {
@@ -322,7 +229,7 @@ class _MyPlanCard extends StatelessWidget {
             ),
             if (pending.price > pending.paid) ...[
               const SizedBox(height: AppSpacing.sm),
-              _Action(
+              PlanAction(
                 label: l10n.payOpen(planPrice(pending.price - pending.paid)),
                 onPressed: onPay == null ? null : () => onPay!(pending.id),
               ),

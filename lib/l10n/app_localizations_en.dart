@@ -3039,6 +3039,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payCheck => 'I have paid';
 
   @override
+  String payCheckIn(String time) {
+    return 'Available in $time';
+  }
+
+  @override
   String get payCheckAgain => 'Check again';
 
   @override
@@ -3052,12 +3057,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planLimitTitle => 'Upgrade needed';
 
   @override
-  String get planNoVariant => 'Not sold for this period';
+  String get planSeeDetail => 'See details';
 
   @override
-  String planPerMonth(String price) {
-    return '≈ $price/month';
+  String get planSeeTerms => 'See durations';
+
+  @override
+  String get planFree => 'Free';
+
+  @override
+  String planFromPerDay(String price) {
+    return 'From $price/day';
   }
+
+  @override
+  String planPerDay(String price) {
+    return '$price/day';
+  }
+
+  @override
+  String get planChooseTerm => 'Choose a duration';
+
+  @override
+  String planSaving(int percent) {
+    return '$percent% less per day';
+  }
+
+  @override
+  String get planNotSold => 'This plan is not on sale right now';
 
   @override
   String planMonths(int count) {

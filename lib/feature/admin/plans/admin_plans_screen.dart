@@ -27,20 +27,23 @@ class AdminPlansScreen extends StatefulWidget {
   const AdminPlansScreen({
     super.key,
     required this.repository,
-    required this.canEdit,
-    required this.canApprove,
+    required this.permissions,
   });
 
   final PlanRepository repository;
-  final bool canEdit;
-  final bool canApprove;
+  final Set<String> permissions;
 
   @override
   State<AdminPlansScreen> createState() => _AdminPlansScreenState();
 }
 
 class _AdminPlansScreenState extends State<AdminPlansScreen> {
-  late _Tab _tab = widget.canApprove ? _Tab.subscriptions : _Tab.plans;
+  late final _seesPlans = _can('CATALOG_READ') || _can('CATALOG_CREATE');
+  late final _seesSubscriptions =
+      _can('SUBSCRIPTION_READ') ||
+      _can('SUBSCRIPTION_GRANT') ||
+      _can('PAYMENT_READ');
+  late _Tab _tab = _seesSubscriptions ? _Tab.subscriptions : _Tab.plans;
   List<Plan>? _plans;
   List<PlanSubscription>? _subscriptions;
   List<PlanPayment> _payments = const [];
@@ -53,15 +56,17 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
     _load();
   }
 
+  bool _can(String action) => widget.permissions.contains('PLAN_$action');
+
   Future<void> _load() async {
     try {
-      final plans = widget.canEdit
+      final plans = _can('CATALOG_READ')
           ? await widget.repository.all()
           : await widget.repository.onSale();
-      final subscriptions = widget.canApprove
+      final subscriptions = _can('SUBSCRIPTION_READ')
           ? await widget.repository.subscriptions()
           : <PlanSubscription>[];
-      final payments = widget.canApprove
+      final payments = _can('PAYMENT_READ')
           ? await widget.repository.paymentsToHandle()
           : <PlanPayment>[];
       if (!mounted) return;
@@ -79,8 +84,13 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
   Future<void> _edit(Plan? plan) async {
     final changed = await Navigator.of(context, rootNavigator: true).push<bool>(
       CupertinoPageRoute(
-        builder: (_) =>
-            PlanEditorScreen(plan: plan, repository: widget.repository),
+        builder: (_) => PlanEditorScreen(
+          plan: plan,
+          repository: widget.repository,
+          canSave: _can(plan == null ? 'CATALOG_CREATE' : 'CATALOG_UPDATE'),
+          canDelete: _can('CATALOG_DELETE'),
+          canDesign: _can('CATALOG_DESIGN'),
+        ),
       ),
     );
     if (changed != true) return;
@@ -224,7 +234,11 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
       backgroundColor: palette.background,
       navigationBar: AppNavigationBar(
         middle: Text(context.l10n.plansTitle),
-        trailing: plans == null
+        trailing:
+            plans == null ||
+                !_can(
+                  _tab == _Tab.plans ? 'CATALOG_CREATE' : 'SUBSCRIPTION_GRANT',
+                )
             ? null
             : NavIconButton(
                 size: 24,
@@ -239,7 +253,7 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
-            if (widget.canEdit && widget.canApprove) ...[
+            if (_seesPlans && _seesSubscriptions) ...[
               NeuSegmentedGroove<_Tab>(
                 items: const [_Tab.subscriptions, _Tab.plans],
                 selected: _tab,
@@ -288,8 +302,11 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
         for (final payment in _payments) ...[
           _PaymentCard(
             payment: payment,
-            onAssign: _busy ? null : () => _assign(payment),
-            onHandled: _busy ? null : () => _handled(payment),
+            busy: _busy,
+            onAssign: _can('PAYMENT_ASSIGN') && _can('SUBSCRIPTION_READ')
+                ? () => _assign(payment)
+                : null,
+            onHandled: _can('PAYMENT_HANDLE') ? () => _handled(payment) : null,
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -302,7 +319,13 @@ class _AdminPlansScreenState extends State<AdminPlansScreen> {
           Text(title, style: heading),
           const SizedBox(height: AppSpacing.sm),
           for (final item in list) ...[
-            _SubscriptionCard(item: item, onAction: _busy ? null : _decide),
+            _SubscriptionCard(
+              item: item,
+              onAction: _busy ? null : _decide,
+              canApprove: _can('SUBSCRIPTION_APPROVE'),
+              canReject: _can('SUBSCRIPTION_REJECT'),
+              canEnd: _can('SUBSCRIPTION_END'),
+            ),
             const SizedBox(height: AppSpacing.md),
           ],
         ],
@@ -392,10 +415,19 @@ class _PlanRow extends StatelessWidget {
 }
 
 class _SubscriptionCard extends StatelessWidget {
-  const _SubscriptionCard({required this.item, required this.onAction});
+  const _SubscriptionCard({
+    required this.item,
+    required this.onAction,
+    required this.canApprove,
+    required this.canReject,
+    required this.canEnd,
+  });
 
   final PlanSubscription item;
   final void Function(PlanSubscription item, String action)? onAction;
+  final bool canApprove;
+  final bool canReject;
+  final bool canEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -456,20 +488,33 @@ class _SubscriptionCard extends StatelessWidget {
               'Hãy xem tài khoản ngân hàng.',
               style: muted.copyWith(color: palette.statusWarning),
             ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: pending
-                ? [
-                    button('Từ chối', 'reject', palette.danger),
-                    const SizedBox(width: AppSpacing.sm),
-                    button('Duyệt', 'approve', palette.accent),
-                  ]
-                : [button('Kết thúc sớm', 'end', palette.danger)],
-          ),
+          _CardActions([
+            if (pending && canReject)
+              button('Từ chối', 'reject', palette.danger),
+            if (pending && canApprove)
+              button('Duyệt', 'approve', palette.accent),
+            if (!pending && canEnd)
+              button('Kết thúc sớm', 'end', palette.danger),
+          ]),
         ],
       ),
     );
   }
+}
+
+/// Hàng nút ở cuối thẻ; không có nút nào thì không chiếm chỗ.
+class _CardActions extends StatelessWidget {
+  const _CardActions(this.buttons);
+
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) => buttons.isEmpty
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: Row(spacing: AppSpacing.sm, children: buttons),
+        );
 }
 
 class _CardButton extends StatelessWidget {
@@ -509,11 +554,15 @@ class _CardButton extends StatelessWidget {
 class _PaymentCard extends StatelessWidget {
   const _PaymentCard({
     required this.payment,
+    required this.busy,
     required this.onAssign,
     required this.onHandled,
   });
 
   final PlanPayment payment;
+  final bool busy;
+
+  /// Null là không có quyền, nút không hiện.
   final VoidCallback? onAssign;
   final VoidCallback? onHandled;
 
@@ -544,24 +593,20 @@ class _PaymentCard extends StatelessWidget {
             Text('Nội dung: ${payment.content}', style: muted),
           if (payment.reference.isNotEmpty)
             Text('Mã tham chiếu: ${payment.reference}', style: muted),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
+          _CardActions([
+            if (onHandled != null)
               _CardButton(
                 label: 'Đã xử lý',
                 color: palette.textPrimary,
-                onPressed: onHandled,
+                onPressed: busy ? null : onHandled,
               ),
-              if (payment.assignable) ...[
-                const SizedBox(width: AppSpacing.sm),
-                _CardButton(
-                  label: 'Gán cho đơn',
-                  color: palette.accent,
-                  onPressed: onAssign,
-                ),
-              ],
-            ],
-          ),
+            if (payment.assignable && onAssign != null)
+              _CardButton(
+                label: 'Gán cho đơn',
+                color: palette.accent,
+                onPressed: busy ? null : onAssign,
+              ),
+          ]),
         ],
       ),
     );

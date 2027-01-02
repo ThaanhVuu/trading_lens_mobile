@@ -270,6 +270,9 @@ class _AdminIamViewState extends State<_AdminIamView> {
       title: 'Sửa nhóm "${group.name}"',
       builder: (sheetContext) => _GroupFormSheet(
         editingGroup: group,
+        canLock:
+            context.read<AuthSessionCubit>().state.user?.canLockIamGroups ??
+            false,
         loadPermissionsSource: () => group.parentId != null
             ? cubit.getGroupById(group.parentId!)
             : cubit.getGroupById(group.id),
@@ -318,6 +321,8 @@ class _AdminIamViewState extends State<_AdminIamView> {
       builder: (sheetContext) => _UserDetailSheet(
         userId: summary.id,
         canUpdate: actor?.canUpdateIamUsers ?? false,
+        canAssign: actor?.canAssignIamUsers ?? false,
+        canLock: actor?.canLockIamUsers ?? false,
         assignableGroups: descendantGroups,
         cubit: cubit,
       ),
@@ -522,6 +527,7 @@ class _GroupsTreeTab extends StatelessWidget {
     final actorGroupIds = user?.permissionGroupIds ?? const <String>{};
     final canCreate = user?.canCreateIamGroups ?? false;
     final canUpdate = user?.canUpdateIamGroups ?? false;
+    final canLock = user?.canLockIamGroups ?? false;
     final canDelete = user?.canDeleteIamGroups ?? false;
     final rows = _buildFlatTree(state.groups);
 
@@ -557,6 +563,10 @@ class _GroupsTreeTab extends StatelessWidget {
                   canUpdate &&
                   rows[i].group.parentId != null &&
                   rows[i].group.ancestors.any(actorGroupIds.contains),
+              canLock:
+                  canLock &&
+                  rows[i].group.parentId != null &&
+                  rows[i].group.ancestors.any(actorGroupIds.contains),
               canDelete:
                   canDelete &&
                   rows[i].group.parentId != null &&
@@ -580,6 +590,7 @@ class _FlatTreeRow extends StatelessWidget {
     required this.isOwnGroup,
     required this.canAddChild,
     required this.canManage,
+    required this.canLock,
     required this.canDelete,
     required this.busy,
     required this.onAddChild,
@@ -592,6 +603,7 @@ class _FlatTreeRow extends StatelessWidget {
   final bool isOwnGroup;
   final bool canAddChild;
   final bool canManage;
+  final bool canLock;
   final bool canDelete;
   final bool busy;
   final VoidCallback onAddChild;
@@ -679,7 +691,7 @@ class _FlatTreeRow extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (canAddChild || canManage || canDelete) ...[
+                  if (canAddChild || canManage || canLock || canDelete) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -691,12 +703,13 @@ class _FlatTreeRow extends StatelessWidget {
                             color: palette.accent,
                             onTap: busy ? null : onAddChild,
                           ),
-                        if (canManage) ...[
+                        if (canManage)
                           _InlineActionLink(
                             label: 'Sửa',
                             color: palette.statusInfo,
                             onTap: busy ? null : onEdit,
                           ),
+                        if (canLock)
                           _InlineActionLink(
                             label: group.isLocked ? 'Mở khóa' : 'Khóa',
                             color: group.isLocked
@@ -704,7 +717,6 @@ class _FlatTreeRow extends StatelessWidget {
                                 : palette.danger,
                             onTap: busy ? null : onToggleStatus,
                           ),
-                        ],
                         if (canDelete)
                           _InlineActionLink(
                             label: 'Xóa',
@@ -978,6 +990,7 @@ class _UserRow extends StatelessWidget {
 
 class _GroupFormSheet extends StatefulWidget {
   const _GroupFormSheet({
+    this.canLock = true,
     this.parent,
     this.editingGroup,
     required this.loadPermissionsSource,
@@ -995,6 +1008,9 @@ class _GroupFormSheet extends StatefulWidget {
     required String status,
   })
   onSubmit;
+
+  /// Sửa trạng thái cần quyền khoá riêng.
+  final bool canLock;
 
   @override
   State<_GroupFormSheet> createState() => _GroupFormSheetState();
@@ -1102,29 +1118,31 @@ class _GroupFormSheetState extends State<_GroupFormSheet> {
             style: AppTextStyles.body.copyWith(color: palette.textPrimary),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Trạng thái',
-          style: AppTextStyles.label.copyWith(color: palette.textSecondary),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Row(
-          children: [
-            NeuChip(
-              label: 'Hoạt động',
-              selected: _status == 'ACTIVE',
-              activeColor: palette.statusSuccess,
-              onTap: () => setState(() => _status = 'ACTIVE'),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            NeuChip(
-              label: 'Khoá',
-              selected: _status == 'LOCK',
-              activeColor: palette.danger,
-              onTap: () => setState(() => _status = 'LOCK'),
-            ),
-          ],
-        ),
+        if (widget.canLock) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Trạng thái',
+            style: AppTextStyles.label.copyWith(color: palette.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              NeuChip(
+                label: 'Hoạt động',
+                selected: _status == 'ACTIVE',
+                activeColor: palette.statusSuccess,
+                onTap: () => setState(() => _status = 'ACTIVE'),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              NeuChip(
+                label: 'Khoá',
+                selected: _status == 'LOCK',
+                activeColor: palette.danger,
+                onTap: () => setState(() => _status = 'LOCK'),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         Text(
           'Quyền khả dụng (tập con của nhóm cha: ${_availablePerms.length})',
@@ -1156,9 +1174,11 @@ class _GroupFormSheetState extends State<_GroupFormSheet> {
                     label: permissionLabel(code),
                     selected: _selectedPerms.contains(code),
                     onTap: () => setState(() {
-                      if (!_selectedPerms.remove(code)) {
-                        _selectedPerms.add(code);
-                      }
+                      togglePermission(
+                        _selectedPerms,
+                        code,
+                        _availablePerms.map((p) => p.code),
+                      );
                     }),
                   ),
               ],
@@ -1203,12 +1223,16 @@ class _UserDetailSheet extends StatefulWidget {
   const _UserDetailSheet({
     required this.userId,
     required this.canUpdate,
+    required this.canAssign,
+    required this.canLock,
     required this.assignableGroups,
     required this.cubit,
   });
 
   final String userId;
   final bool canUpdate;
+  final bool canAssign;
+  final bool canLock;
   final List<PermissionGroupItem> assignableGroups;
   final IamCubit cubit;
 
@@ -1276,13 +1300,20 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
     final detail = _detail;
     if (detail == null) return;
     setState(() => _saving = true);
-    final ok = await widget.cubit.updateUser(
-      id: detail.id,
-      newEmail: _emailController.text.trim(),
-      newPermissionGroupIds: _selectedGroupIds.toList(),
-      newStatus: detail.status,
-      version: detail.version,
-    );
+    final groups = _selectedGroupIds.toList();
+    final ok = widget.canUpdate
+        ? await widget.cubit.updateUser(
+            id: detail.id,
+            newEmail: _emailController.text.trim(),
+            newPermissionGroupIds: groups,
+            newStatus: detail.status,
+            version: detail.version,
+          )
+        : await widget.cubit.updateUserPermissionGroups(
+            id: detail.id,
+            permissionGroupIds: groups,
+            version: detail.version,
+          );
     if (!mounted) return;
     setState(() => _saving = false);
     if (ok && mounted) Navigator.of(context).pop();
@@ -1375,9 +1406,11 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
                 ),
             ],
           ),
-        if (widget.canUpdate) ...[
+        if (widget.canUpdate || widget.canAssign || widget.canLock) ...[
           const SizedBox(height: AppSpacing.lg),
           const AppDivider(),
+        ],
+        if (widget.canUpdate) ...[
           const SizedBox(height: AppSpacing.md),
           Text(
             'Cập nhật Email',
@@ -1397,71 +1430,76 @@ class _UserDetailSheetState extends State<_UserDetailSheet> {
               style: AppTextStyles.body.copyWith(color: palette.textPrimary),
             ),
           ),
-          if (widget.assignableGroups.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'Gán nhóm nhánh dưới',
-              style: AppTextStyles.label.copyWith(color: palette.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                for (final g in widget.assignableGroups)
-                  NeuChip(
-                    label: g.name,
-                    selected: _selectedGroupIds.contains(g.id),
-                    onTap: () => setState(() {
-                      if (!_selectedGroupIds.remove(g.id)) {
-                        _selectedGroupIds.add(g.id);
-                      }
-                    }),
-                  ),
-              ],
-            ),
-          ],
+        ],
+        if (widget.canAssign && widget.assignableGroups.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Gán nhóm nhánh dưới',
+            style: AppTextStyles.label.copyWith(color: palette.textSecondary),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final g in widget.assignableGroups)
+                NeuChip(
+                  label: g.name,
+                  selected: _selectedGroupIds.contains(g.id),
+                  onTap: () => setState(() {
+                    if (!_selectedGroupIds.remove(g.id)) {
+                      _selectedGroupIds.add(g.id);
+                    }
+                  }),
+                ),
+            ],
+          ),
+        ],
+        if (widget.canUpdate || widget.canAssign || widget.canLock) ...[
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
-              Expanded(
-                child: NeuPressable(
-                  height: AppSizes.buttonHeight,
-                  radius: AppRadius.pill,
-                  depth: 3,
-                  onPressed: _saving ? null : _toggleStatus,
-                  child: Text(
-                    detail.isActive ? 'Khóa tài khoản' : 'Mở khóa',
-                    style: AppTextStyles.label.copyWith(
-                      color: detail.isActive
-                          ? palette.danger
-                          : palette.statusSuccess,
-                      fontWeight: FontWeight.w700,
+              if (widget.canLock)
+                Expanded(
+                  child: NeuPressable(
+                    height: AppSizes.buttonHeight,
+                    radius: AppRadius.pill,
+                    depth: 3,
+                    onPressed: _saving ? null : _toggleStatus,
+                    child: Text(
+                      detail.isActive ? 'Khóa tài khoản' : 'Mở khóa',
+                      style: AppTextStyles.label.copyWith(
+                        color: detail.isActive
+                            ? palette.danger
+                            : palette.statusSuccess,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: NeuPressable(
-                  fill: palette.accent,
-                  height: AppSizes.buttonHeight,
-                  radius: AppRadius.pill,
-                  depth: 4,
-                  onPressed: _saving ? null : _saveChanges,
-                  child: _saving
-                      ? CupertinoActivityIndicator(
-                          radius: 9,
-                          color: palette.onAccent,
-                        )
-                      : Text(
-                          'Lưu cập nhật',
-                          style: AppTextStyles.label.copyWith(
+              if (widget.canLock && (widget.canUpdate || widget.canAssign))
+                const SizedBox(width: AppSpacing.sm),
+              if (widget.canUpdate || widget.canAssign)
+                Expanded(
+                  child: NeuPressable(
+                    fill: palette.accent,
+                    height: AppSizes.buttonHeight,
+                    radius: AppRadius.pill,
+                    depth: 4,
+                    onPressed: _saving ? null : _saveChanges,
+                    child: _saving
+                        ? CupertinoActivityIndicator(
+                            radius: 9,
                             color: palette.onAccent,
-                            fontWeight: FontWeight.w800,
+                          )
+                        : Text(
+                            'Lưu cập nhật',
+                            style: AppTextStyles.label.copyWith(
+                              color: palette.onAccent,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
             ],
           ),
         ],
