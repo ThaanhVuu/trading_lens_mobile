@@ -1,5 +1,4 @@
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
-import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/liquid_tab_bar.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -20,16 +19,16 @@ class AdminShellScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final margin = LiquidTabBar.marginOf(context);
 
     return AppScaffold(
       child: Stack(
         children: [
           navigationShell,
           Positioned(
-            left: AppSpacing.screenH,
-            right: AppSpacing.screenH,
-            bottom: bottomInset + AppSpacing.sm,
+            left: margin.left,
+            right: margin.right,
+            bottom: margin.bottom,
             child: LiquidTabBar(
               currentIndex: navigationShell.currentIndex,
               // Mục cuối không phải tab: thoát về app nhà đầu tư.

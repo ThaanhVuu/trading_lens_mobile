@@ -1,6 +1,5 @@
 import 'package:byte_trading_mobile/core/widget/app_scaffold.dart';
 import 'package:byte_trading_mobile/core/auth/auth_session_cubit.dart';
-import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/liquid_tab_bar.dart';
 import 'package:byte_trading_mobile/l10n/app_localizations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -23,7 +22,7 @@ class InvestorShellScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final currentIndex = navigationShell.currentIndex;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final margin = LiquidTabBar.marginOf(context);
     final username = context.select(
       (AuthSessionCubit c) => c.state.user?.username,
     );
@@ -38,9 +37,9 @@ class InvestorShellScreen extends StatelessWidget {
           // Bàn phím mở thì ẩn thanh tab, không thì nó đè lên kết quả tìm.
           if (MediaQuery.viewInsetsOf(context).bottom == 0)
             Positioned(
-              left: AppSpacing.screenH,
-              right: AppSpacing.screenH,
-              bottom: bottomInset + AppSpacing.sm,
+              left: margin.left,
+              right: margin.right,
+              bottom: margin.bottom,
               child: LiquidTabBar(
                 currentIndex: currentIndex,
                 onTap: _onTap,

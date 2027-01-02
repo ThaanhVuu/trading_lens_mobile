@@ -29,7 +29,8 @@ class AppPalette {
     required this.statusInfo,
     this.glassSunken = const Color(0x00000000),
     this.glassBackdrop = const [],
-  });
+    Color? accentFill,
+  }) : accentFill = accentFill ?? accent;
 
   // ── Nền ─────────────────────────────────────────────────────────────
 
@@ -85,11 +86,17 @@ class AppPalette {
 
   // ── Riêng kiểu kính (liquid glass) ──────────────────────────────────
 
-  /// Nền của rãnh lõm: ô nhập, mục đang chọn.
+  /// Nền của rãnh lõm: ô nhập, mục đang chọn. Hai kiểu phẳng cũng dùng.
   final Color glassSunken;
 
   /// Màu nền rồi ba quầng sáng phía sau kính.
   final List<Color> glassBackdrop;
+
+  // ── Riêng hai kiểu phẳng ────────────────────────────────────────────
+
+  /// Nền nút tô đặc, chữ trên đó là [onAccent]. Trên nền tối, [accent] phải sáng để làm
+  /// chữ nên không tô nút được.
+  final Color accentFill;
 
   static AppPalette of(AppStyle style, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
@@ -98,6 +105,8 @@ class AppPalette {
       AppStyle.glass => isDark ? glassDark : glassLight,
       AppStyle.lens => isDark ? lensDark : lensLight,
       AppStyle.frost => isDark ? frostDark : frostLight,
+      AppStyle.tradingView => isDark ? tradingViewDark : tradingViewLight,
+      AppStyle.ssi => isDark ? ssiDark : ssiLight,
     };
   }
 
@@ -280,5 +289,85 @@ class AppPalette {
     statusSuccess: Color(0xFF34D27A),
     statusWarning: Color(0xFFF5C542),
     statusInfo: Color(0xFF9FC2F7),
+  );
+
+  /// TradingView tối: nền xanh than.
+  static const tradingViewDark = AppPalette(
+    background: Color(0xFF131722),
+    surface: Color(0xFF1E222D),
+    surfaceElevated: Color(0xFF2A2E39),
+    outline: Color(0xFF363A45),
+    shadowLight: Color(0x00000000),
+    shadowDark: Color(0x66000000),
+    textPrimary: Color(0xFFD1D4DC),
+    textSecondary: Color(0xFFA3A6AF),
+    accent: Color(0xFF7AA2FF),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFFF7A85),
+    statusSuccess: Color(0xFF2BB89F),
+    statusWarning: Color(0xFFF5C542),
+    statusInfo: Color(0xFF7AA2FF),
+    glassSunken: Color(0xFF2A2E39),
+    accentFill: Color(0xFF2962FF),
+  );
+
+  /// TradingView sáng: nền trắng, thẻ tách nhau bằng viền.
+  static const tradingViewLight = AppPalette(
+    background: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    surfaceElevated: Color(0xFFF0F3FA),
+    outline: Color(0xFFE0E3EB),
+    shadowLight: Color(0x00FFFFFF),
+    shadowDark: Color(0x33131722),
+    textPrimary: Color(0xFF131722),
+    textSecondary: Color(0xFF5D606B),
+    accent: Color(0xFF1E53E5),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFC22E3B),
+    statusSuccess: Color(0xFF06705F),
+    statusWarning: Color(0xFF8F4207),
+    statusInfo: Color(0xFF1E53E5),
+    glassSunken: Color(0xFFF0F3FA),
+    accentFill: Color(0xFF2962FF),
+  );
+
+  /// SSI tối: nền đen xám.
+  static const ssiDark = AppPalette(
+    background: Color(0xFF121214),
+    surface: Color(0xFF1C1C1F),
+    surfaceElevated: Color(0xFF29292D),
+    outline: Color(0xFF38383D),
+    shadowLight: Color(0x00000000),
+    shadowDark: Color(0x80000000),
+    textPrimary: Color(0xFFF5F5F6),
+    textSecondary: Color(0xFFACACB3),
+    accent: Color(0xFFFF7A7D),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFFF7A7D),
+    statusSuccess: Color(0xFF2EDB76),
+    statusWarning: Color(0xFFFFD43B),
+    statusInfo: Color(0xFF7DB7FF),
+    glassSunken: Color(0xFF29292D),
+    accentFill: Color(0xFFD71F2B),
+  );
+
+  /// SSI sáng: thẻ trắng trên nền xám nhạt.
+  static const ssiLight = AppPalette(
+    background: Color(0xFFF3F4F6),
+    surface: Color(0xFFFFFFFF),
+    surfaceElevated: Color(0xFFF7F8FA),
+    outline: Color(0xFFDCDEE3),
+    shadowLight: Color(0x00FFFFFF),
+    shadowDark: Color(0x33000000),
+    textPrimary: Color(0xFF17181C),
+    textSecondary: Color(0xFF585B64),
+    accent: Color(0xFFBE1622),
+    onAccent: Color(0xFFFFFFFF),
+    danger: Color(0xFFBE1622),
+    statusSuccess: Color(0xFF0B6B34),
+    statusWarning: Color(0xFF8F4207),
+    statusInfo: Color(0xFF1D4ED8),
+    glassSunken: Color(0xFFECEEF1),
+    accentFill: Color(0xFFD71F2B),
   );
 }

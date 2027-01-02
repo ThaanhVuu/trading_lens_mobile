@@ -13,6 +13,12 @@ enum AppStyle {
 
   /// Kính trong mép bẻ cong nền phía sau, như iOS. Bố cục y hệt [glass].
   lens,
+
+  /// Phẳng, viền mảnh, màu nhấn xanh dương, nến xanh ngọc và đỏ như TradingView.
+  tradingView,
+
+  /// Phẳng, màu nhấn đỏ, màu giá rực như bảng giá của SSI.
+  ssi,
 }
 
 /// Cho cây widget bên dưới biết đang dùng kiểu nào. Không có thì là neumorphism.

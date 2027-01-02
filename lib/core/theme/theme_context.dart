@@ -25,6 +25,12 @@ extension AppThemeContext on BuildContext {
   /// Đang dùng kiểu kính mờ có gờ nổi.
   bool get isFrost => AppStyleScope.of(this) == AppStyle.frost;
 
+  /// Đang dùng kiểu SSI.
+  bool get isSsi => AppStyleScope.of(this) == AppStyle.ssi;
+
+  /// Đang dùng một trong hai kiểu phẳng (TradingView, SSI).
+  bool get isFlat => AppStyleScope.of(this) == AppStyle.tradingView || isSsi;
+
   /// Nền màn hình do app tự vẽ, còn màu `background` là trong suốt.
   bool get hasBackdrop => isGlass || isFrost;
 
@@ -50,5 +56,8 @@ extension AppThemeContext on BuildContext {
     AppStyle.lens => _isDark ? MarketColors.glassDark : MarketColors.light,
     AppStyle.frost =>
       _isDark ? MarketColors.frostDark : MarketColors.frostLight,
+    AppStyle.tradingView =>
+      _isDark ? MarketColors.tradingViewDark : MarketColors.tradingViewLight,
+    AppStyle.ssi => _isDark ? MarketColors.ssiDark : MarketColors.light,
   };
 }

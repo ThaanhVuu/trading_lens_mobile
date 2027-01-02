@@ -28,9 +28,10 @@ class NeuChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     if (context.isFrost) return _frost(context);
-    // Liquid Glass 2: chip đang chọn là kính nhuộm màu nhấn. Chip có màu riêng giữ kiểu
+    // Liquid Glass 2 và hai kiểu phẳng: chip đang chọn tô màu nhấn. Chip có màu riêng giữ kiểu
     // lõm để màu chữ vẫn là màu của nó.
-    final filled = context.isLens && selected && activeColor == null;
+    final filled =
+        (context.isLens || context.isFlat) && selected && activeColor == null;
     final fg = filled
         ? palette.onAccent
         : selected

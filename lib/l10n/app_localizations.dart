@@ -846,6 +846,18 @@ abstract class AppLocalizations {
   /// **'Liquid Glass 2'**
   String get profileStyleLens;
 
+  /// No description provided for @profileStyleTradingView.
+  ///
+  /// In en, this message translates to:
+  /// **'TradingView'**
+  String get profileStyleTradingView;
+
+  /// No description provided for @profileStyleSsi.
+  ///
+  /// In en, this message translates to:
+  /// **'SSI'**
+  String get profileStyleSsi;
+
   /// No description provided for @profileAppearance.
   ///
   /// In en, this message translates to:

@@ -125,6 +125,47 @@ class MarketColors {
     ),
   );
 
+  /// TradingView: nến đúng xanh ngọc và đỏ của họ, chữ sáng hơn một nấc cho dễ đọc.
+  static const tradingViewDark = MarketColors(
+    up: Color(0xFF2BB89F),
+    down: Color(0xFFFF6975),
+    reference: Color(0xFFF5C542),
+    ceiling: Color(0xFFD08BFF),
+    floor: Color(0xFF4FD1E8),
+    fillColors: MarketColors(
+      up: Color(0xFF089981),
+      down: Color(0xFFF23645),
+      reference: Color(0xFFF5C542),
+      ceiling: Color(0xFFAB47BC),
+      floor: Color(0xFF00BCD4),
+    ),
+  );
+
+  /// TradingView sáng: chữ sẫm hơn nến.
+  static const tradingViewLight = MarketColors(
+    up: Color(0xFF06705F),
+    down: Color(0xFFC22E3B),
+    reference: Color(0xFF8A5300),
+    ceiling: Color(0xFF7E22CE),
+    floor: Color(0xFF0B6680),
+    fillColors: MarketColors(
+      up: Color(0xFF089981),
+      down: Color(0xFFF23645),
+      reference: Color(0xFFE0A100),
+      ceiling: Color(0xFFAB47BC),
+      floor: Color(0xFF00A0B5),
+    ),
+  );
+
+  /// SSI tối: màu rực như bảng giá.
+  static const ssiDark = MarketColors(
+    up: Color(0xFF2EDB76),
+    down: Color(0xFFFF6468),
+    reference: Color(0xFFFFD43B),
+    ceiling: Color(0xFFE58CFF),
+    floor: Color(0xFF35D6F2),
+  );
+
   /// Màu tương ứng với [status].
   Color of(MarketStatus status) => switch (status) {
     MarketStatus.up => up,

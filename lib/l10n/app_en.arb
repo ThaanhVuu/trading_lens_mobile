@@ -185,6 +185,8 @@
   "profileStyleGlass": "Liquid Glass",
   "profileStyleFrost": "Raised glass",
   "profileStyleLens": "Liquid Glass 2",
+  "profileStyleTradingView": "TradingView",
+  "profileStyleSsi": "SSI",
   "profileAppearance": "Light / dark",
   "profileLanguage": "Language",
   "profileThemeDark": "Dark",

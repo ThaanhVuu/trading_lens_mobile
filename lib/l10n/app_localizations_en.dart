@@ -418,6 +418,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStyleLens => 'Liquid Glass 2';
 
   @override
+  String get profileStyleTradingView => 'TradingView';
+
+  @override
+  String get profileStyleSsi => 'SSI';
+
+  @override
   String get profileAppearance => 'Light / dark';
 
   @override

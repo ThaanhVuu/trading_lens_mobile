@@ -67,6 +67,14 @@ class AppNavigationBar extends StatelessWidget
         enableBackgroundFilterBlur: false,
       );
     }
+    if (context.isFlat) {
+      return CupertinoNavigationBar(
+        middle: this.middle,
+        trailing: trailing,
+        backgroundColor: backgroundColor,
+        border: Border(bottom: BorderSide(color: context.palette.outline)),
+      );
+    }
     if (!context.isFrost) return _bar;
 
     final middle = this.middle;

@@ -1,6 +1,8 @@
 import 'package:byte_trading_mobile/core/theme/theme_context.dart';
 import 'package:byte_trading_mobile/core/theme/app_colors.dart';
+import 'package:byte_trading_mobile/core/theme/app_spacing.dart';
 import 'package:byte_trading_mobile/core/theme/app_text_styles.dart';
+import 'package:byte_trading_mobile/core/widget/flat/flat_tab_bar.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_tab_bar.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/refraction_filter.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -50,6 +52,15 @@ class LiquidTabBar extends StatelessWidget {
   static const double _height = 62;
   static const double _inset = 5;
 
+  /// Khoảng cách tới mép màn hình: kính thì lơ lửng, kiểu phẳng thì dính sát đáy.
+  static EdgeInsets marginOf(BuildContext context) => context.isFlat
+      ? EdgeInsets.zero
+      : EdgeInsets.only(
+          left: AppSpacing.screenH,
+          right: AppSpacing.screenH,
+          bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
+        );
+
   @override
   Widget build(BuildContext context) {
     if (context.isFrost) {
@@ -57,6 +68,21 @@ class LiquidTabBar extends StatelessWidget {
         labels: [for (final item in items) item.label],
         currentIndex: currentIndex,
         onTap: onTap,
+      );
+    }
+    if (context.isFlat) {
+      final palette = context.palette;
+      return FlatTabBar(
+        currentIndex: currentIndex,
+        children: [
+          for (final (i, item) in items.indexed)
+            _TabButton(
+              item: item,
+              selected: i == currentIndex,
+              color: i == currentIndex ? palette.accent : palette.textSecondary,
+              onTap: () => onTap(i),
+            ),
+        ],
       );
     }
     final resolvedTone =

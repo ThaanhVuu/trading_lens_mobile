@@ -237,6 +237,9 @@ class ProfileScreen extends StatelessWidget {
                                 AppStyle.glass => l10n.profileStyleGlass,
                                 AppStyle.frost => l10n.profileStyleFrost,
                                 AppStyle.lens => l10n.profileStyleLens,
+                                AppStyle.tradingView =>
+                                  l10n.profileStyleTradingView,
+                                AppStyle.ssi => l10n.profileStyleSsi,
                               },
                               selected: style == settingsState.style,
                               onTap: () => context

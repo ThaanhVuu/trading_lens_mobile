@@ -31,11 +31,9 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (context.isFrost) return _frost(context);
-    return NeuInset(
-      depth: 3,
-      radius: AppRadius.pill,
-      padding: const EdgeInsets.all(AppSpacing.xs),
-      child: SizedBox(
+    return _groove(
+      context,
+      SizedBox(
         height: height - AppSpacing.sm,
         child: activeLabelBuilder == null
             ? Row(
@@ -66,6 +64,24 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
       ),
     );
   }
+
+  /// SSI: hàng tab gạch chân. Các kiểu khác: rãnh lõm.
+  Widget _groove(BuildContext context, Widget child) => context.isSsi
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: context.palette.outline)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: child,
+          ),
+        )
+      : NeuInset(
+          depth: 3,
+          radius: AppRadius.pill,
+          padding: const EdgeInsets.all(AppSpacing.xs),
+          child: child,
+        );
 
   Widget _frost(BuildContext context) {
     final index = items.indexOf(selected);
@@ -166,7 +182,21 @@ class NeuSegmentedGroove<T> extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => onChanged(item),
-      child: isActive
+      child: isActive && context.isSsi
+          ? Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: context.palette.accentFill,
+                    width: 2,
+                  ),
+                ),
+              ),
+              child: label,
+            )
+          : isActive
           ? NeuBox(
               depth: 2,
               radius: AppRadius.pill,

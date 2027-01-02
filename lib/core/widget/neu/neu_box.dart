@@ -1,4 +1,5 @@
 import 'package:byte_trading_mobile/core/widget/lens/lens_glass.dart';
+import 'package:byte_trading_mobile/core/widget/flat/flat_surface.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_painter.dart';
 import 'package:byte_trading_mobile/core/widget/frost/frost_surface.dart';
 import 'package:byte_trading_mobile/core/widget/liquid_glass/glass_surface.dart';
@@ -31,6 +32,17 @@ class NeuBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette; // lấy 1 lần, đỡ gõ lại nhiều lần
+
+    if (context.isFlat) {
+      return FlatSurface(
+        width: width,
+        height: height,
+        radius: radius,
+        padding: padding,
+        color: color,
+        child: child,
+      );
+    }
 
     if (context.isLens) {
       return LensGlass(

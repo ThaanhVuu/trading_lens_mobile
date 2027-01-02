@@ -11,11 +11,10 @@ class DialogSurface extends StatelessWidget {
   final double maxWidth;
   final Widget child;
 
-  static const double _radius = 28;
-
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final radius = context.isFlat ? 12.0 : 28.0;
     final body = Container(
       constraints: BoxConstraints(maxWidth: maxWidth),
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -23,17 +22,18 @@ class DialogSurface extends StatelessWidget {
     );
     if (context.isFrost) {
       return FrostPanel(
-        radius: _radius,
+        radius: radius,
         fill: palette.surfaceElevated,
         child: body,
       );
     }
     return GlassBlur(
-      borderRadius: BorderRadius.circular(_radius),
+      borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: context.isGlass ? palette.surfaceElevated : palette.surface,
-          borderRadius: BorderRadius.circular(_radius),
+          borderRadius: BorderRadius.circular(radius),
+          border: context.isFlat ? Border.all(color: palette.outline) : null,
           boxShadow: [
             BoxShadow(
               color: palette.shadowDark.withValues(alpha: 0.6),
